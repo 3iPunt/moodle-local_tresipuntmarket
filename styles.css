@@ -1,0 +1,5974 @@
+/*
+ * local_tresipuntmarket.
+ *
+ * Every selector is scoped to a plugin root: Moodle joins the styles.css of all plugins.
+ * Colours come from the Bootstrap 5 theme variables (Moodle 5.x, dark mode included), with the
+ * Moodle 4.5 (Bootstrap 4, no --bs-* variables) value as fallback. The colour of a catalogue
+ * arrives as custom properties on the root of its pages (classes/output/catalog_theme.php).
+ */
+
+/* 2.0 · Catalogue, import, deploy and portal (line C). */
+
+/* Pages of the plugin: full width and no card around the main region. */
+#page-local-tresipuntmarket-index #page #topofscroll,
+#page-local-tresipuntmarket-catalog #page #topofscroll,
+#page-local-tresipuntmarket-import #page #topofscroll,
+#page-local-tresipuntmarket-deploy #page #topofscroll {
+    max-width: none;
+}
+
+#page-local-tresipuntmarket-index #page #region-main,
+#page-local-tresipuntmarket-catalog #page #region-main,
+#page-local-tresipuntmarket-import #page #region-main,
+#page-local-tresipuntmarket-deploy #page #region-main {
+    box-shadow: none;
+    background-color: transparent;
+}
+
+/*
+ * Tokens. Light values are Boost's; in 4.5 (Bootstrap 4) the fallbacks apply. The catalogue colour
+ * (--tpm-primary, --tpm-on-primary, --tpm-primary-rgb and the text variants) comes inline on the root.
+ *
+ * Text, surfaces and borders come from Moodle's grey scale, which the dark mode of Boost 5.3 remaps as a
+ * whole (white is the raised surface, gray-900 the text), so they always change together. Not from
+ * --bs-body-color and --bs-body-bg: Bootstrap flips them on their own where the theme has no dark mode
+ * (5.1), and other plugins reset them on regions named like ours (local_tresipunt does, for
+ * [data-region^="local_tresipunt"]), which left dark text on dark cards.
+ */
+.tpm-app {
+    --tpm-fg: var(--bs-gray-900, #1d2125);
+    --tpm-muted: var(--bs-gray-700, #495057);
+    --tpm-surface: var(--bs-white, #fff);
+    --tpm-sunken: var(--bs-gray-100, #f8f9fa);
+    --tpm-border: var(--bs-gray-300, #dee2e6);
+    --tpm-skeleton: var(--bs-gray-200, #e9ecef);
+    --tpm-danger: var(--bs-danger, #ca3120);
+    --tpm-danger-bg: var(--bs-danger-bg-subtle, #f8e1de);
+    --tpm-danger-border: var(--bs-danger-border-subtle, #efc1bc);
+    --tpm-danger-fg: var(--bs-danger-text-emphasis, #6a1a13);
+    --tpm-success: var(--bs-success, #357a32);
+    --tpm-success-bg: var(--bs-success-bg-subtle, #d7e4d6);
+    --tpm-success-fg: var(--bs-success-text-emphasis, #1c401a);
+    --tpm-warning-bg: var(--bs-warning-bg-subtle, #fcefdc);
+    --tpm-warning-border: var(--bs-warning-border-subtle, #f7d6a6);
+    --tpm-warning-fg: var(--bs-warning-text-emphasis, #6b4206);
+    --tpm-info-bg: var(--bs-info-bg-subtle, #e0eff2);
+    --tpm-info-fg: var(--bs-info-text-emphasis, #003f49);
+    --tpm-shadow: 0 2px 14px rgba(0, 0, 0, .09);
+    --tpm-shadow-field: 0 1px 6px rgba(0, 0, 0, .05);
+    --tpm-radius: 10px;
+    color: var(--tpm-fg);
+}
+
+/*
+ * Colour of the catalogue, or the orange of the plugin when it has none (decided 01/12/2026: never the theme colour).
+ * Worked out again on each portal card, which carries the colour of its own catalogue: a custom property takes the
+ * value of the element where it is declared.
+ */
+.tpm-app,
+.tpm-app .tpm-catalog-card {
+    --tpm-brand: var(--tpm-primary, #f84015);
+    --tpm-on-brand: var(--tpm-on-primary, #fff);
+    --tpm-brand-rgb: var(--tpm-primary-rgb, 248, 64, 21);
+    --tpm-accent: var(--tpm-primary-text, #f84015);
+}
+
+/*
+ * Dark mode of Boost 5.3 (it sets data-colourmode too): no shadows and the catalogue colour lightened for
+ * text. Only there: with data-bs-theme alone (a theme without dark mode) the surfaces stay light.
+ */
+[data-bs-theme="dark"][data-colourmode] .tpm-app {
+    --tpm-shadow: none;
+    --tpm-shadow-field: none;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-app,
+[data-bs-theme="dark"][data-colourmode] .tpm-app .tpm-catalog-card {
+    --tpm-accent: var(--tpm-primary-text-dark, #fd8a6b);
+}
+
+/*
+ * Buttons and links of the pages of a catalogue (search, import, deploy and the dialog of the uses): the colour
+ * of the catalogue, or the orange of the logo of Tresipunt Market when it has none (#f84015, decided 01/12/2026 over
+ * the AA shade; #da3208 on hover).
+ * The other accents (selection, meters, chips) keep --tpm-brand.
+ */
+.tpm-catalog,
+.tpm-flow,
+.tpm-usage {
+    --tpm-action: var(--tpm-primary, #f84015);
+    --tpm-on-action: var(--tpm-on-primary, #fff);
+    --tpm-action-rgb: var(--tpm-primary-rgb, 248, 64, 21);
+    --tpm-link: var(--tpm-primary-text, #f84015);
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-catalog,
+[data-bs-theme="dark"][data-colourmode] .tpm-flow,
+[data-bs-theme="dark"][data-colourmode] .tpm-usage {
+    /* #fb6840 of the canvas reads at 3.9:1 on the cards of Boost 5.3 (#343a40); #fd8a6b, at about 5:1 (decided 01/12/2026). */
+    --tpm-link: var(--tpm-primary-text-dark, #fd8a6b);
+}
+
+.tpm-catalog :where(a:not(.tpm-btn)),
+.tpm-flow :where(a:not(.tpm-btn)),
+.tpm-usage :where(a:not(.tpm-btn)) {
+    color: var(--tpm-link);
+}
+
+/* Shared pieces. */
+.tpm-app .icon {
+    margin: 0;
+}
+
+.tpm-app .tpm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tpm-app .tpm-btn:disabled,
+.tpm-app .tpm-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+.tpm-app .tpm-btn--primary {
+    border-color: var(--tpm-action, var(--tpm-brand));
+    background-color: var(--tpm-action, var(--tpm-brand));
+    color: var(--tpm-on-action, var(--tpm-on-brand));
+    box-shadow: 0 2px 6px rgba(var(--tpm-action-rgb, var(--tpm-brand-rgb)), .28);
+}
+
+.tpm-app .tpm-btn--primary:hover,
+.tpm-app .tpm-btn--primary:focus {
+    color: var(--tpm-on-action, var(--tpm-on-brand));
+    filter: brightness(.92);
+}
+
+.tpm-app .tpm-btn--primary:disabled {
+    border-color: var(--tpm-border);
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-muted);
+    box-shadow: none;
+    filter: none;
+}
+
+.tpm-app .tpm-btn--outline {
+    border-color: var(--tpm-link, var(--tpm-accent));
+    color: var(--tpm-link, var(--tpm-accent));
+}
+
+.tpm-app .tpm-btn--outline:hover,
+.tpm-app .tpm-btn--outline:focus {
+    background-color: rgba(var(--tpm-action-rgb, var(--tpm-brand-rgb)), .1);
+    color: var(--tpm-link, var(--tpm-accent));
+}
+
+.tpm-app .tpm-btn--soft {
+    border-color: var(--tpm-border);
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-fg);
+    font-weight: 600;
+}
+
+.tpm-app .tpm-btn--soft:hover,
+.tpm-app .tpm-btn--soft:focus {
+    border-color: var(--tpm-link, var(--tpm-accent));
+    color: var(--tpm-fg);
+}
+
+.tpm-app .tpm-btn--icon {
+    width: 40px;
+    padding: 0;
+}
+
+.tpm-app .tpm-btn--lg {
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border-radius: var(--tpm-radius);
+    font-size: 1rem;
+}
+
+.tpm-app .tpm-btn--block {
+    width: 100%;
+}
+
+.tpm-app .tpm-icon-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+}
+
+.tpm-app .tpm-icon-button:hover {
+    background-color: rgba(128, 128, 128, .15);
+}
+
+.tpm-app .tpm-link-button {
+    min-height: 40px;
+    padding: 0 .5rem;
+    border: 0;
+    background: none;
+    color: var(--tpm-link, var(--tpm-accent));
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.tpm-app .tpm-link-button:disabled {
+    color: var(--tpm-muted);
+    text-decoration: none;
+}
+
+.tpm-app .tpm-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tpm-link, var(--tpm-accent));
+    font-weight: 600;
+}
+
+.tpm-app .tpm-field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: var(--tpm-radius);
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    font: inherit;
+    box-shadow: var(--tpm-shadow-field);
+}
+
+.tpm-app .tpm-field:disabled {
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-muted);
+    cursor: not-allowed;
+}
+
+.tpm-app .tpm-field.is-invalid {
+    border-color: var(--tpm-danger);
+}
+
+.tpm-app .tpm-btn:focus-visible,
+.tpm-app .tpm-icon-button:focus-visible,
+.tpm-app .tpm-link-button:focus-visible,
+.tpm-app .tpm-field:focus,
+.tpm-app .tpm-filter-chip:focus-visible,
+.tpm-app .tpm-tag--more:focus-visible,
+.tpm-app .tpm-catalog-card:focus-visible {
+    outline: 3px solid rgba(var(--tpm-brand-rgb), .45);
+    outline-offset: 2px;
+}
+
+.tpm-app .tpm-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+/* Chips over an image: fixed colours, the image is the same in light and dark mode. */
+.tpm-app .tpm-chip--dark {
+    background-color: rgba(0, 0, 0, .72);
+    color: #fff;
+}
+
+.tpm-app .tpm-chip--light {
+    background-color: rgba(255, 255, 255, .9);
+    color: #1d2125;
+    text-transform: none;
+}
+
+.tpm-app .tpm-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: rgba(var(--tpm-brand-rgb), .12);
+    color: var(--tpm-accent);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tpm-app .tpm-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: var(--tpm-brand);
+    color: var(--tpm-on-brand);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+/* Exclamation mark drawn with the text colour: the Moodle warning icons carry a colour class. */
+.tpm-app .tpm-glyph {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.25em;
+    height: 1.25em;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: .875rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.tpm-app .tpm-alert {
+    display: flex;
+    gap: .875rem;
+    align-items: flex-start;
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 8px;
+}
+
+.tpm-app .tpm-alert--danger {
+    border-color: var(--tpm-danger-border);
+    background-color: var(--tpm-danger-bg);
+    color: var(--tpm-danger-fg);
+}
+
+.tpm-app .tpm-alert--warning {
+    border-color: var(--tpm-warning-border);
+    background-color: var(--tpm-warning-bg);
+    color: var(--tpm-warning-fg);
+}
+
+.tpm-app .tpm-alert--success {
+    border-color: transparent;
+    background-color: var(--tpm-success-bg);
+    color: var(--tpm-success-fg);
+}
+
+.tpm-app .tpm-alert--info {
+    border-color: transparent;
+    background-color: var(--tpm-info-bg);
+    color: var(--tpm-info-fg);
+}
+
+.tpm-app .tpm-alert__body {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.tpm-app .tpm-alert__title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.tpm-app .tpm-alert__text,
+.tpm-app .tpm-alert__detail {
+    margin: 0;
+}
+
+.tpm-app .tpm-alert__details {
+    font-size: .8125rem;
+}
+
+.tpm-app .tpm-alert__details summary {
+    cursor: pointer;
+}
+
+.tpm-app .tpm-alert__details p {
+    margin: .375rem 0 0;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+.tpm-app .tpm-alert__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .625rem;
+    align-items: center;
+    margin-top: .25rem;
+}
+
+.tpm-app .tpm-alert__link {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.tpm-app .tpm-notice {
+    display: flex;
+    gap: .625rem;
+    align-items: flex-start;
+    padding: .75rem;
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.tpm-app .tpm-notice--warning {
+    background-color: var(--tpm-warning-bg);
+    color: var(--tpm-warning-fg);
+}
+
+.tpm-app .tpm-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    background-color: rgba(0, 0, 0, .45);
+}
+
+/* Small panels opened by a button (local_tresipuntmarket/disclosure). */
+.tpm-app .tpm-popover {
+    position: absolute;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    box-sizing: border-box;
+    width: 260px;
+    max-width: calc(100vw - 32px);
+    padding: .75rem .875rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 8px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+    text-align: left;
+}
+
+.tpm-app .tpm-popover.d-none {
+    display: none;
+}
+
+/* Every tag of a content: a long list scrolls inside instead of covering the cards below. */
+.tpm-app .tpm-popover--tags {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.tpm-app .tpm-popover__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.tpm-app .tpm-popover__head .tpm-icon-button {
+    width: 32px;
+    height: 32px;
+    margin: -6px -8px -6px 0;
+}
+
+.tpm-app .tpm-popover p {
+    margin: 0;
+    font-size: .8125rem;
+}
+
+/* "Developed by" and the Tresipunt logo at the foot of the portal, the catalogue and the import steps. */
+.tpm-app .tpm-poweredby {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    margin: .5rem 0 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+.tpm-app .tpm-poweredby img {
+    display: block;
+    width: auto;
+    height: 25px;
+}
+
+/* Dark mode of Boost 5.3: the logo has dark text, so it sits on a light plate. */
+[data-bs-theme="dark"][data-colourmode] .tpm-app .tpm-poweredby img {
+    box-sizing: content-box;
+    height: 26px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background-color: #fff;
+}
+
+/* Catalogue page. */
+.tpm-catalog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-width: 984px;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+}
+
+/* Filters and results: the same space as between the header and the filters. */
+.tpm-catalog .tpm-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+/* The selection takes no room in the column: its block is fixed (below), its bar and panel on a phone too. */
+.tpm-catalog > .tpm-cart {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/*
+ * Selection from 768px: the button and its panel are one block fixed at the top right, under Moodle's navbar
+ * and left of the block drawer when it is open (the JS sets top and right). The button opens and closes the
+ * panel from the same spot; the panel hangs under it, aligned to the right, and neither moves on scroll. The
+ * results leave room for the block (--tpm-dock-reserve), so no card ever goes under it. Above the page, below
+ * Moodle's drawers (1015) and navbar (1030).
+ */
+.tpm-catalog .tpm-dock {
+    position: fixed;
+    top: calc(60px + .75rem);
+    right: .75rem;
+    z-index: 1010;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .75rem;
+}
+
+@media (min-width: 768px) {
+    .tpm-catalog {
+        padding-right: var(--tpm-dock-reserve, 0);
+    }
+}
+
+.tpm-catalog .tpm-selection-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    height: 52px;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: var(--tpm-radius);
+    background-color: var(--tpm-action);
+    color: var(--tpm-on-action);
+    font-size: 1.0625rem;
+    box-shadow: 0 6px 18px rgba(var(--tpm-action-rgb), .3);
+}
+
+.tpm-catalog .tpm-selection-toggle:hover,
+.tpm-catalog .tpm-selection-toggle:focus {
+    color: var(--tpm-on-action);
+    filter: brightness(.92);
+}
+
+/* One button opens and closes the selection: the folder while closed, the cross while open. */
+.tpm-app .tpm-switch__open,
+.tpm-app .tpm-switch__close {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+}
+
+.tpm-app .tpm-switch__close,
+.tpm-app .tpm-switch[aria-expanded="true"] .tpm-switch__open {
+    display: none;
+}
+
+.tpm-app .tpm-switch[aria-expanded="true"] .tpm-switch__close {
+    display: inline-flex;
+}
+
+.tpm-catalog .tpm-selection-toggle.is-full {
+    background-color: var(--tpm-danger);
+    color: #fff;
+}
+
+/*
+ * The pages of the catalogues set no Moodle heading (their header below says it): the empty heading row of Moodle's
+ * page header folds to nothing, so the logo starts right under the breadcrumb. Its box has Bootstrap's d-flex and mb-2,
+ * both !important, so it is the box around it that takes no height.
+ */
+#page-local-tresipuntmarket-index #page-header :has(> .page-context-header),
+#page-local-tresipuntmarket-catalog #page-header :has(> .page-context-header),
+#page-local-tresipuntmarket-import #page-header :has(> .page-context-header),
+#page-local-tresipuntmarket-deploy #page-header :has(> .page-context-header) {
+    height: 0;
+    overflow: hidden;
+}
+
+.tpm-app .tpm-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    padding: 0;
+    text-align: center;
+}
+
+.tpm-app .tpm-header__logo {
+    display: block;
+    width: auto;
+    max-width: 280px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.tpm-app .tpm-header__title {
+    margin: 0;
+    font-size: 2.125rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.tpm-app .tpm-header__logo + .tpm-header__title {
+    font-size: 1.5rem;
+}
+
+.tpm-app .tpm-header__desc {
+    max-width: 560px;
+    margin: 0;
+    color: var(--tpm-muted);
+}
+
+/* The description is HTML from the editor: its paragraphs keep the header tight. */
+.tpm-app .tpm-header__desc p {
+    margin: 0;
+}
+
+.tpm-app .tpm-header__desc p + p {
+    margin-top: .375rem;
+}
+
+.tpm-app .tpm-header__desc b {
+    color: var(--tpm-fg);
+}
+
+/* Search box and filters: a row that wraps; on a phone the selects go to a bottom sheet. */
+.tpm-app .tpm-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.tpm-app .tpm-filters__search {
+    position: relative;
+    flex: 1.4 1 280px;
+    min-width: 0;
+}
+
+.tpm-app .tpm-filters__search .icon {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    color: var(--tpm-muted);
+}
+
+.tpm-app .tpm-filters__search .tpm-field {
+    padding-left: 2.625rem;
+}
+
+.tpm-catalog .tpm-filters__open {
+    display: none;
+}
+
+.tpm-catalog .tpm-filters__panel {
+    display: flex;
+    flex: 3 1 480px;
+    flex-wrap: wrap;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.tpm-catalog .tpm-sheet__head,
+.tpm-catalog .tpm-sheet__foot {
+    display: none;
+}
+
+.tpm-catalog .tpm-sheet__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.tpm-catalog .tpm-filters__field {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+/* Labels are read by screen readers; they show only in the bottom sheet. */
+.tpm-catalog .tpm-filters__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Category: a combobox that narrows while typing; its select is the field of the bottom sheet on a phone. */
+.tpm-catalog .tpm-combo__source {
+    display: none;
+}
+
+.tpm-catalog .tpm-combo {
+    position: relative;
+}
+
+.tpm-catalog .tpm-combo__input {
+    padding-right: 2.25rem;
+    text-overflow: ellipsis;
+}
+
+/* With no category the box reads "All categories", like the selects next to it. */
+.tpm-catalog .tpm-combo__input::placeholder {
+    color: var(--tpm-fg);
+    opacity: 1;
+}
+
+.tpm-catalog .tpm-combo__input:focus::placeholder {
+    color: var(--tpm-muted);
+}
+
+.tpm-catalog .tpm-combo__chevron {
+    position: absolute;
+    top: 50%;
+    right: .875rem;
+    color: var(--tpm-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tpm-catalog .tpm-combo__popup {
+    position: absolute;
+    z-index: 7;
+    top: calc(100% + 4px);
+    left: 0;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 260px;
+    max-height: 320px;
+    padding: .25rem;
+    overflow-y: auto;
+    border: 1px solid var(--tpm-border);
+    border-radius: 8px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+.tpm-catalog .tpm-combo__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-catalog .tpm-combo__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 40px;
+    padding: .375rem .625rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.tpm-catalog .tpm-combo__option:hover,
+.tpm-catalog .tpm-combo__option.is-active {
+    background-color: rgba(var(--tpm-brand-rgb), .1);
+}
+
+.tpm-catalog .tpm-combo__option.is-active {
+    outline: 2px solid var(--tpm-brand);
+    outline-offset: -2px;
+}
+
+.tpm-catalog .tpm-combo__option.is-chosen {
+    color: var(--tpm-accent);
+    font-weight: 700;
+}
+
+.tpm-catalog .tpm-combo__count {
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    font-weight: 400;
+}
+
+.tpm-catalog .tpm-combo__empty {
+    margin: 0;
+    padding: .5rem .625rem;
+    color: var(--tpm-muted);
+    font-size: .875rem;
+}
+
+/* A filter in use takes the colour of the catalogue, with white text: there is no row of active filters. */
+.tpm-catalog .tpm-filters select.tpm-field.is-active,
+.tpm-catalog .tpm-combo__input.is-active:not(:focus) {
+    border-color: var(--tpm-action);
+    background-color: var(--tpm-action);
+    color: var(--tpm-on-action);
+    font-weight: 700;
+}
+
+/* The list of a select keeps the colours of the page. */
+.tpm-catalog .tpm-filters select.tpm-field.is-active option {
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    font-weight: 400;
+}
+
+.tpm-catalog .tpm-combo__input.is-active:not(:focus) + .tpm-combo__chevron {
+    color: var(--tpm-on-action);
+}
+
+/*
+ * Duration: a button that opens a panel under it with the bars of the courses found and two thumbs. Once chosen, the
+ * button shows the range in the colour of the catalogue and an × removes it. On a phone the panel is in the sheet.
+ */
+.tpm-catalog .tpm-duration {
+    position: relative;
+    flex: 0 1 220px;
+}
+
+.tpm-catalog .tpm-duration[hidden] {
+    display: none;
+}
+
+.tpm-catalog .tpm-duration__control {
+    display: flex;
+    border-radius: var(--tpm-radius);
+}
+
+.tpm-catalog .tpm-duration.is-open .tpm-duration__control {
+    box-shadow: 0 0 0 3px rgba(var(--tpm-action-rgb), .25);
+}
+
+.tpm-catalog .tpm-duration__trigger {
+    display: flex;
+    flex: 1 1 auto;
+    gap: .5rem;
+    align-items: center;
+    min-width: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tpm-catalog .tpm-duration__trigger:disabled {
+    cursor: default;
+}
+
+.tpm-catalog .tpm-duration__clock,
+.tpm-catalog .tpm-duration__chevron {
+    flex: none;
+    color: var(--tpm-muted);
+}
+
+.tpm-catalog .tpm-duration__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tpm-catalog .tpm-duration.is-active .tpm-duration__trigger {
+    border-color: var(--tpm-action);
+    border-radius: var(--tpm-radius) 0 0 var(--tpm-radius);
+    background-color: var(--tpm-action);
+    color: var(--tpm-on-action);
+    font-weight: 700;
+}
+
+.tpm-catalog .tpm-duration.is-active .tpm-duration__clock,
+.tpm-catalog .tpm-duration.is-active .tpm-duration__chevron {
+    color: var(--tpm-on-action);
+}
+
+.tpm-catalog .tpm-duration.is-open .tpm-duration__chevron {
+    transform: rotate(180deg);
+}
+
+.tpm-catalog .tpm-duration__remove {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    border: 0;
+    border-left: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 0 var(--tpm-radius) var(--tpm-radius) 0;
+    background-color: var(--tpm-action);
+    color: var(--tpm-on-action);
+}
+
+.tpm-catalog .tpm-duration__remove[hidden] {
+    display: none;
+}
+
+.tpm-catalog .tpm-duration__remove:hover {
+    filter: brightness(.92);
+}
+
+.tpm-catalog .tpm-duration__remove:focus-visible {
+    outline: 3px solid rgba(var(--tpm-brand-rgb), .45);
+    outline-offset: 2px;
+}
+
+.tpm-catalog .tpm-duration__panel {
+    position: absolute;
+    z-index: 7;
+    top: calc(100% + 8px);
+    right: 0;
+    display: none;
+    flex-direction: column;
+    gap: 1rem;
+    box-sizing: border-box;
+    width: 440px;
+    max-width: calc(100vw - 2rem);
+    padding: 20px 22px 18px;
+    border: 1px solid var(--tpm-border);
+    border-radius: 14px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+}
+
+.tpm-catalog .tpm-duration.is-open .tpm-duration__panel {
+    display: flex;
+}
+
+.tpm-catalog .tpm-duration__panel.is-left {
+    right: auto;
+    left: 0;
+}
+
+.tpm-catalog .tpm-duration__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.tpm-catalog .tpm-duration__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tpm-catalog .tpm-duration__summary,
+.tpm-catalog .tpm-duration__note {
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+.tpm-catalog .tpm-duration__bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 84px;
+    padding: 0 12px;
+}
+
+.tpm-catalog .tpm-duration__bar {
+    flex: 1 1 0;
+    min-height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--bs-gray-400, #ced4da);
+}
+
+.tpm-catalog .tpm-duration__bar.is-in {
+    background-color: var(--tpm-action);
+}
+
+.tpm-catalog .tpm-duration__track {
+    position: relative;
+    height: 28px;
+    margin: 0 12px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.tpm-catalog .tpm-duration__rail,
+.tpm-catalog .tpm-duration__fill {
+    position: absolute;
+    top: 12px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.tpm-catalog .tpm-duration__rail {
+    right: 0;
+    left: 0;
+    background-color: var(--tpm-border);
+}
+
+.tpm-catalog .tpm-duration__fill {
+    background-color: var(--tpm-action);
+}
+
+.tpm-catalog .tpm-duration__thumb {
+    position: absolute;
+    top: 2px;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    border: 3px solid var(--tpm-action);
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    cursor: grab;
+}
+
+.tpm-catalog .tpm-duration__thumb:focus {
+    outline: none;
+}
+
+.tpm-catalog .tpm-duration__thumb:focus-visible {
+    box-shadow: 0 0 0 4px rgba(var(--tpm-action-rgb), .35), 0 2px 6px rgba(0, 0, 0, .2);
+}
+
+.tpm-catalog .tpm-duration__ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    color: var(--tpm-muted);
+    font-size: .75rem;
+}
+
+.tpm-catalog .tpm-duration__values {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: end;
+}
+
+.tpm-catalog .tpm-duration__value {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-catalog .tpm-duration__value output {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--tpm-border);
+    border-radius: var(--tpm-radius);
+    font-size: .9375rem;
+    font-weight: 400;
+}
+
+.tpm-catalog .tpm-duration__dash {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tpm-muted);
+}
+
+.tpm-catalog .tpm-duration__foot {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--tpm-border);
+}
+
+.tpm-app .tpm-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 32px;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 999px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    font-size: .8125rem;
+}
+
+.tpm-app .tpm-filter-chip[aria-pressed="true"] {
+    border: 2px solid var(--tpm-brand);
+    background-color: rgba(var(--tpm-brand-rgb), .1);
+    color: var(--tpm-accent);
+    font-weight: 600;
+}
+
+/* Results: as many columns of at least 260px as fit. */
+.tpm-catalog .tpm-results {
+    min-height: 200px;
+    /* Paginating scrolls here: the fixed navbar of Moodle must not cover the first row. */
+    scroll-margin-top: 5rem;
+}
+
+.tpm-catalog .tpm-results:focus {
+    outline: none;
+}
+
+.tpm-catalog .tpm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.75rem 1.5rem;
+}
+
+.tpm-catalog .tpm-loading {
+    margin: 0 0 1rem;
+    color: var(--tpm-muted);
+    font-weight: 600;
+}
+
+/* Card. */
+.tpm-catalog .tpm-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    box-shadow: var(--tpm-shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.tpm-catalog .tpm-card.is-selected {
+    border: 2px solid var(--tpm-brand);
+    box-shadow: 0 0 0 4px rgba(var(--tpm-brand-rgb), .22), 0 14px 30px rgba(var(--tpm-brand-rgb), .24);
+    transform: translateY(-4px);
+}
+
+.tpm-catalog .tpm-card__media {
+    position: relative;
+    height: 196px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    background-color: rgba(var(--tpm-brand-rgb), .16);
+}
+
+.tpm-catalog .tpm-card__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tpm-catalog .tpm-card.is-selected .tpm-card__media::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(var(--tpm-brand-rgb), .3);
+    content: "";
+}
+
+.tpm-catalog .tpm-card__chips {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    display: flex;
+    gap: .375rem;
+}
+
+.tpm-catalog .tpm-card__selected {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: 4px 12px 4px 4px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #1d2125;
+    font-size: .8125rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+}
+
+.tpm-catalog .tpm-card__selected.d-none {
+    display: none;
+}
+
+.tpm-catalog .tpm-card__selected .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--tpm-brand);
+    color: var(--tpm-on-brand);
+}
+
+.tpm-catalog .tpm-card__body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 1.375rem 1.25rem 1.25rem;
+}
+
+.tpm-catalog .tpm-card__category {
+    position: absolute;
+    top: -13px;
+    right: 14px;
+    max-width: calc(100% - 28px);
+    padding: 0 10px;
+    overflow: hidden;
+    border: 1px solid var(--tpm-border);
+    border-radius: 6px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+}
+
+.tpm-catalog .tpm-card__title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+/* Two lines of description. */
+.tpm-catalog .tpm-card__desc {
+    max-height: 3em;
+    overflow: hidden;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.tpm-catalog .tpm-card__desc p {
+    margin: 0;
+}
+
+/*
+ * Actions in one row that never wraps, also in a 260px card: adding does not push the uses to another line, so
+ * the row keeps its height. Nothing in it shrinks, so no text is cut.
+ */
+.tpm-catalog .tpm-card__actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    margin-top: auto;
+    padding-top: .625rem;
+}
+
+.tpm-catalog .tpm-split {
+    display: inline-flex;
+    flex: none;
+}
+
+/* "Add" and "Added" one over the other: the button is as wide as the longer one in both states. */
+.tpm-catalog .tpm-card__add {
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+    padding: 0 .875rem;
+    white-space: nowrap;
+}
+
+.tpm-catalog .tpm-card__add > span {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: .375rem;
+}
+
+.tpm-catalog .tpm-card__add > [data-region="added-label"],
+.tpm-catalog .tpm-card__add.added > [data-region="add-label"] {
+    visibility: hidden;
+}
+
+.tpm-catalog .tpm-card__add.added > [data-region="added-label"] {
+    visibility: visible;
+}
+
+/* Uses: a chip with the number; the whole text is its name and its title. */
+.tpm-catalog .tpm-card__uses {
+    flex: none;
+    gap: .3125rem;
+    min-height: 32px;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    font-size: .8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpm-catalog .tpm-card .added {
+    border-width: 2px;
+    border-right: 0;
+    border-radius: 8px 0 0 8px;
+    background-color: rgba(var(--tpm-action-rgb), .1);
+    color: var(--tpm-link);
+    box-shadow: none;
+}
+
+.tpm-catalog .tpm-card .added + [data-action="remove-card"] {
+    border-width: 2px;
+    border-radius: 0 8px 8px 0;
+}
+
+.tpm-catalog .tpm-card .is-blocked {
+    border-color: var(--tpm-border);
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-muted);
+    font-weight: 400;
+    box-shadow: none;
+}
+
+/* Tags: first ones and "+N" with the whole list. */
+.tpm-app .tpm-tags {
+    position: relative;
+}
+
+.tpm-app .tpm-tags__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: .25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-app .tpm-tag {
+    max-width: 128px;
+    padding: 0 8px;
+    overflow: hidden;
+    border: 1px solid var(--tpm-border);
+    border-radius: 4px;
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-fg);
+    font-size: .75rem;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tpm-app .tpm-tag--more {
+    min-height: 24px;
+    border-style: dashed;
+    background-color: transparent;
+    color: var(--tpm-link, var(--tpm-accent));
+    font-weight: 600;
+}
+
+.tpm-app .tpm-tag--more[aria-expanded="true"] {
+    background-color: var(--tpm-sunken);
+}
+
+.tpm-app .tpm-tags .tpm-popover {
+    top: calc(100% + 8px);
+    left: 0;
+}
+
+.tpm-app .tpm-tags .tpm-popover .tpm-tag {
+    max-width: none;
+}
+
+/* Placeholder cards. */
+.tpm-catalog .tpm-skeleton {
+    overflow: hidden;
+    border: 1px solid var(--tpm-border);
+    border-radius: 8px;
+    background-color: var(--tpm-surface);
+}
+
+.tpm-catalog .tpm-skeleton__media {
+    height: 196px;
+    background-color: var(--tpm-skeleton);
+}
+
+.tpm-catalog .tpm-skeleton__body {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    padding: 1rem;
+}
+
+.tpm-catalog .tpm-skeleton__line,
+.tpm-catalog .tpm-skeleton__button {
+    display: block;
+    width: 95%;
+    height: 10px;
+    border-radius: 4px;
+    background-color: var(--tpm-skeleton);
+}
+
+.tpm-catalog .tpm-skeleton__line--s {
+    width: 30%;
+}
+
+.tpm-catalog .tpm-skeleton__line--m {
+    width: 60%;
+}
+
+.tpm-catalog .tpm-skeleton__line--l {
+    width: 80%;
+    height: 14px;
+}
+
+.tpm-catalog .tpm-skeleton__button {
+    width: 90px;
+    height: 34px;
+    margin-top: .5rem;
+    border-radius: 6px;
+}
+
+/* No results. */
+.tpm-app .tpm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    padding: 3.5rem 1.5rem;
+    border: 1px dashed var(--tpm-border);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.tpm-app .tpm-empty.d-none {
+    display: none;
+}
+
+.tpm-app .tpm-empty > .icon {
+    width: auto;
+    height: auto;
+    color: var(--tpm-muted);
+    font-size: 2.5rem;
+}
+
+.tpm-app .tpm-empty__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.tpm-app .tpm-empty__desc {
+    max-width: 460px;
+    margin: 0;
+    color: var(--tpm-muted);
+}
+
+/*
+ * Pagination: Bootstrap's markup (4 and 5), drawn as separate rounded buttons like the rest of the plugin, in the colour
+ * of the catalogue, or the orange of the plugin when it has none (--tpm-action). The selectors go one level deeper than
+ * Bootstrap's so they win without !important, also over its joined borders and corner radii.
+ */
+.tpm-catalog .tpm-pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 2rem;
+}
+
+.tpm-catalog .tpm-pagination .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .375rem;
+    margin: 0;
+}
+
+.tpm-catalog .tpm-pagination .pagination .page-item .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: var(--tpm-radius);
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.tpm-catalog .tpm-pagination .pagination .page-item .page-link:hover {
+    border-color: var(--tpm-action);
+    background-color: rgba(var(--tpm-action-rgb), .08);
+    color: var(--tpm-link);
+}
+
+.tpm-catalog .tpm-pagination .pagination .page-item .page-link:focus-visible {
+    outline: 3px solid rgba(var(--tpm-action-rgb), .45);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.tpm-catalog .tpm-pagination .pagination .page-item.active .page-link {
+    border-color: var(--tpm-action);
+    background-color: var(--tpm-action);
+    color: var(--tpm-on-action);
+    box-shadow: 0 4px 12px rgba(var(--tpm-action-rgb), .28);
+}
+
+.tpm-catalog .tpm-pagination .pagination .page-item.disabled .page-link {
+    border-color: transparent;
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-muted);
+    font-weight: 400;
+}
+
+/* The gap between page numbers: no box, it is not a button. */
+.tpm-catalog .tpm-pagination .pagination .page-item.disabled[aria-hidden="true"] .page-link {
+    min-width: 24px;
+    padding: 0;
+    background-color: transparent;
+}
+
+.tpm-catalog .tpm-pagination__summary {
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+/*
+ * The panel under the button: as tall as the window allows from there (the JS sets max-height), the list
+ * scrolls inside and the head and the import button stay.
+ */
+.tpm-catalog .tpm-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    box-sizing: border-box;
+    width: 28vw;
+    min-width: 300px;
+    max-width: 360px;
+    max-height: calc(100vh - 60px - 6rem);
+    padding: 1.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--tpm-border);
+    border-radius: 14px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    box-shadow: var(--tpm-shadow);
+}
+
+.tpm-catalog .tpm-drawer > * {
+    flex: none;
+}
+
+.tpm-catalog .tpm-drawer.d-none {
+    display: none;
+}
+
+.tpm-catalog .tpm-drawer:focus {
+    outline: none;
+}
+
+.tpm-catalog .tpm-drawer__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-catalog .tpm-drawer__title {
+    margin: 0 0 .375rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tpm-catalog .tpm-drawer__count {
+    margin: 0;
+    font-size: .8125rem;
+}
+
+.tpm-catalog .tpm-meter {
+    height: 6px;
+    margin-top: -.375rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: var(--tpm-sunken);
+}
+
+.tpm-catalog .tpm-meter__bar {
+    display: block;
+    width: 0;
+    height: 6px;
+    background-color: var(--tpm-brand);
+    transition: width .2s ease;
+}
+
+.tpm-catalog .tpm-meter.is-full .tpm-meter__bar {
+    background-color: var(--tpm-danger);
+}
+
+.tpm-catalog .tpm-drawer__empty {
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .875rem;
+}
+
+/* The items reach .5rem past the text on each side, so the highlight of the one just added has room. */
+.tpm-catalog .tpm-drawer .tpm-drawer__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .125rem;
+    min-height: 68px;
+    margin: 0 -.5rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.tpm-catalog .tpm-drawer__foot {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+}
+
+.tpm-catalog .tpm-drawer__foot .tpm-link-button {
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+.tpm-catalog .tpm-cart-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .375rem .5rem;
+    border-radius: 10px;
+    transition: background-color .4s ease, box-shadow .4s ease;
+}
+
+/* The course just added, for a moment. */
+.tpm-catalog .tpm-cart-item.is-new {
+    background-color: rgba(var(--tpm-brand-rgb), .12);
+    box-shadow: inset 0 0 0 2px rgba(var(--tpm-brand-rgb), .55);
+}
+
+.tpm-catalog .tpm-cart-item__thumb {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: rgba(var(--tpm-brand-rgb), .16);
+}
+
+.tpm-catalog .tpm-cart-item__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tpm-catalog .tpm-cart-item__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpm-catalog .tpm-cart-item__name {
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+.tpm-catalog .tpm-cart-item__meta {
+    color: var(--tpm-muted);
+    font-size: .75rem;
+}
+
+/* Bar of the selection below 768px. */
+.tpm-catalog .tpm-selection-bar {
+    display: none;
+}
+
+/* Selection full: the button, the bar or the drawer flash for a second. */
+.tpm-catalog .cart-limit-reached {
+    animation: tpm-limit-flash 1s ease;
+}
+
+@keyframes tpm-limit-flash {
+    0% {
+        box-shadow: 0 0 0 0 rgba(202, 49, 32, 0);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(202, 49, 32, .45);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(202, 49, 32, 0);
+    }
+}
+
+/* "Used in N courses" dialog (core/modal). */
+.tpm-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tpm-usage .tpm-usage__head {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+}
+
+.tpm-usage .tpm-usage__thumb {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background-color: rgba(var(--tpm-brand-rgb), .16);
+    object-fit: cover;
+}
+
+.tpm-usage .tpm-usage__summary {
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .875rem;
+}
+
+.tpm-usage .tpm-usage__summary b {
+    color: var(--tpm-fg);
+}
+
+.tpm-usage .tpm-usage__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-usage .tpm-usage__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .625rem 0;
+    border-top: 1px solid var(--tpm-border);
+}
+
+.tpm-usage .tpm-usage__item:first-child {
+    border-top: 0;
+}
+
+.tpm-usage .tpm-usage__item a {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-width: 0;
+    color: var(--tpm-link, var(--tpm-accent));
+    font-weight: 600;
+}
+
+.tpm-usage .tpm-usage__date {
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+/* More courses than the dialog lists: the number on the card counts them all. */
+.tpm-usage .tpm-usage__more {
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+.tpm-usage .tpm-usage__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-top: .875rem;
+    border-top: 1px solid var(--tpm-border);
+}
+
+.tpm-usage .tpm-usage__note {
+    max-width: 260px;
+    color: var(--tpm-muted);
+    font-size: .75rem;
+}
+
+/* Import and deploy: shared layout. */
+.tpm-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-width: 984px;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+}
+
+.tpm-flow .tpm-back,
+.tpm-catalog .tpm-back {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+    color: var(--tpm-link);
+    font-weight: 600;
+}
+
+/* The summary of the deploy takes room only with a notice: a clean finish is only said to screen readers. */
+.tpm-deploy > [data-region="deploy-summary"]:not(:has(.tpm-alert)) {
+    position: absolute;
+}
+
+.tpm-flow .tpm-flow__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .625rem;
+    margin-top: -.75rem;
+    text-align: center;
+}
+
+.tpm-flow .tpm-flow__step {
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.tpm-flow .tpm-flow__title {
+    margin: 0;
+    font-size: 2.125rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.tpm-flow .tpm-flow__desc {
+    max-width: 560px;
+    margin: 0;
+    color: var(--tpm-muted);
+}
+
+.tpm-flow .tpm-flow__desc b {
+    color: var(--tpm-fg);
+}
+
+.tpm-flow .tpm-step {
+    padding: 1.75rem 2rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 12px;
+    background-color: var(--tpm-surface);
+    box-shadow: var(--tpm-shadow);
+}
+
+.tpm-flow .tpm-step__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.tpm-flow .tpm-step__num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(var(--tpm-brand-rgb), .12);
+    color: var(--tpm-accent);
+    font-weight: 800;
+}
+
+.tpm-flow .tpm-step__title {
+    margin: 0 0 .25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.tpm-flow .tpm-step__count {
+    color: var(--tpm-muted);
+    font-weight: 400;
+}
+
+.tpm-flow .tpm-step__desc {
+    margin: 0;
+    color: var(--tpm-muted);
+}
+
+/* Step 1: label column and field column. */
+.tpm-flow .tpm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.tpm-flow .tpm-form__row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: .375rem 1.5rem;
+    align-items: start;
+}
+
+.tpm-flow .tpm-form__label {
+    padding-top: .625rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.tpm-flow .tpm-form__required {
+    display: block;
+    color: var(--tpm-muted);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.tpm-flow .tpm-form__field {
+    min-width: 0;
+}
+
+.tpm-flow .tpm-form__field .tpm-field {
+    max-width: 420px;
+}
+
+.tpm-flow .tpm-form__help {
+    margin: .375rem 0 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+/* Moodle's autocomplete in step 1: its box and the chosen category as wide as the other fields. */
+.tpm-flow .tpm-form__field .form-autocomplete-selection {
+    min-height: 0;
+    margin: 0 0 .375rem;
+}
+
+/*
+ * With no category chosen there is no tag: "No category chosen" is left for screen readers only, the
+ * box and its placeholder already say what to do.
+ */
+.tpm-flow .tpm-form__field .form-autocomplete-selection:not(:has([data-value])) {
+    position: absolute;
+    width: 1px;
+    /* Moodle gives the box .w-100, an important width: the maximum still applies. */
+    max-width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.tpm-flow .tpm-form__field .form-autocomplete-selection .badge {
+    padding: .375rem .625rem;
+    font-size: .8125rem;
+}
+
+.tpm-flow .tpm-form__field .form-autocomplete-input {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 0;
+}
+
+.tpm-flow .tpm-form__field .form-autocomplete-input input.form-control {
+    width: 100%;
+    padding-right: 2.25rem;
+}
+
+.tpm-flow .tpm-form__field .form-autocomplete-downarrow {
+    top: 50%;
+    right: .625rem;
+    color: var(--tpm-muted);
+    transform: translateY(-50%);
+}
+
+.tpm-flow .tpm-form__field input.form-control {
+    min-height: 44px;
+    border-radius: var(--tpm-radius);
+}
+
+/* Import type: two options side by side. */
+.tpm-flow .tpm-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--tpm-border);
+    border-radius: var(--tpm-radius);
+}
+
+.tpm-flow .tpm-segmented__option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.tpm-flow .tpm-segmented__option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.tpm-flow .tpm-segmented__option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-fg);
+    font-weight: 600;
+}
+
+.tpm-flow .tpm-segmented__option + .tpm-segmented__option span {
+    border-left: 1px solid var(--tpm-border);
+}
+
+.tpm-flow .tpm-segmented__option input:checked + span {
+    background-color: var(--tpm-brand);
+    color: var(--tpm-on-brand);
+}
+
+.tpm-flow .tpm-segmented__option input:focus-visible + span {
+    outline: 3px solid rgba(var(--tpm-brand-rgb), .45);
+    outline-offset: -3px;
+}
+
+/* Courses of step 2 and of the deploy. */
+.tpm-flow .tpm-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-flow .tpm-items:empty {
+    display: none;
+}
+
+.tpm-flow .tpm-items__loading {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.tpm-flow .tpm-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--tpm-border);
+}
+
+.tpm-flow .tpm-item:first-child {
+    border-top: 0;
+}
+
+.tpm-flow .tpm-item__thumb {
+    position: relative;
+    flex: none;
+    width: 168px;
+    height: 112px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: rgba(var(--tpm-brand-rgb), .16);
+}
+
+.tpm-flow .tpm-item__thumb--s {
+    width: 112px;
+    height: 76px;
+}
+
+.tpm-flow .tpm-item__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tpm-flow .tpm-item__thumb .tpm-chip {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+}
+
+.tpm-flow .tpm-item__body {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+}
+
+.tpm-flow .tpm-item__meta {
+    color: var(--tpm-muted);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.tpm-flow .tpm-item__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+.tpm-flow .tpm-item__desc {
+    max-height: 3em;
+    overflow: hidden;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.tpm-flow .tpm-item__desc p {
+    margin: 0;
+}
+
+/* The description of a course may bring paragraphs and lists (HTML of its source): in the two lines of a card or of
+   step 2 they run on one line, «·» between them, with no bullets. */
+.tpm-catalog .tpm-card__desc p,
+.tpm-catalog .tpm-card__desc ul,
+.tpm-catalog .tpm-card__desc ol,
+.tpm-catalog .tpm-card__desc li,
+.tpm-flow .tpm-item__desc p,
+.tpm-flow .tpm-item__desc ul,
+.tpm-flow .tpm-item__desc ol,
+.tpm-flow .tpm-item__desc li {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-catalog .tpm-card__desc > * + *::before,
+.tpm-catalog .tpm-card__desc li + li::before,
+.tpm-flow .tpm-item__desc > * + *::before,
+.tpm-flow .tpm-item__desc li + li::before {
+    content: " · ";
+}
+
+.tpm-flow .tpm-badge.d-none {
+    display: none;
+}
+
+.tpm-flow .tpm-item__settings {
+    display: flex;
+    flex: 0 1 300px;
+    flex-direction: column;
+    gap: .625rem;
+    min-width: 0;
+}
+
+/* A catalogue that only creates single activity courses: no type or format to choose. */
+.tpm-import--single .tpm-form__row.d-none,
+.tpm-import--single .tpm-item__settings {
+    display: none;
+}
+
+.tpm-flow .tpm-item__setting {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+/* Each setting in one row, as in the canvas: the help, a short label and the field taking the rest. */
+.tpm-flow .tpm-item__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-flow .tpm-item__help {
+    width: 32px;
+    height: 32px;
+    color: var(--tpm-muted);
+}
+
+.tpm-flow .tpm-item__label {
+    flex: none;
+    width: 64px;
+    margin: 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-flow .tpm-item__control .tpm-field {
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 0;
+}
+
+.tpm-flow .tpm-item[data-custom="1"] select[data-input="type"] {
+    border: 2px solid var(--tpm-brand);
+}
+
+.tpm-flow .tpm-item__error {
+    color: var(--tpm-danger-fg);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.tpm-flow .tpm-item__error.d-none {
+    display: none;
+}
+
+/* The help of a setting is a popover under its button: it floats over the page and moves nothing. */
+.tpm-flow .tpm-popover--help {
+    top: calc(100% + .5rem);
+    left: 0;
+    z-index: 7;
+    width: 300px;
+}
+
+/* Bar at the bottom of the import. */
+.tpm-flow .tpm-submitbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 12px;
+    background-color: var(--tpm-sunken);
+}
+
+.tpm-flow .tpm-submitbar__text {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+}
+
+.tpm-flow .tpm-submitbar__count {
+    font-weight: 700;
+}
+
+.tpm-flow .tpm-submitbar__note {
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+}
+
+/* Deploy: progress and the state of each course. */
+.tpm-flow .tpm-progress {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.tpm-flow .tpm-progress.d-none {
+    display: none;
+}
+
+.tpm-flow .tpm-progress__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-flow .tpm-progress__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tpm-flow .tpm-progress__breakdown {
+    color: var(--tpm-muted);
+    font-size: .875rem;
+}
+
+.tpm-flow .tpm-progress__track {
+    display: flex;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background-color: var(--tpm-sunken);
+}
+
+.tpm-flow .tpm-progress__ok,
+.tpm-flow .tpm-progress__error {
+    display: block;
+    width: 0;
+    height: 10px;
+    transition: width .2s ease;
+}
+
+/* What is done goes in the colour of the catalogue, like the rest of its pages; what failed, in red. */
+.tpm-flow .tpm-progress__ok {
+    background-color: var(--tpm-action);
+}
+
+.tpm-flow .tpm-progress__error {
+    background-color: var(--tpm-danger);
+}
+
+.tpm-flow .tpm-deploy__list {
+    padding: 0 1.5rem;
+    border: 1px solid var(--tpm-border);
+    border-radius: 12px;
+    background-color: var(--tpm-surface);
+}
+
+.tpm-flow .tpm-item__state {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.tpm-flow .tpm-item__warnings {
+    margin: .375rem 0 0;
+    padding-left: 1.125rem;
+    color: var(--tpm-warning-fg);
+    font-size: .8125rem;
+}
+
+.tpm-app .tpm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.tpm-app .tpm-status--muted {
+    background-color: var(--tpm-sunken);
+    color: var(--tpm-muted);
+}
+
+.tpm-app .tpm-status--progress {
+    padding-left: 0;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-app .tpm-status--success {
+    background-color: var(--tpm-success-bg);
+    color: var(--tpm-success-fg);
+}
+
+.tpm-app .tpm-status--danger {
+    border: 1px solid var(--tpm-danger-border);
+    background-color: var(--tpm-danger-bg);
+    color: var(--tpm-danger-fg);
+}
+
+.tpm-app .tpm-status--button {
+    min-height: 34px;
+    cursor: pointer;
+}
+
+.tpm-app .tpm-status--button[aria-expanded="true"] {
+    box-shadow: 0 0 0 4px rgba(202, 49, 32, .15);
+}
+
+.tpm-flow .tpm-disclosure {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Why a course failed: a panel above its button, with a coloured band. */
+.tpm-flow .tpm-popover--error {
+    right: -12px;
+    bottom: calc(100% + 14px);
+    width: 360px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .22);
+}
+
+.tpm-flow .tpm-popover__band {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .875rem 1rem;
+    background-color: var(--tpm-danger);
+    color: #fff;
+}
+
+.tpm-flow .tpm-popover__band-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpm-flow .tpm-popover__band-title {
+    font-size: .9375rem;
+    font-weight: 800;
+}
+
+.tpm-flow .tpm-popover__band-sub {
+    font-size: .75rem;
+}
+
+.tpm-flow .tpm-popover__body {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    padding: .875rem 1rem;
+    font-size: .875rem;
+}
+
+.tpm-flow .tpm-popover__text {
+    overflow-wrap: anywhere;
+}
+
+.tpm-flow .tpm-popover__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.tpm-flow .tpm-flow__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-flow .tpm-flow__foot .tpm-btn.d-none {
+    display: none;
+}
+
+/* Code and time of the failure, for whoever looks it up in the error log. */
+.tpm-flow .tpm-popover__meta {
+    color: var(--tpm-muted);
+    font-family: var(--bs-font-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: .75rem;
+}
+
+/*
+ * Portal (V2-Selector-conectores). Buttons and links take the orange of Tresipunt Market, not the theme colour
+ * (decided 01/12/2026): #f84015 (the logo's), #da3208 on hover, #fd8a6b for links in dark mode. Bands and tints of
+ * each card keep the colour of its catalogue.
+ */
+.tpm-portal {
+    --tpm-brand: #f84015;
+    --tpm-brand-rgb: 248, 64, 21;
+    --tpm-on-brand: #fff;
+    --tpm-accent: #f84015;
+    --tpm-portal-link: #f84015;
+    --tpm-portal-link-hover: #da3208;
+    --tpm-portal-line: var(--bs-gray-200, #e9ecef);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 1rem;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-portal {
+    --tpm-portal-line: rgba(255, 255, 255, .08);
+    --tpm-accent: #fd8a6b;
+    --tpm-portal-link: #fd8a6b;
+    --tpm-portal-link-hover: #fda88c;
+}
+
+.tpm-portal .tpm-btn--primary:hover,
+.tpm-portal .tpm-btn--primary:focus {
+    border-color: #da3208;
+    background-color: #da3208;
+    filter: none;
+}
+
+/* On the tint of hover and of a pressed chip, #f84015 stays under 4.5:1: the hover shade instead. */
+.tpm-portal .tpm-btn--outline:hover,
+.tpm-portal .tpm-btn--outline:focus,
+.tpm-portal .tpm-portal__providers .tpm-filter-chip[aria-pressed="true"] {
+    color: var(--tpm-portal-link-hover);
+}
+
+.tpm-portal .tpm-portal__header,
+.tpm-portal .tpm-portal__none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .625rem;
+    text-align: center;
+}
+
+.tpm-portal .tpm-portal__none {
+    padding: 2.5rem 1rem 1rem;
+}
+
+.tpm-portal .tpm-portal__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+}
+
+.tpm-portal .tpm-portal__icon--l {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+}
+
+.tpm-portal .tpm-portal__title {
+    margin: .25rem 0 0;
+    font-size: 2.125rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+}
+
+.tpm-portal .tpm-portal__desc,
+.tpm-portal .tpm-portal__ask {
+    max-width: 560px;
+    margin: 0;
+    color: var(--tpm-muted);
+}
+
+.tpm-portal .tpm-portal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+}
+
+/* Search box on the left and providers on the right; they wrap on a narrow screen. */
+.tpm-portal .tpm-portal__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-portal .tpm-portal__tools .tpm-filters__search {
+    flex: 1 1 280px;
+    max-width: 420px;
+}
+
+/* The box of a field needs 3:1 against the page: the grey of Moodle's form borders. */
+.tpm-portal .tpm-portal__tools .tpm-field {
+    border-color: var(--bs-gray-500, #8f959e);
+}
+
+.tpm-portal .tpm-portal__providers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.tpm-portal .tpm-portal__providers .tpm-filter-chip {
+    min-height: 44px;
+    padding: 0 1rem;
+    font-size: .875rem;
+}
+
+.tpm-portal .tpm-portal__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-portal .tpm-portal__item {
+    display: flex;
+}
+
+.tpm-portal .tpm-portal__item.d-none,
+.tpm-portal .tpm-portal__nomatch.d-none {
+    display: none;
+}
+
+.tpm-portal .tpm-portal__nomatch {
+    margin: 0;
+    color: var(--tpm-muted);
+    text-align: center;
+}
+
+/*
+ * Card (V2-Selector-conectores): the whole card is the link to the catalogue. A tint of its colour (or the orange of
+ * the plugin) over white; a band of 148px in that colour, with the logo on a white slanted panel; the body; and
+ * «Open catalogue» with a round button. Hover and keyboard focus lift it and draw a ring in its colour.
+ */
+.tpm-portal .tpm-catalog-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(var(--tpm-brand-rgb), .22);
+    border-radius: 16px;
+    background: linear-gradient(rgba(var(--tpm-brand-rgb), .07), rgba(var(--tpm-brand-rgb), .07)), var(--tpm-surface);
+    color: var(--tpm-fg);
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(var(--tpm-brand-rgb), .12);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.tpm-portal .tpm-catalog-card:hover,
+.tpm-portal .tpm-catalog-card:focus {
+    border-color: var(--tpm-brand);
+    color: var(--tpm-fg);
+    text-decoration: none;
+    box-shadow: 0 0 0 1px var(--tpm-brand), 0 0 0 5px rgba(var(--tpm-brand-rgb), .18), 0 18px 36px rgba(var(--tpm-brand-rgb), .24);
+    transform: translateY(-4px);
+}
+
+.tpm-portal .tpm-catalog-card:focus-visible {
+    outline: 3px solid var(--tpm-brand);
+    outline-offset: 3px;
+}
+
+.tpm-portal .tpm-catalog-card__media {
+    position: relative;
+    flex: none;
+    height: 148px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .22)), var(--tpm-brand);
+}
+
+.tpm-portal .tpm-catalog-card__ring {
+    position: absolute;
+    top: -110px;
+    right: -70px;
+    box-sizing: border-box;
+    width: 200px;
+    height: 200px;
+    border: 24px solid rgba(255, 255, 255, .1);
+    border-radius: 50%;
+}
+
+.tpm-portal .tpm-catalog-card__marks {
+    position: absolute;
+    right: 24px;
+    bottom: 22px;
+    fill: #fff;
+}
+
+.tpm-portal .tpm-catalog-card__band,
+.tpm-portal .tpm-catalog-card__plate {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+}
+
+.tpm-portal .tpm-catalog-card__band {
+    width: 76%;
+    background-color: rgba(255, 255, 255, .22);
+}
+
+/* Logos are drawn for a light background: they sit on the white panel, in dark mode too. */
+.tpm-portal .tpm-catalog-card__plate {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 70%;
+    padding: 0 36px 0 22px;
+    background-color: #fff;
+}
+
+.tpm-portal .tpm-catalog-card__logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 38px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.tpm-portal .tpm-catalog-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 18px 22px 0;
+}
+
+.tpm-portal .tpm-catalog-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.tpm-portal .tpm-catalog-card__source {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    color: var(--tpm-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-portal .tpm-catalog-card__source > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Icon of the kind of provider (pix/icon of the connector) on a small white tile, as in the panel. */
+.tpm-portal .tpm-catalog-card__icon {
+    flex: none;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border-radius: 6px;
+    background-color: #fff;
+    box-shadow: inset 0 0 0 1px var(--tpm-border);
+    object-fit: contain;
+}
+
+.tpm-portal .tpm-catalog-card__name {
+    margin: 4px 0 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.25;
+}
+
+.tpm-portal .tpm-catalog-card__desc {
+    color: var(--tpm-muted);
+    font-size: .875rem;
+}
+
+/* Courses and languages: pills in the colour of the catalogue, at the bottom of the body, so they line up in every
+   card whatever the length of the name and the description. */
+.tpm-portal .tpm-catalog-card__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .5rem;
+}
+
+.tpm-portal .tpm-catalog-card__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid rgba(var(--tpm-brand-rgb), .22);
+    border-radius: 999px;
+    background-color: var(--tpm-surface);
+    color: var(--tpm-accent);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .01em;
+}
+
+.tpm-portal .tpm-catalog-card__stat svg {
+    flex: none;
+}
+
+/* The same in every card, at the bottom: «Open catalogue» and the round button. */
+.tpm-portal .tpm-catalog-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin: 18px 22px 0;
+    padding: 14px 0 18px;
+    border-top: 1px solid rgba(var(--tpm-brand-rgb), .18);
+}
+
+.tpm-portal .tpm-catalog-card__open {
+    color: var(--tpm-accent);
+    font-weight: 700;
+}
+
+.tpm-portal .tpm-catalog-card__go {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--tpm-brand);
+    color: var(--tpm-on-brand);
+}
+
+.tpm-portal .tpm-catalog-card__go .icon {
+    margin: 0;
+    color: inherit;
+}
+
+/* «Developed by» under a line, at the end of the portal. */
+.tpm-portal .tpm-portal__foot {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--tpm-border);
+}
+
+.tpm-portal .tpm-portal__foot .tpm-poweredby {
+    margin: 0;
+}
+
+/* Dark mode of Boost 5.3: no shadow at rest, a stronger border and the tint over the dark surface. */
+[data-bs-theme="dark"][data-colourmode] .tpm-portal .tpm-catalog-card {
+    border-color: rgba(var(--tpm-brand-rgb), .45);
+    box-shadow: none;
+}
+
+/*
+ * Phone: 16px from the edge (Moodle leaves 8px), a smaller zone for the logo and less room between cards (the title
+ * shrinks in the block below 576px).
+ */
+@media (max-width: 575.98px) {
+    .tpm-portal {
+        padding-right: .5rem;
+        padding-left: .5rem;
+    }
+
+    .tpm-portal .tpm-portal__header .tpm-portal__icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+    }
+
+    .tpm-portal .tpm-portal__list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .tpm-portal .tpm-catalog-card__media {
+        height: 120px;
+    }
+
+    .tpm-portal .tpm-catalog-card__logo {
+        height: 32px;
+    }
+
+    .tpm-portal .tpm-catalog-card__body {
+        padding: 16px 18px 0;
+    }
+
+    .tpm-portal .tpm-catalog-card__footer {
+        margin: 16px 18px 0;
+    }
+}
+
+/* Dark mode of Boost 5.3: borders instead of the shadows that do not show on a dark page. */
+[data-bs-theme="dark"][data-colourmode] .tpm-catalog .tpm-card {
+    border-color: var(--tpm-border);
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-catalog .tpm-card.is-selected {
+    border-color: var(--tpm-brand);
+}
+
+/*
+ * Below 768px: step 1 labels above their fields, and the selection in a bar at the bottom and a full screen panel
+ * instead of the button and the side panel.
+ */
+@media (max-width: 767.98px) {
+    .tpm-catalog {
+        padding-bottom: 6rem;
+    }
+
+    /* No block: the bar at the bottom opens the panel, which is the dialog over the page. */
+    .tpm-catalog .tpm-dock {
+        position: static;
+        display: block;
+    }
+
+    .tpm-catalog .tpm-selection-toggle {
+        display: none;
+    }
+
+    .tpm-app .tpm-header {
+        padding: .5rem 0 0;
+    }
+
+    /* Full screen down to the bar, which stays in sight to close it (the JS sets bottom to its height). */
+    .tpm-catalog .tpm-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1045;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .tpm-catalog .tpm-selection-bar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1046;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .75rem 1rem;
+        border-top: 1px solid var(--tpm-border);
+        background-color: var(--tpm-surface);
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, .08);
+    }
+
+    .tpm-catalog .tpm-selection-bar.d-none {
+        display: none;
+    }
+
+    .tpm-catalog .tpm-selection-bar .tpm-btn {
+        min-height: 44px;
+    }
+
+    .tpm-flow .tpm-form__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tpm-flow .tpm-form__label {
+        padding-top: 0;
+        text-align: left;
+    }
+
+    .tpm-flow .tpm-form__required {
+        display: inline;
+    }
+
+    .tpm-flow .tpm-step {
+        padding: 1.25rem 1rem;
+    }
+
+    .tpm-flow .tpm-item__settings {
+        flex-basis: 100%;
+    }
+
+    .tpm-flow .tpm-popover--error {
+        right: auto;
+        left: 0;
+        width: 296px;
+    }
+}
+
+/* Phone: filters in a bottom sheet and one column of cards (the selection changes from 768px down, above). */
+@media (max-width: 575.98px) {
+    /* The bottom sheet keeps the native select for the category too, as for the other filters. */
+    .tpm-catalog .tpm-combo__source {
+        display: block;
+    }
+
+    .tpm-catalog .tpm-combo {
+        display: none;
+    }
+
+    .tpm-catalog,
+    .tpm-catalog .tpm-search,
+    .tpm-flow,
+    .tpm-portal {
+        gap: 1.25rem;
+    }
+
+    .tpm-app .tpm-header__logo {
+        height: 44px;
+    }
+
+    .tpm-app .tpm-header__title,
+    .tpm-flow .tpm-flow__title,
+    .tpm-portal .tpm-portal__title {
+        font-size: 1.625rem;
+    }
+
+    .tpm-catalog .tpm-filters__search {
+        flex: 1 1 0;
+    }
+
+    .tpm-catalog .tpm-filters__open {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        min-height: 44px;
+        padding: 0 .875rem;
+        border: 1px solid var(--tpm-border);
+        border-radius: var(--tpm-radius);
+        background-color: var(--tpm-surface);
+        color: var(--tpm-fg);
+        font-weight: 600;
+    }
+
+    .tpm-catalog .tpm-filters__open .tpm-count.d-none {
+        display: none;
+    }
+
+    .tpm-catalog .tpm-filters__panel {
+        display: none;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1050;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        max-height: 85vh;
+        border-radius: 20px 20px 0 0;
+        background-color: var(--tpm-surface);
+        color: var(--tpm-fg);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, .2);
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-sheet__head {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        padding: .875rem 1rem .75rem;
+        border-bottom: 1px solid var(--tpm-border);
+    }
+
+    .tpm-catalog .tpm-sheet__title {
+        flex: 1;
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-sheet__body {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 1.25rem;
+        padding: 1rem;
+        overflow-y: auto;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-filters__field {
+        flex: none;
+    }
+
+    /* In the sheet the bars are there at once, without the button, and each change of a thumb applies. */
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-duration__control,
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-duration__title,
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-duration__foot {
+        display: none;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-duration__panel {
+        position: static;
+        display: flex;
+        width: auto;
+        max-width: none;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-filters__label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin-bottom: .375rem;
+        overflow: visible;
+        clip: auto;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-sheet__foot {
+        display: block;
+        padding: .75rem 1rem 1rem;
+        border-top: 1px solid var(--tpm-border);
+    }
+
+    .tpm-catalog .tpm-filters__panel.is-open .tpm-sheet__foot .tpm-btn {
+        min-height: 50px;
+        border-radius: 12px;
+        font-size: 1rem;
+    }
+
+    .tpm-catalog .tpm-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tpm-catalog .tpm-card__media,
+    .tpm-catalog .tpm-skeleton__media {
+        height: 176px;
+    }
+
+    .tpm-flow .tpm-item__thumb {
+        width: 100%;
+        height: 128px;
+    }
+
+    .tpm-flow .tpm-item__thumb--s {
+        width: 72px;
+        height: 52px;
+    }
+
+    .tpm-flow .tpm-deploy__list {
+        padding: 0 1rem;
+    }
+
+
+    .tpm-flow .tpm-submitbar .tpm-btn {
+        width: 100%;
+    }
+
+    .tpm-flow .tpm-segmented {
+        display: flex;
+    }
+
+    .tpm-flow .tpm-segmented__option {
+        flex: 1 1 50%;
+    }
+
+    .tpm-flow .tpm-segmented__option span {
+        justify-content: center;
+        width: 100%;
+        padding: 0 .5rem;
+        font-size: .875rem;
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tpm-catalog .tpm-card,
+    .tpm-portal .tpm-catalog-card,
+    .tpm-catalog .tpm-meter__bar,
+    .tpm-catalog .tpm-cart-item,
+    .tpm-catalog .tpm-pagination .pagination .page-item .page-link,
+    .tpm-flow .tpm-progress__ok,
+    .tpm-flow .tpm-progress__error {
+        transition: none;
+    }
+
+    .tpm-catalog .tpm-card.is-selected,
+    .tpm-portal .tpm-catalog-card:hover,
+    .tpm-portal .tpm-catalog-card:focus {
+        transform: none;
+    }
+
+    .tpm-catalog .cart-limit-reached {
+        animation: none;
+    }
+}
+
+/* Panel */
+
+/*
+ * Management panel (panel/index.php and panel/catalog.php). Everything is scoped to .tpm-panel.
+ * Buttons and links keep the colours of the theme; the states (ok, warning, error) use the subtle
+ * Bootstrap 5.3 colours, which follow the dark mode, with the Moodle 4.5 values as fallback.
+ * Text, surfaces and borders come from Moodle's grey scale, as in the pages of the catalogue (see the
+ * tokens of .tpm-app): the dark mode of Boost 5.3 remaps it as a whole, while --bs-body-color and
+ * --bs-body-bg flip on their own where the theme has no dark mode and other plugins reset them.
+ */
+.tpm-panel {
+    --tpm-panel-border: var(--bs-gray-300, #dee2e6);
+    --tpm-panel-muted: var(--bs-gray-700, #495057);
+    --tpm-panel-surface: var(--bs-white, #fff);
+    --tpm-panel-subtle: var(--bs-gray-100, #f8f9fa);
+    --tpm-panel-text: var(--bs-gray-900, #1d2125);
+    --tpm-panel-primary: var(--bs-primary, var(--primary, #0f6cbf));
+    --tpm-panel-ok: var(--bs-success, var(--success, #357a32));
+    --tpm-panel-error: var(--bs-danger, var(--danger, #ca3120));
+    --tpm-panel-ok-bg: var(--bs-success-bg-subtle, #d7e4d6);
+    --tpm-panel-ok-text: var(--bs-success-text-emphasis, #1c401a);
+    --tpm-panel-warning-bg: var(--bs-warning-bg-subtle, #fcefdc);
+    --tpm-panel-warning-text: var(--bs-warning-text-emphasis, #6b4a12);
+    --tpm-panel-error-bg: var(--bs-danger-bg-subtle, #f4d6d2);
+    --tpm-panel-error-text: var(--bs-danger-text-emphasis, #6a1a13);
+    --tpm-panel-info-bg: var(--bs-info-bg-subtle, #e7f1fa);
+    --tpm-panel-info-text: var(--bs-info-text-emphasis, #0a4c87);
+    --tpm-panel-neutral-bg: var(--bs-gray-200, #e9ecef);
+    /* Buttons and links in the orange of the logo (#f84015, decided 01/12/2026); #da3208 on hover. */
+    --tpm-panel-action: #f84015;
+    --tpm-panel-action-hover: #da3208;
+    --tpm-panel-action-rgb: 248, 64, 21;
+    --tpm-panel-link: #f84015;
+    --tpm-panel-link-hover: #da3208;
+    --tpm-panel-field-border: var(--bs-gray-500, #8f959e);
+    --tpm-panel-recent-bg: #fff8e6;
+    --tpm-panel-type-lti-bg: #f1eafd;
+    --tpm-panel-type-lti-text: #4b1a9b;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1200px;
+    min-width: 0;
+    margin: 0 auto;
+    color: var(--tpm-panel-text);
+}
+
+/*
+ * Dark mode of Boost 5.3: links and the active tab in a lighter orange that reads on the dark surfaces (#fb6840 of
+ * the canvas stays at 3.9:1 on the tables and cards, #343a40; #fd8a6b reaches about 5:1).
+ */
+[data-bs-theme="dark"][data-colourmode] .tpm-panel {
+    --tpm-panel-link: #fd8a6b;
+    --tpm-panel-link-hover: #fda88c;
+    --tpm-panel-ok: var(--bs-success-text-emphasis, #75b798);
+    --tpm-panel-recent-bg: #332701;
+    --tpm-panel-type-lti-bg: #2a1747;
+    --tpm-panel-type-lti-text: #c9b3f5;
+}
+
+.tpm-panel h2,
+.tpm-panel h3,
+.tpm-panel h4,
+.tpm-panel h5 {
+    color: inherit;
+}
+
+.tpm-panel .tpm-panel-muted {
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-strong {
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-h {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tpm-panel .tpm-panel-h-small {
+    margin: 0 0 .75rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-panel-section-title {
+    flex: 999 1 360px;
+    min-width: 0;
+}
+
+/* Panel: header and tabs (Panel-Cabecera). */
+.tpm-panel .tpm-panel-header-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .875rem;
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-panel-header-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+}
+
+.tpm-panel .tpm-panel-header-text {
+    flex: 999 1 240px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-panel-header-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tpm-panel .tpm-panel-header-subtitle {
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-tenant {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 999px;
+    background-color: var(--tpm-panel-subtle);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-brand {
+    display: inline-flex;
+    flex: none;
+    margin-left: auto;
+}
+
+.tpm-panel .tpm-panel-brand img {
+    display: block;
+    width: auto;
+    height: 36px;
+}
+
+.tpm-panel .tpm-panel-tabs {
+    flex-wrap: wrap;
+}
+
+.tpm-panel .tpm-panel-tabs .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+}
+
+.tpm-panel .tpm-panel-tabs .nav-link .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-count {
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text);
+    font-size: .75rem;
+    line-height: 1.125rem;
+}
+
+.tpm-panel .tpm-panel-count.tpm-panel-count-alert {
+    background-color: var(--tpm-panel-error);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* Panel: states. */
+.tpm-panel .tpm-panel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .125rem .625rem;
+    border-radius: 999px;
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text);
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-panel-pill .icon {
+    margin: 0;
+    font-size: .875em;
+}
+
+.tpm-panel .tpm-panel-pill-ok,
+.tpm-panel .tpm-panel-type-image {
+    background-color: var(--tpm-panel-ok-bg);
+    color: var(--tpm-panel-ok-text);
+}
+
+.tpm-panel .tpm-panel-pill-warning,
+.tpm-panel .tpm-panel-pill-unknown,
+.tpm-panel .tpm-panel-type-deploy {
+    background-color: var(--tpm-panel-warning-bg);
+    color: var(--tpm-panel-warning-text);
+}
+
+.tpm-panel .tpm-panel-pill-error,
+.tpm-panel .tpm-panel-type-connection,
+.tpm-panel .tpm-panel-type-lti {
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-panel-type-api {
+    background-color: var(--tpm-panel-info-bg);
+    color: var(--tpm-panel-info-text);
+}
+
+.tpm-panel .tpm-panel-state-ok {
+    color: var(--tpm-panel-ok);
+}
+
+.tpm-panel .tpm-panel-state-error {
+    color: var(--tpm-panel-error);
+}
+
+/* The state icon of the Health tab sits on a plate of the page colour: on a phone Workplace fills the active
+   tab with the theme colour, and the red or amber icon did not read on it. */
+.tpm-panel .tpm-panel-tabs .tpm-panel-tab-health {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 50%;
+    background-color: var(--tpm-panel-surface);
+}
+
+/* Panel: Health tab (Panel-Salud, Panel-Comprobacion). */
+.tpm-panel .tpm-panel-checknow .btn .icon,
+.tpm-panel .btn .icon {
+    margin-right: .375rem;
+}
+
+.tpm-panel .tpm-panel-checks {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+    list-style: none;
+}
+
+.tpm-panel .tpm-panel-check {
+    padding: 1rem 1.25rem;
+}
+
+.tpm-panel .tpm-panel-check + .tpm-panel-check {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-panel-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .625rem 1rem;
+}
+
+.tpm-panel .tpm-panel-check-row > .tpm-panel-pill {
+    min-width: 7rem;
+    justify-content: center;
+    margin-top: .125rem;
+}
+
+.tpm-panel .tpm-panel-check-text {
+    flex: 999 1 300px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-panel-check-title {
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-check-summary,
+.tpm-panel .tpm-panel-check-where {
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-panel-help-toggle .icon {
+    margin: 0 0 0 .25rem;
+    transition: transform .2s ease;
+}
+
+.tpm-panel .tpm-panel-help-toggle[aria-expanded="true"] .icon {
+    transform: rotate(180deg);
+}
+
+.tpm-panel .tpm-panel-help {
+    margin-top: .875rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: var(--tpm-panel-subtle);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-panel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding: 0 .875rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 999px;
+    background-color: var(--tpm-panel-surface);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-chip .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-chip-off {
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-chip strong {
+    font-weight: 600;
+}
+
+/* "Works": a quiet title over the chips (Panel-Salud). */
+.tpm-panel .tpm-panel-okgroups .tpm-panel-h-small {
+    margin-bottom: .625rem;
+    color: var(--tpm-panel-muted);
+    font-size: .9375rem;
+}
+
+.tpm-panel .tpm-panel-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+    padding: 3rem 1.5rem;
+    border: 2px dashed var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+    text-align: center;
+}
+
+.tpm-panel .tpm-panel-empty p {
+    max-width: 32rem;
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-empty-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+/* Panel: LTI help, which value goes from one site to the other (Panel-Ayuda-LTI). */
+.tpm-panel .tpm-panel-lti-steps {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    padding-left: 1.25rem;
+}
+
+.tpm-panel .tpm-panel-lti-map {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-lti-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-panel-lti-heads {
+    align-items: end;
+}
+
+.tpm-panel .tpm-panel-lti-group {
+    margin-top: .5rem;
+    color: var(--tpm-panel-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.tpm-panel .tpm-panel-lti-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 8px;
+    background-color: var(--tpm-panel-subtle);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.tpm-panel .tpm-panel-lti-missing {
+    border: 2px dashed var(--tpm-panel-error);
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-panel-lti-flag {
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-lti-arrow {
+    color: var(--tpm-panel-primary);
+    text-align: center;
+}
+
+.tpm-panel .tpm-panel-lti-arrow .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-lti-grades {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .625rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+/* Panel: Catalogues tab (Panel-Catalogos, Panel-Inquilino). */
+.tpm-panel .tpm-panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-panel-filter-search {
+    flex: 1 1 260px;
+    max-width: 360px;
+}
+
+.tpm-panel .tpm-panel-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.tpm-panel .tpm-panel-filter-chip {
+    min-height: 2.25rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 999px;
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-text);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-filter-chip[aria-pressed="true"] {
+    border-color: var(--tpm-panel-text);
+    background-color: var(--tpm-panel-text);
+    color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-filter-chip[aria-pressed="true"] .tpm-panel-muted {
+    color: inherit;
+}
+
+.tpm-panel .tpm-panel-table-wrap {
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-table {
+    margin: 0;
+}
+
+/* Headers as written: some themes (Workplace) put table headers in capitals. */
+.tpm-panel .tpm-panel-table th {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    border-top: 0;
+}
+
+.tpm-panel .tpm-panel-table td {
+    vertical-align: middle;
+}
+
+.tpm-panel .tpm-panel-table td:first-child,
+.tpm-panel .tpm-panel-table th:first-child {
+    padding-left: 1.25rem;
+}
+
+.tpm-panel .tpm-panel-row-off td {
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-row-off .tpm-panel-logo img {
+    filter: grayscale(1);
+    opacity: .55;
+}
+
+.tpm-panel .tpm-panel-catalog-id {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+}
+
+.tpm-panel .tpm-panel-catalog-name {
+    min-width: 0;
+}
+
+/* The name of the catalogue in the text colour, as in the canvas; it is still a link (underlined on hover). */
+.tpm-panel .tpm-panel-catalog-name a {
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-panel-row-off .tpm-panel-catalog-name a {
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-cell-catalog .tpm-panel-strong {
+    font-size: .9375rem;
+}
+
+.tpm-panel .tpm-panel-table .tpm-panel-num strong {
+    font-size: 1rem;
+}
+
+/* Search box with its magnifier inside. */
+.tpm-panel .tpm-panel-filter-search {
+    position: relative;
+}
+
+.tpm-panel .tpm-panel-filter-search .icon {
+    position: absolute;
+    top: 50%;
+    left: .75rem;
+    margin: 0;
+    color: var(--tpm-panel-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tpm-panel .tpm-panel-filter-search .form-control {
+    padding-left: 2.25rem;
+    font-size: .875rem;
+}
+
+@media (min-width: 992px) {
+    .tpm-panel .tpm-panel-table td {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        border-top: 1px solid var(--tpm-panel-border);
+    }
+
+    .tpm-panel .tpm-panel-actions [data-action="tpm-test-connection"],
+    .tpm-panel .tpm-panel-actions .tpm-panel-more {
+        width: 36px;
+        padding: 0;
+    }
+}
+
+.tpm-panel .tpm-panel-only-cards {
+    display: none;
+}
+
+/* Logos keep a light plate, so they read in dark mode too. */
+.tpm-panel .tpm-panel-logo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: #fff;
+    overflow: hidden;
+}
+
+.tpm-panel .tpm-panel-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tpm-panel .tpm-panel-logo.tpm-panel-logo-l {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+}
+
+.tpm-panel .tpm-panel-logo.tpm-panel-logo-s {
+    width: 20px;
+    height: 20px;
+    margin-right: .375rem;
+    padding: 1px;
+    border-radius: 5px;
+    vertical-align: middle;
+}
+
+.tpm-panel .tpm-panel-tag {
+    display: inline-block;
+    padding: .125rem .625rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 6px;
+    background-color: var(--tpm-panel-subtle);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-panel-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-status-ok .tpm-panel-dot {
+    background-color: var(--tpm-panel-ok);
+}
+
+.tpm-panel .tpm-panel-status-error .tpm-panel-dot {
+    background-color: var(--tpm-panel-error);
+}
+
+.tpm-panel .tpm-panel-actions .dropdown-item .icon {
+    width: 1rem;
+    margin-right: .5rem;
+}
+
+.tpm-panel .tpm-panel-table .tpm-panel-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.tpm-panel .tpm-panel-test-result {
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-test-result .icon {
+    margin-right: .25rem;
+}
+
+.tpm-panel .tpm-panel-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .375rem;
+}
+
+.tpm-panel .tpm-panel-actions .btn .icon {
+    margin: 0;
+}
+
+/* «How does it work?», centred right before the list of catalogues: a pill on a soft tint of the orange. */
+.tpm-panel .tpm-panel-guide-cta {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+}
+
+.tpm-panel .tpm-panel-guide-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 44px;
+    padding: 6px 18px 6px 8px;
+    border: 1px solid rgba(248, 64, 21, .28);
+    border-radius: 999px;
+    background-color: rgba(248, 64, 21, .06);
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.tpm-panel .tpm-panel-guide-pill:hover,
+.tpm-panel .tpm-panel-guide-pill:focus {
+    border-color: var(--tpm-panel-action);
+    background-color: rgba(248, 64, 21, .12);
+}
+
+.tpm-panel .tpm-panel-guide-pill-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--tpm-panel-action);
+    color: #fff;
+}
+
+.tpm-panel .tpm-panel-guide-pill .icon {
+    margin: 0;
+    color: inherit;
+}
+
+.tpm-panel .tpm-panel-guide-pill-go {
+    display: inline-flex;
+    color: var(--tpm-panel-action);
+}
+
+.tpm-panel .tpm-panel-actions .tpm-panel-test-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-panel-more::after {
+    display: none;
+}
+
+.tpm-panel .tpm-panel-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/*
+ * Panel: guide, how the catalogues work (Panel-Guia), in the modal "How does it work?" (Panel-Catalogos-ayuda) and
+ * instead of an empty list (Panel-Catalogos-vacio). The modal is outside .tpm-panel, so the guide carries its own
+ * tokens, from the grey scale of Moodle like the rest of the panel; the orange of the logo (#f84015) marks the side
+ * that brings courses, as in the canvas. Mobile first: the drawing goes from top to bottom and the sides stack; from
+ * 992 px, where both the page and the large modal leave room, the drawing turns sideways and the sides go in two
+ * columns. (Container queries would fit better, but the stylelint of Moodle does not know them
+ * yet.)
+ */
+.tpm-guide {
+    --tpm-guide-border: var(--bs-gray-300, #dee2e6);
+    --tpm-guide-muted: var(--bs-gray-700, #495057);
+    --tpm-guide-surface: var(--bs-white, #fff);
+    --tpm-guide-subtle: var(--bs-gray-100, #f8f9fa);
+    --tpm-guide-text: var(--bs-gray-900, #1d2125);
+    --tpm-guide-primary: #f84015;
+    --tpm-guide-primary-rgb: 248, 64, 21;
+    --tpm-guide-accent: #f84015;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    color: var(--tpm-guide-text);
+}
+
+/* Dark mode of Boost 5.3: text and links in orange need the lighter one to read on the dark surfaces. */
+[data-bs-theme="dark"][data-colourmode] .tpm-guide {
+    --tpm-guide-accent: #fd8a6b;
+}
+
+.tpm-guide .tpm-guide-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 1.25rem;
+    overflow: hidden;
+    border-radius: 20px;
+    background-color: #1e1e1f;
+    color: #fff;
+    text-align: center;
+}
+
+.tpm-guide .tpm-guide-shape {
+    position: absolute;
+    border-radius: 64px;
+    background-color: rgba(var(--tpm-guide-primary-rgb), .16);
+}
+
+.tpm-guide .tpm-guide-shape-a {
+    top: -150px;
+    right: -110px;
+    width: 340px;
+    height: 340px;
+    transform: rotate(18deg);
+}
+
+.tpm-guide .tpm-guide-shape-b {
+    bottom: -120px;
+    left: -80px;
+    width: 220px;
+    height: 220px;
+    border-radius: 44px;
+    background-color: rgba(var(--tpm-guide-primary-rgb), .1);
+    transform: rotate(-12deg);
+}
+
+.tpm-guide .tpm-guide-brand,
+.tpm-guide .tpm-guide-title,
+.tpm-guide .tpm-guide-intro {
+    position: relative;
+}
+
+.tpm-guide .tpm-guide-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.tpm-guide .tpm-guide-brand img {
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+.tpm-guide .tpm-guide-title {
+    margin: 0;
+    color: inherit;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+/* The hero is dark in both modes (Panel-Guia): the lighter orange of the logo reads on it. */
+.tpm-guide .tpm-guide-title-accent {
+    display: block;
+    color: #fb6840;
+}
+
+.tpm-guide .tpm-guide-intro {
+    max-width: 40rem;
+    margin: 0;
+    color: #c6c6c9;
+}
+
+.tpm-guide .tpm-guide-intro strong {
+    color: #fff;
+}
+
+/* Drawing: origin, what goes each way and destination. */
+.tpm-guide .tpm-guide-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--tpm-guide-border);
+    border-radius: 20px;
+    background-color: var(--tpm-guide-surface);
+}
+
+.tpm-guide .tpm-guide-site {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .625rem;
+    padding: 1.125rem;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.tpm-guide .tpm-guide-site-origin {
+    background-color: rgba(var(--tpm-guide-primary-rgb), .08);
+}
+
+.tpm-guide .tpm-guide-site-destination {
+    background-color: var(--tpm-guide-subtle);
+}
+
+.tpm-guide .tpm-guide-eyebrow {
+    color: var(--tpm-guide-muted);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.tpm-guide .tpm-guide-site-origin .tpm-guide-eyebrow {
+    color: var(--tpm-guide-accent);
+}
+
+.tpm-guide .tpm-guide-site-logo {
+    display: block;
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+    object-fit: contain;
+}
+
+.tpm-guide .tpm-guide-site-generic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--tpm-guide-border);
+    background-color: var(--tpm-guide-surface);
+    color: var(--tpm-guide-accent);
+}
+
+.tpm-guide .tpm-guide-site-generic .icon {
+    width: auto;
+    height: auto;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.tpm-guide .tpm-guide-site-name {
+    font-size: 1.0625rem;
+}
+
+.tpm-guide .tpm-guide-courses {
+    display: flex;
+    gap: 6px;
+}
+
+.tpm-guide .tpm-guide-course {
+    width: 34px;
+    height: 24px;
+    border-radius: 5px;
+}
+
+.tpm-guide .tpm-guide-course-a {
+    background-color: var(--tpm-guide-primary);
+}
+
+.tpm-guide .tpm-guide-course-b {
+    background-color: var(--bs-warning, var(--warning, #f0ad4e));
+}
+
+.tpm-guide .tpm-guide-course-c {
+    background-color: var(--bs-success, var(--success, #357a32));
+}
+
+.tpm-guide .tpm-guide-course-empty {
+    border: 2px dashed var(--bs-gray-500, #8f959e);
+}
+
+/* The scheme: a caption, the two sites with the arrows between them and a note under them. */
+.tpm-guide .tpm-guide-flow-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+}
+
+.tpm-guide .tpm-guide-flow-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+}
+
+.tpm-guide .tpm-guide-flow-subtitle,
+.tpm-guide .tpm-guide-site-desc,
+.tpm-guide .tpm-guide-arrow-desc {
+    color: var(--tpm-guide-muted);
+    font-size: .875rem;
+}
+
+.tpm-guide .tpm-guide-flow-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+}
+
+.tpm-guide .tpm-guide-site-desc {
+    margin-top: -.25rem;
+}
+
+.tpm-guide .tpm-guide-eyebrow-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: var(--tpm-guide-muted);
+    color: #fff;
+    font-size: .6875rem;
+    letter-spacing: 0;
+}
+
+.tpm-guide .tpm-guide-site-origin .tpm-guide-eyebrow-number {
+    background-color: var(--tpm-guide-accent);
+}
+
+.tpm-guide .tpm-guide-arrow-group {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+}
+
+.tpm-guide .tpm-guide-arrow-desc {
+    font-size: .8125rem;
+    text-align: center;
+}
+
+.tpm-guide .tpm-guide-flow-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: 0;
+    color: var(--tpm-guide-text);
+    font-size: .875rem;
+    text-align: center;
+}
+
+.tpm-guide .tpm-guide-flow-note .icon {
+    margin: 0;
+    color: var(--tpm-guide-accent);
+}
+
+.tpm-guide .tpm-guide-brand-accent {
+    color: #fb6840;
+}
+
+/* GoodHabitz by Tresipunt: logo, text with the link to Tresipunt and, with the connector, the button; the button
+   has the size and the orange of the buttons of the guide. */
+.tpm-guide .tpm-guide-vendor-info {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpm-guide .tpm-guide-vendor-goodhabitz .tpm-guide-vendor-btn,
+.tpm-guide .tpm-guide-vendor-goodhabitz .tpm-guide-vendor-btn:focus {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .5rem 1.125rem;
+    border-color: #f84015;
+    border-radius: 10px;
+    background-color: #f84015;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpm-guide .tpm-guide-vendor-goodhabitz .tpm-guide-vendor-btn:hover {
+    border-color: #da3208;
+    background-color: #da3208;
+    color: #fff;
+}
+
+/* GoodHabitz by Tresipunt without its connector: the logo of Tresipunt, horizontal. */
+.tpm-guide .tpm-guide-vendor-promo .tpm-guide-vendor-logo img {
+    width: auto;
+    height: 24px;
+}
+
+/* The token goes up to the origin and the courses come down to the destination; sideways, left and right. */
+.tpm-guide .tpm-guide-arrows {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+}
+
+.tpm-guide .tpm-guide-arrow {
+    --tpm-guide-arrow: var(--tpm-guide-text);
+    --tpm-guide-arrow-text: var(--tpm-guide-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.tpm-guide .tpm-guide-arrow-courses {
+    --tpm-guide-arrow: var(--tpm-guide-primary);
+    --tpm-guide-arrow-text: #fff;
+}
+
+.tpm-guide .tpm-guide-arrow-line {
+    flex: none;
+    width: 2px;
+    height: 1.25rem;
+    background-color: var(--tpm-guide-arrow);
+}
+
+.tpm-guide .tpm-guide-arrow-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--tpm-guide-arrow);
+    color: var(--tpm-guide-arrow-text);
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpm-guide .tpm-guide-arrow-head {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-style: solid;
+}
+
+.tpm-guide .tpm-guide-arrow-token .tpm-guide-arrow-head {
+    border-width: 0 6px 9px;
+    border-color: transparent transparent var(--tpm-guide-arrow);
+}
+
+.tpm-guide .tpm-guide-arrow-courses .tpm-guide-arrow-head {
+    border-width: 9px 6px 0;
+    border-color: var(--tpm-guide-arrow) transparent transparent;
+}
+
+/* Each side: what to do, step by step. */
+.tpm-guide .tpm-guide-sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.tpm-guide .tpm-guide-side {
+    --tpm-guide-step: var(--tpm-guide-primary);
+    --tpm-guide-step-text: #fff;
+    --tpm-guide-line: rgba(var(--tpm-guide-primary-rgb), .35);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--tpm-guide-border);
+    border-radius: 20px;
+    background-color: var(--tpm-guide-surface);
+}
+
+.tpm-guide .tpm-guide-side-share {
+    --tpm-guide-step: var(--tpm-guide-text);
+    --tpm-guide-step-text: var(--tpm-guide-surface);
+    --tpm-guide-line: var(--tpm-guide-border);
+}
+
+.tpm-guide .tpm-guide-side-head {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: 1.125rem 1.25rem;
+    background-color: var(--tpm-guide-step);
+    color: var(--tpm-guide-step-text);
+}
+
+.tpm-guide .tpm-guide-side-head .tpm-guide-eyebrow {
+    color: inherit;
+    opacity: .85;
+}
+
+.tpm-guide .tpm-guide-side-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, .18);
+}
+
+.tpm-guide .tpm-guide-side-title {
+    margin: 0;
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.tpm-guide .tpm-guide-steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 1.25rem 1.25rem .5rem;
+    list-style: none;
+}
+
+.tpm-guide .tpm-guide-step {
+    position: relative;
+    display: flex;
+    gap: .875rem;
+    padding-bottom: 1rem;
+}
+
+.tpm-guide .tpm-guide-step:not(:last-child)::before {
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: 14px;
+    width: 2px;
+    background-color: var(--tpm-guide-line);
+    content: "";
+}
+
+.tpm-guide .tpm-guide-step-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--tpm-guide-step);
+    color: var(--tpm-guide-step-text);
+    font-size: .875rem;
+    font-weight: 800;
+}
+
+.tpm-guide .tpm-guide-step-text {
+    min-width: 0;
+    padding-top: .125rem;
+}
+
+.tpm-guide .tpm-guide-step-text strong {
+    display: block;
+    font-weight: 700;
+}
+
+.tpm-guide .tpm-guide-step-desc {
+    display: block;
+    color: var(--tpm-guide-muted);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.tpm-guide .tpm-guide-side-action {
+    margin-top: auto;
+    padding: 0 1.25rem 1.25rem;
+}
+
+.tpm-guide .tpm-guide-side-action .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: 100%;
+    min-height: 44px;
+    font-weight: 700;
+}
+
+/* The guide also opens in a modal, outside the panel: its own orange for the button and the links. */
+.tpm-guide .tpm-guide-side-bring .tpm-guide-side-action .btn,
+.tpm-guide .tpm-guide-side-bring .tpm-guide-side-action .btn:focus {
+    border-color: #f84015;
+    background-color: #f84015;
+    color: #fff;
+}
+
+.tpm-guide .tpm-guide-side-bring .tpm-guide-side-action .btn:hover {
+    border-color: #da3208;
+    background-color: #da3208;
+    color: #fff;
+}
+
+.tpm-guide a:not(.btn) {
+    color: #f84015;
+}
+
+.tpm-guide a:not(.btn):hover {
+    color: #da3208;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-guide a:not(.btn) {
+    color: #fd8a6b;
+}
+
+.tpm-guide .tpm-guide-vendor-text strong {
+    font-weight: 700;
+}
+
+/* Sharing goes with the dark side: text and border of the page text, filled on hover (some themes grey it out). */
+.tpm-guide .tpm-guide-side-share .tpm-guide-side-action .btn {
+    border-color: var(--tpm-guide-text);
+    background-color: transparent;
+    color: var(--tpm-guide-text);
+}
+
+.tpm-guide .tpm-guide-side-share .tpm-guide-side-action .btn:hover,
+.tpm-guide .tpm-guide-side-share .tpm-guide-side-action .btn:focus {
+    background-color: var(--tpm-guide-text);
+    color: var(--tpm-guide-surface);
+}
+
+/* Providers that are not another Moodle: their own logo, on a light plate, and their own form. */
+.tpm-guide .tpm-guide-vendor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--tpm-guide-border);
+    border-radius: 16px;
+    background-color: var(--tpm-guide-surface);
+}
+
+.tpm-guide .tpm-guide-vendor-logo {
+    flex: none;
+    padding: 4px;
+    border: 1px solid var(--tpm-guide-border);
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+.tpm-guide .tpm-guide-vendor-logo img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.tpm-guide .tpm-guide-vendor-text {
+    flex: 1 1 280px;
+    margin: 0;
+    font-size: .875rem;
+}
+
+@media (min-width: 992px) {
+    .tpm-guide .tpm-guide-hero {
+        padding: 2.75rem 2rem;
+    }
+
+    .tpm-guide .tpm-guide-sides {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tpm-guide .tpm-guide-title {
+        font-size: 2.125rem;
+    }
+
+    .tpm-guide .tpm-guide-flow {
+        padding: 1.5rem;
+    }
+
+    .tpm-guide .tpm-guide-flow-row {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tpm-guide .tpm-guide-site {
+        flex: 1 1 230px;
+        max-width: 300px;
+    }
+
+    .tpm-guide .tpm-guide-arrows {
+        flex: 1 1 200px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .875rem;
+        max-width: 260px;
+    }
+
+    .tpm-guide .tpm-guide-arrow-group {
+        align-items: stretch;
+    }
+
+    .tpm-guide .tpm-guide-arrow {
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .tpm-guide .tpm-guide-arrow-line {
+        flex: 1 1 auto;
+        width: auto;
+        height: 2px;
+    }
+
+    .tpm-guide .tpm-guide-arrow-token .tpm-guide-arrow-head {
+        border-width: 6px 9px 6px 0;
+        border-color: transparent var(--tpm-guide-arrow) transparent transparent;
+    }
+
+    .tpm-guide .tpm-guide-arrow-courses .tpm-guide-arrow-head {
+        border-width: 6px 0 6px 9px;
+        border-color: transparent transparent transparent var(--tpm-guide-arrow);
+    }
+}
+
+/* The modal of the guide: wide, and with the surface of the panel where the theme has no dark mode (Moodle 5.1). */
+.tpm-guide-modal .modal-body {
+    padding: 1.25rem;
+}
+
+[data-bs-theme="dark"]:not([data-colourmode]) .tpm-guide-modal .modal-content {
+    --bs-modal-bg: var(--bs-white, #fff);
+    --bs-modal-color: var(--bs-gray-900, #1d2125);
+    --bs-link-color: var(--bs-primary, #0f6cbf);
+    --bs-link-color-rgb: var(--bs-primary-rgb, 15, 108, 191);
+}
+
+/* Bootstrap turns the close button white in dark mode: on the light surface it disappeared. */
+[data-bs-theme="dark"]:not([data-colourmode]) .tpm-guide-modal .btn-close {
+    --bs-btn-close-filter: none;
+    filter: none;
+}
+
+/* Panel: new catalogue, choose the provider (Panel-Proveedor). */
+.tpm-panel .tpm-panel-form-head {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.tpm-panel .tpm-panel-back {
+    align-self: flex-start;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-back .icon {
+    margin-right: .25rem;
+}
+
+.tpm-panel .tpm-panel-form-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.tpm-panel .tpm-panel-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    margin: .25rem 0 0;
+    padding: 0;
+    font-size: .875rem;
+    list-style: none;
+}
+
+.tpm-panel .tpm-panel-step {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-panel-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--tpm-panel-border);
+    border-radius: 50%;
+}
+
+.tpm-panel .tpm-panel-step-current {
+    color: var(--tpm-panel-text);
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-step-current .tpm-panel-step-number {
+    border-color: var(--tpm-panel-primary);
+    background-color: var(--tpm-panel-primary);
+    color: #fff;
+}
+
+/* A short line between two steps, as in the canvas. */
+.tpm-panel .tpm-panel-steps {
+    gap: .5rem .625rem;
+}
+
+.tpm-panel .tpm-panel-step + .tpm-panel-step::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 2px;
+    margin-right: .125rem;
+    background-color: var(--tpm-panel-border);
+}
+
+/* The chosen provider: a thicker border and a tint, without moving the content. */
+.tpm-panel .tpm-panel-provider-card:has(input:checked) {
+    padding: calc(1.25rem - 1px);
+    border: 2px solid var(--tpm-panel-primary);
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-panel-provider-set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tpm-panel .tpm-panel-provider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-panel-provider-card {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-panel-provider-card:focus-within {
+    border-color: var(--tpm-panel-primary);
+    box-shadow: 0 0 0 1px var(--tpm-panel-primary);
+}
+
+.tpm-panel .tpm-panel-provider-disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.tpm-panel .tpm-panel-provider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-panel .tpm-panel-provider-top input {
+    width: 20px;
+    height: 20px;
+}
+
+.tpm-panel .tpm-panel-provider-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+/* Panel: catalogue form, colour preview and test (Panel-Form, -contraste, -fallo). */
+.tpm-panel .tpm-panel-preview {
+    max-width: 620px;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tpm-panel .tpm-panel-preview-label {
+    padding: .5rem .875rem;
+    border-bottom: 1px solid var(--tpm-panel-border);
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.tpm-panel .tpm-panel-preview-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .625rem;
+    padding: 1.375rem 1.25rem;
+    border-top: 4px solid var(--tpm-preview-primary, var(--tpm-panel-primary));
+    text-align: center;
+}
+
+.tpm-panel .tpm-panel-preview-logo {
+    max-width: 220px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.tpm-panel .tpm-panel-preview-name {
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.tpm-panel .tpm-panel-preview-samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    margin-top: .375rem;
+}
+
+.tpm-panel .tpm-panel-preview-button,
+.tpm-panel .tpm-panel-preview-outline {
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--tpm-preview-primary, var(--tpm-panel-primary));
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-preview-button {
+    background-color: var(--tpm-preview-primary, var(--tpm-panel-primary));
+    color: var(--tpm-preview-on-primary, #fff);
+}
+
+.tpm-panel .tpm-panel-preview-outline,
+.tpm-panel .tpm-panel-preview-link {
+    color: var(--tpm-preview-primary, var(--tpm-panel-primary));
+}
+
+.tpm-panel .tpm-panel-preview-link {
+    text-decoration: underline;
+}
+
+.tpm-panel .tpm-panel-color-picker {
+    width: 52px;
+    height: 38px;
+    margin-right: .5rem;
+    padding: 2px;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 6px;
+    background-color: var(--tpm-panel-surface);
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-panel-contrast,
+.tpm-panel .tpm-panel-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem .625rem;
+    max-width: 620px;
+    margin-top: .875rem;
+    padding: .75rem .875rem;
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-result-ok {
+    background-color: var(--tpm-panel-ok-bg);
+    color: var(--tpm-panel-ok-text);
+}
+
+.tpm-panel .tpm-panel-result-warning {
+    background-color: var(--tpm-panel-warning-bg);
+    color: var(--tpm-panel-warning-text);
+}
+
+.tpm-panel .tpm-panel-result-error {
+    border: 1px solid var(--tpm-panel-error);
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-panel-result .icon {
+    margin: .125rem 0 0;
+}
+
+.tpm-panel .tpm-panel-result-body {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-panel-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: .5rem;
+    border-radius: 4px;
+    vertical-align: middle;
+}
+
+.tpm-panel .tpm-panel-test-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+/* Technical details: folded, never keys or tokens. */
+.tpm-panel .tpm-panel-details {
+    padding: .5rem .625rem;
+    border-radius: 6px;
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-panel-details summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-panel-details-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .25rem .75rem;
+    margin: .5rem 0 0;
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-panel-details-list dt {
+    color: var(--tpm-panel-muted);
+    font-weight: 400;
+}
+
+.tpm-panel .tpm-panel-details-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Error log: the details of an error open in a row of their own, across the table (local_tresipuntmarket/panel_errors).
+ * Without JavaScript they open in their cell, which keeps its width: the row grows, the column does not.
+ */
+.tpm-panel .tpm-panel-report .tpm-panel-details {
+    width: 15rem;
+    max-width: 100%;
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-details.tpm-panel-details-moved {
+    width: auto;
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-details .tpm-panel-details-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-details .tpm-panel-details-list dt {
+    margin-top: .375rem;
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-detail-row > td {
+    padding: .75rem 1.25rem 1rem;
+    border-top: 0;
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-detail-row .tpm-panel-details-list {
+    max-width: 60rem;
+    margin: 0;
+}
+
+/* Panel: Usage tab (Panel-Uso). */
+.tpm-panel .tpm-panel-period {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-period label {
+    margin: 0;
+}
+
+.tpm-panel .tpm-panel-usage > section {
+    margin-bottom: 1.75rem;
+}
+
+.tpm-panel .tpm-panel-usage .tpm-panel-h-small {
+    font-size: 1.125rem;
+}
+
+/* "Most used contents" and its note on one line, on the same baseline. */
+.tpm-panel .tpm-panel-usage .tpm-panel-section-head {
+    align-items: baseline;
+    margin-bottom: .75rem;
+}
+
+.tpm-panel .tpm-panel-usage .tpm-panel-section-head .tpm-panel-h-small {
+    margin: 0;
+}
+
+/* The name of the catalogue in the text colour, as in the canvas; the bar keeps its 8px in a taller card. */
+.tpm-panel .tpm-panel-card-title a {
+    color: inherit;
+}
+
+.tpm-panel .tpm-panel-card > .tpm-panel-bar {
+    flex: none;
+}
+
+.tpm-panel .tpm-panel-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: .875rem;
+    padding: 1.25rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-card-off {
+    color: var(--tpm-panel-muted);
+}
+
+/* Logo of the catalogue at its own width, above the name: logos are wide, and in a square they were tiny. */
+.tpm-panel .tpm-panel-usage-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .625rem;
+}
+
+.tpm-panel .tpm-panel-usage-logo {
+    display: block;
+    width: auto;
+    max-width: 160px;
+    height: 28px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.tpm-panel .tpm-panel-card-off .tpm-panel-usage-logo {
+    filter: grayscale(1);
+    opacity: .55;
+}
+
+/* Dark mode of Boost 5.3: a logo drawn on white sits on a light plate, not as a bright box of its own. */
+[data-bs-theme="dark"][data-colourmode] .tpm-panel .tpm-panel-usage-logo {
+    box-sizing: content-box;
+    padding: 4px 8px;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 6px;
+    background-color: #fff;
+}
+
+.tpm-panel .tpm-panel-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-panel-card-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+}
+
+.tpm-panel .tpm-panel-figure {
+    font-size: 1.875rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.tpm-panel .tpm-panel-bar {
+    display: block;
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--tpm-panel-neutral-bg);
+    overflow: hidden;
+}
+
+/* Bars of the panel in the orange of the plugin (the lighter one in dark mode), not in the colour of each catalogue. */
+.tpm-panel .tpm-panel-bar-fill {
+    display: block;
+    height: 8px;
+    background-color: var(--tpm-panel-link);
+}
+
+.tpm-panel .tpm-panel-card-foot {
+    padding-top: .75rem;
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-panel-toplist {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+    list-style: none;
+}
+
+.tpm-panel .tpm-panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .875rem;
+    padding: .875rem 1.125rem;
+}
+
+.tpm-panel .tpm-panel-top + .tpm-panel-top {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-panel-top-position {
+    width: 1.5rem;
+    color: var(--tpm-panel-muted);
+    font-weight: 800;
+    text-align: right;
+}
+
+/* Image of the last course created from the content, or Moodle's pattern for a course without one. */
+.tpm-panel .tpm-panel-top-thumb {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+    background-color: var(--tpm-panel-neutral-bg);
+    object-fit: cover;
+}
+
+.tpm-panel .tpm-panel-top-name {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-panel-top-bar {
+    display: flex;
+    flex: 0 1 240px;
+    align-items: center;
+    gap: .625rem;
+}
+
+.tpm-panel .tpm-panel-top-count {
+    min-width: 5.5rem;
+    font-size: .875rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Panel: reports (usage, errors, audit). Recent errors are highlighted (Panel-Errores). */
+.tpm-panel .tpm-panel-report .tpm-panel-row-recent > td {
+    background-color: var(--tpm-panel-warning-bg);
+}
+
+.tpm-panel .tpm-panel-report td .tpm-panel-pill {
+    margin-top: .25rem;
+}
+
+/* Panel: Settings tab (V2-Ajustes). The rows of the settings page have negative gutters that the panel,
+   without padding of its own, does not absorb: on a phone they scrolled the page sideways. */
+.tpm-panel .tpm-panel-settings #adminsettings .row {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.tpm-panel .tpm-panel-poweredby {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .625rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--tpm-panel-border);
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-panel-poweredby .tpm-panel-brand {
+    margin-left: 0;
+}
+
+.tpm-panel .tpm-panel-poweredby .tpm-panel-brand img {
+    height: 22px;
+}
+
+/*
+ * Settings: "Share my courses" (V2-Ajustes). The access of other sites is the description of a setting, so it shows
+ * in the site administration too: it is not scoped to the panel. The anchor leaves room for the fixed navigation bar.
+ */
+.tpm-share-anchor {
+    display: block;
+    scroll-margin-top: 5rem;
+}
+
+.tpm-share-access {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    max-width: 48rem;
+    margin-bottom: 1.5rem;
+    font-size: .875rem;
+}
+
+.tpm-share-access .tpm-share-access-text {
+    margin: 0;
+    color: var(--bs-gray-900, #1d2125);
+}
+
+.tpm-share-access .tpm-share-access-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .625rem;
+}
+
+.tpm-share-access .tpm-share-tokens {
+    padding: .75rem .875rem;
+    border: 1px solid var(--bs-gray-300, #dee2e6);
+    border-radius: 8px;
+}
+
+.tpm-share-access .tpm-share-tokens-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.tpm-share-access .tpm-share-tokens-title {
+    color: var(--bs-gray-900, #1d2125);
+    font-weight: 600;
+}
+
+.tpm-share-access .tpm-share-tokens-table {
+    margin-bottom: .5rem;
+    font-size: .8125rem;
+}
+
+.tpm-share-access .tpm-share-tokens-table th {
+    color: var(--bs-gray-700, #495057);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tpm-share-access .tpm-share-tokens-table td {
+    vertical-align: middle;
+}
+
+.tpm-share-access .tpm-share-tokens-created {
+    display: block;
+    color: var(--bs-gray-600, #6a737b);
+    font-size: .75rem;
+}
+
+.tpm-share-access .tpm-share-tokens-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tpm-share-access .tpm-share-tokens-empty {
+    margin: 0 0 .5rem;
+    color: var(--bs-gray-600, #6a737b);
+}
+
+.tpm-share-access .tpm-share-tokens-all {
+    font-size: .8125rem;
+}
+
+.tpm-share-access .tpm-share-access-next {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .875rem 1rem 1rem;
+    border: 1px solid rgba(248, 64, 21, .22);
+    border-radius: 10px;
+    background-color: rgba(248, 64, 21, .05);
+    color: var(--bs-gray-800, #343a40);
+    font-size: .8125rem;
+}
+
+.tpm-share-access .tpm-share-access-next-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-share-access .tpm-share-access-next-badge {
+    padding: 2px 10px;
+    border: 1px solid rgba(248, 64, 21, .35);
+    border-radius: 999px;
+    background-color: var(--bs-white, #fff);
+    color: #b12706;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.tpm-share-access .tpm-share-access-next-title {
+    color: var(--bs-gray-900, #1d2125);
+    font-size: .9375rem;
+}
+
+.tpm-share-access .tpm-share-access-next-intro {
+    margin: 0;
+}
+
+/* Square bullets in the orange of the logo, as the documents of Tresipunt. */
+.tpm-share-access .tpm-share-access-next-list {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-share-access .tpm-share-access-next-list li {
+    position: relative;
+    padding-left: 1rem;
+}
+
+.tpm-share-access .tpm-share-access-next-list li::before {
+    position: absolute;
+    top: .45em;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background-color: #f84015;
+    content: "";
+}
+
+.tpm-share-access .tpm-share-access-next-list strong {
+    color: var(--bs-gray-900, #1d2125);
+}
+
+/* Dark mode of Boost 5.3: the lighter orange on the dark surface. */
+[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-badge {
+    background-color: transparent;
+    color: #fd8a6b;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next,
+[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-title,
+[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-list strong {
+    color: inherit;
+}
+
+.tpm-share-warning {
+    margin-bottom: .5rem;
+}
+
+/* Panel: dark mode. The Tresipunt logo is dark text: it sits on a light plate. */
+[data-bs-theme="dark"][data-colourmode] .tpm-panel .tpm-panel-brand {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: #fff;
+}
+
+/*
+ * A theme without dark mode under data-bs-theme="dark" (Moodle 5.1): Bootstrap lightens the link colour and darkens
+ * the table background, while the grey scale, and so the surfaces of the panel, stay light. There the links keep the
+ * orange of the panel and the tables its surface; links read at 2.6:1 otherwise.
+ */
+[data-bs-theme="dark"]:not([data-colourmode]) .tpm-panel {
+    --bs-link-color: #f84015;
+    --bs-link-color-rgb: 248, 64, 21;
+    --bs-link-hover-color: #da3208;
+    --bs-link-hover-color-rgb: 218, 50, 8;
+}
+
+[data-bs-theme="dark"]:not([data-colourmode]) .tpm-panel .tpm-panel-table,
+[data-bs-theme="dark"]:not([data-colourmode]) .tpm-panel .tpm-panel-report .table {
+    --bs-table-bg: var(--tpm-panel-surface);
+    --bs-table-color: var(--tpm-panel-text);
+}
+
+/*
+ * Panel: the look of the canvas on Moodle's own components (tabs, buttons, links, fields, tables of Report builder
+ * and pagination), only inside the panel. Bootstrap 5 (Moodle 5.x) reads its --bs-* variables; Bootstrap 4 (Moodle
+ * 4.5) gets the properties themselves, with selectors as specific as its states (:not(:disabled):active).
+ */
+.tpm-panel {
+    --bs-link-color: var(--tpm-panel-link);
+    --bs-link-color-rgb: var(--tpm-panel-action-rgb);
+    --bs-link-hover-color: var(--tpm-panel-link-hover);
+    --bs-link-hover-color-rgb: 218, 50, 8;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-panel {
+    --bs-link-color-rgb: 253, 138, 107;
+    --bs-link-hover-color-rgb: 253, 168, 140;
+}
+
+.tpm-panel :where(a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link)) {
+    color: var(--tpm-panel-link);
+}
+
+.tpm-panel :where(a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link)):hover {
+    color: var(--tpm-panel-link-hover);
+}
+
+/* Header: the wordmark, "market" in the orange of the logo (decoration, not text that must reach AA alone). */
+.tpm-panel .tpm-panel-header-title {
+    font-size: 1.75rem;
+    letter-spacing: -.01em;
+}
+
+.tpm-panel .tpm-panel-wordmark-accent {
+    color: #f84015;
+}
+
+/*
+ * Tabs: an underline, not the boxes of Bootstrap, also below 768px, where Boost turns .nav-tabs into grey pills
+ * (.nav-tabs:not(.more-nav) .nav-link:not(.active)): hence the selectors through .tpm-panel-header.
+ */
+.tpm-panel .tpm-panel-header .tpm-panel-tabs {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--tpm-panel-border);
+    background-color: transparent;
+}
+
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-item {
+    flex: none;
+    margin: 0 0 -1px;
+}
+
+.tpm-panel .tpm-panel-tabs .nav-link {
+    padding: .625rem 1rem;
+}
+
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link,
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link:focus,
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link:not(.active) {
+    margin: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--tpm-panel-link);
+    font-weight: 400;
+}
+
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link:not(.active):hover {
+    border-bottom-color: var(--tpm-panel-border);
+    color: var(--tpm-panel-link-hover);
+}
+
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link.active,
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link.active:hover,
+.tpm-panel .tpm-panel-header .tpm-panel-tabs .nav-link.active:focus {
+    border-bottom-color: var(--tpm-panel-link);
+    background-color: transparent;
+    color: var(--tpm-panel-text);
+    font-weight: 600;
+}
+
+/* Buttons: 40px, 6px corners. Primary in orange; secondary white with the border of a field. */
+.tpm-panel .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 40px;
+    padding: .375rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.tpm-panel .btn .icon {
+    margin: 0;
+}
+
+.tpm-panel .btn.btn-sm {
+    min-height: 36px;
+    padding: .25rem .75rem;
+    font-size: .875rem;
+}
+
+.tpm-panel .btn.btn-primary,
+.tpm-panel .btn.btn-primary:focus,
+.tpm-panel .btn.btn-primary:disabled,
+.tpm-panel .btn.btn-primary.disabled {
+    border-color: var(--tpm-panel-action);
+    background-color: var(--tpm-panel-action);
+    color: #fff;
+}
+
+.tpm-panel .btn.btn-primary:hover,
+.tpm-panel .btn.btn-primary:not(:disabled):not(.disabled):active,
+.tpm-panel .btn.btn-primary:not(:disabled):not(.disabled).active {
+    border-color: var(--tpm-panel-action-hover);
+    background-color: var(--tpm-panel-action-hover);
+    color: #fff;
+}
+
+.tpm-panel .btn.btn-outline-primary,
+.tpm-panel .btn.btn-outline-primary:focus {
+    border-color: var(--tpm-panel-link);
+    background-color: transparent;
+    color: var(--tpm-panel-link);
+}
+
+.tpm-panel .btn.btn-outline-primary:hover,
+.tpm-panel .btn.btn-outline-primary:not(:disabled):not(.disabled):active {
+    border-color: var(--tpm-panel-action);
+    background-color: var(--tpm-panel-action);
+    color: #fff;
+}
+
+.tpm-panel .btn.btn-secondary,
+.tpm-panel .btn.btn-secondary:focus,
+.tpm-panel .btn.btn-outline-secondary,
+.tpm-panel .btn.btn-outline-secondary:focus {
+    border-color: var(--tpm-panel-field-border);
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .btn.btn-secondary:hover,
+.tpm-panel .btn.btn-secondary:not(:disabled):not(.disabled):active,
+.tpm-panel .btn.btn-outline-secondary:hover,
+.tpm-panel .btn.btn-outline-secondary:not(:disabled):not(.disabled):active,
+.tpm-panel .btn.btn-outline-secondary[aria-expanded="true"] {
+    border-color: var(--tpm-panel-field-border);
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .btn.btn-link,
+.tpm-panel .btn.btn-link:focus {
+    color: var(--tpm-panel-link);
+}
+
+.tpm-panel .btn.btn-link:hover {
+    color: var(--tpm-panel-link-hover);
+}
+
+/* Fields: 40px, 6px corners and a border of 3:1 against the page. */
+.tpm-panel .form-control,
+.tpm-panel .form-select,
+.tpm-panel .custom-select {
+    border-color: var(--tpm-panel-field-border);
+    border-radius: 6px;
+}
+
+.tpm-panel input.form-control,
+.tpm-panel select.form-control,
+.tpm-panel .form-select,
+.tpm-panel .custom-select {
+    min-height: 40px;
+}
+
+/* Tables: a frame with round corners, a grey head and rows split by a line; no stripes and no vertical borders. */
+.tpm-panel .tpm-panel-report .table-responsive {
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-report .table,
+.tpm-panel .tpm-panel-table {
+    --bs-table-striped-bg: transparent;
+    --bs-table-bg: transparent;
+    margin: 0;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-panel-report .table-striped tbody tr:nth-of-type(odd) {
+    background-color: transparent;
+}
+
+.tpm-panel .tpm-panel-report .table thead th,
+.tpm-panel .tpm-panel-table thead th {
+    padding: .625rem .875rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--tpm-panel-border);
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-text);
+    font-size: .875rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    vertical-align: bottom;
+}
+
+.tpm-panel .tpm-panel-report .table thead th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tpm-panel .tpm-panel-report .table thead th a:hover {
+    text-decoration: underline;
+}
+
+.tpm-panel .tpm-panel-table thead th.tpm-panel-num {
+    text-align: right;
+}
+
+.tpm-panel .tpm-panel-report .table td {
+    padding: .75rem .875rem;
+    border-top: 1px solid var(--tpm-panel-border);
+    border-bottom: 0;
+    color: var(--tpm-panel-text);
+    vertical-align: top;
+}
+
+.tpm-panel .tpm-panel-report .table tbody tr:first-child td {
+    border-top: 0;
+}
+
+/* The date, first column of the three reports, on one line. */
+.tpm-panel .tpm-panel-report .table td.c0 {
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-panel-report .tpm-panel-row-recent > td {
+    background-color: var(--tpm-panel-recent-bg);
+}
+
+/* Pills in the cells: the colours of each type of error (Panel-Errores). */
+.tpm-panel .tpm-panel-report td .tpm-panel-pill {
+    padding: .125rem .625rem;
+    font-size: .75rem;
+}
+
+.tpm-panel .tpm-panel-pill.tpm-panel-type-lti {
+    background-color: var(--tpm-panel-type-lti-bg);
+    color: var(--tpm-panel-type-lti-text);
+}
+
+/* Filters of Report builder: its own dropdown, with the box of the filters of the canvas. The bottom padding is the
+   room Boost keeps for "Apply" and "Reset all", which sit absolutely at the bottom: without it they cover the last
+   filter. */
+.tpm-panel .tpm-panel-report .filters-dropdown {
+    padding: 0 0 4rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-panel-report .filters-dropdown label,
+.tpm-panel .tpm-panel-report .filters-dropdown .col-form-label {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-report .dataformatselector {
+    margin: .75rem 0 0;
+}
+
+.tpm-panel .tpm-panel-report .dataformatselector label {
+    margin-bottom: .5rem;
+}
+
+/* Filters of the error log and the audit (Panel-Errores, Panel-Auditoria): a grey bar above the table, in the link. */
+.tpm-panel .tpm-panel-reportfilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-panel-reportfilter {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-panel-reportfilter.tpm-panel-reportfilter-narrow {
+    flex-basis: 150px;
+}
+
+.tpm-panel .tpm-panel-reportfilter label {
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-panel-reportfilter .form-control,
+.tpm-panel .tpm-panel-reportfilter .form-select,
+.tpm-panel .tpm-panel-reportfilter .custom-select {
+    width: 100%;
+    max-width: none;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-panel-reportfilters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* Audit: the user in one line and the action, bold, wide enough not to break in three. */
+.tpm-panel .tpm-panel-audit .tpm-panel-report td:nth-child(2) {
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-panel-audit .tpm-panel-report td:nth-child(3) {
+    min-width: 11rem;
+}
+
+.tpm-panel .tpm-panel-audit .tpm-panel-report td strong {
+    font-weight: 700;
+}
+
+/* The download of Report builder under the table: these tabs have "Download CSV" at the top. */
+.tpm-panel .tpm-panel-errors .tpm-panel-report .dataformatselector,
+.tpm-panel .tpm-panel-audit .tpm-panel-report .dataformatselector {
+    display: none;
+}
+
+/* Pagination: joined segments, round corners only at the ends; the current page in orange. */
+.tpm-panel .pagination {
+    gap: 0;
+}
+
+.tpm-panel .pagination .page-link {
+    margin: 0 0 0 -1px;
+    padding: .375rem .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 0;
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-link);
+}
+
+.tpm-panel .pagination .page-link:hover {
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-link-hover);
+}
+
+.tpm-panel .pagination .page-item:first-child .page-link {
+    margin-left: 0;
+    border-radius: 6px 0 0 6px;
+}
+
+.tpm-panel .pagination .page-item:last-child .page-link {
+    border-radius: 0 6px 6px 0;
+}
+
+.tpm-panel .pagination .page-item.active .page-link {
+    border-color: var(--tpm-panel-action);
+    background-color: var(--tpm-panel-action);
+    color: #fff;
+}
+
+.tpm-panel .pagination .page-item.disabled .page-link {
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-muted);
+}
+
+/* Panel: below 992 px the catalogues table becomes a list of cards (Panel-Movil-catalogos). */
+@media (max-width: 991.98px) {
+    .tpm-panel .tpm-panel-table-wrap {
+        border: 0;
+        background-color: transparent;
+    }
+
+    .tpm-panel .tpm-panel-reflow thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .tpm-panel .tpm-panel-reflow,
+    .tpm-panel .tpm-panel-reflow tbody,
+    .tpm-panel .tpm-panel-reflow tr,
+    .tpm-panel .tpm-panel-reflow td {
+        display: block;
+        width: 100%;
+    }
+
+    .tpm-panel .tpm-panel-reflow tr {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        margin-bottom: .75rem;
+        padding: 1rem;
+        border: 1px solid var(--tpm-panel-border);
+        border-radius: 12px;
+        background-color: var(--tpm-panel-surface);
+    }
+
+    .tpm-panel .tpm-panel-reflow tr[hidden] {
+        display: none;
+    }
+
+    .tpm-panel .tpm-panel-reflow td,
+    .tpm-panel .tpm-panel-reflow td:first-child,
+    .tpm-panel .tpm-panel-reflow td.tpm-panel-num {
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+
+    .tpm-panel .tpm-panel-reflow td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        gap: .75rem;
+        font-size: .875rem;
+    }
+
+    .tpm-panel .tpm-panel-reflow td[data-label]::before {
+        content: attr(data-label);
+        color: var(--tpm-panel-muted);
+    }
+
+    .tpm-panel .tpm-panel-only-cards {
+        display: block;
+    }
+
+    .tpm-panel .tpm-panel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .tpm-panel .tpm-panel-actions > .btn {
+        display: inline-flex;
+        flex: 1 1 120px;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .tpm-panel .tpm-panel-actions .tpm-panel-test-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin-left: .375rem;
+        overflow: visible;
+        clip: auto;
+    }
+
+    .tpm-panel .tpm-panel-actions .dropdown .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Panel: phone (Panel-Movil-salud). */
+@media (max-width: 575.98px) {
+    .tpm-panel .tpm-panel-header-title {
+        font-size: 1.375rem;
+    }
+
+    .tpm-panel .tpm-panel-provider-grid,
+    .tpm-panel .tpm-panel-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tpm-panel .tpm-panel-usage-logo {
+        height: 24px;
+    }
+
+    .tpm-panel .tpm-panel-header-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .tpm-panel .tpm-panel-brand img {
+        height: 24px;
+    }
+
+    .tpm-panel .tpm-panel-tabs .nav-link {
+        padding: .5rem .625rem;
+    }
+
+    .tpm-panel .tpm-panel-check {
+        padding: 1rem;
+    }
+
+    .tpm-panel .tpm-panel-check-actions,
+    .tpm-panel .tpm-panel-check-actions .btn {
+        width: 100%;
+    }
+
+    .tpm-panel .tpm-panel-lti-map {
+        padding: .75rem;
+    }
+
+    .tpm-panel .tpm-panel-lti-row {
+        grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+        font-size: .8125rem;
+    }
+
+    .tpm-panel .tpm-panel-filter-search {
+        max-width: none;
+    }
+}

@@ -1,0 +1,154 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/index_page
+
+    Portal (V2-Selector-conectores, opened by Panel-Selector): one card per catalogue, the whole card a link. A band in
+    the colour of the catalogue with its logo on a white slanted panel; the icon and name of the provider, its name,
+    description, courses and languages (the last known), and «Open catalogue». A search box and provider buttons when
+    there are many. Without catalogues, what to do: administrators get the panel.
+
+    Example context (json):
+    {
+        "iconurl": "https://example.com/theme/image.php/boost/local_tresipuntmarket/1/icon",
+        "tresipuntlogo": "https://example.com/theme/image.php/boost/local_tresipuntmarket/1/tresipunt_logo",
+        "canmanage": true,
+        "panelurl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=catalogs",
+        "helpurl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=health",
+        "hascatalogs": true,
+        "total": 2,
+        "showsearch": true,
+        "showproviders": true,
+        "providers": [{"name": "moodle", "label": "Moodle", "count": 1}, {"name": "example", "label": "Example", "count": 1}],
+        "catalogs": [
+            {
+                "id": 3, "name": "Corporate campus", "host": "campus.example.com",
+                "description": "Courses of the corporate campus for every employee.",
+                "provider": "moodle", "providerlabel": "Moodle",
+                "providericon": "https://example.com/theme/image.php/boost/tresipuntmarket_moodle/1/icon",
+                "hasstats": true, "courses": "42 courses", "languages": "ES · CA",
+                "logourl": "https://example.com/logo.png", "style": "--tpm-primary: #0b7285; --tpm-on-primary: #ffffff;",
+                "url": "https://example.com/local/tresipuntmarket/catalog.php?id=3", "searchtext": "corporate campus moodle"
+            }
+        ]
+    }
+}}
+<div class="tpm-app tpm-portal" data-region="local_tresipuntmarket_index_page">
+
+    {{#hascatalogs}}
+        <header class="tpm-portal__header">
+            <img class="tpm-portal__icon" src="{{iconurl}}" alt="">
+            <h1 class="tpm-portal__title">{{#str}}index_heading, local_tresipuntmarket{{/str}}</h1>
+            <p class="tpm-portal__desc">{{#str}}index_desc, local_tresipuntmarket{{/str}}</p>
+        </header>
+
+        {{#showsearch}}
+            <div class="tpm-portal__tools">
+                <div class="tpm-filters__search">
+                    <label for="tpm-portal-search" class="sr-only visually-hidden">{{#str}}index_search, local_tresipuntmarket{{/str}}</label>
+                    {{#pix}}a/search, core{{/pix}}
+                    <input id="tpm-portal-search" class="tpm-field" type="search" data-region="portal-search" autocomplete="off"
+                           placeholder="{{#str}}index_searchplaceholder, local_tresipuntmarket{{/str}}">
+                </div>
+                {{#showproviders}}
+                    <div class="tpm-portal__providers" role="group" aria-label="{{#str}}index_filterprovider, local_tresipuntmarket{{/str}}">
+                        <button type="button" class="tpm-filter-chip" data-action="provider" data-provider="" aria-pressed="true">
+                            {{#str}}index_all, local_tresipuntmarket, {{total}}{{/str}}
+                        </button>
+                        {{#providers}}
+                            <button type="button" class="tpm-filter-chip" data-action="provider" data-provider="{{name}}" aria-pressed="false">
+                                {{label}} · {{count}}
+                            </button>
+                        {{/providers}}
+                    </div>
+                {{/showproviders}}
+            </div>
+        {{/showsearch}}
+
+        <ul class="tpm-portal__list" data-region="portal-list">
+            {{#catalogs}}
+                <li class="tpm-portal__item" data-provider="{{provider}}" data-search="{{searchtext}}">
+                    <a class="tpm-catalog-card{{#style}} tpm-catalog-card--colour{{/style}}" href="{{url}}" {{#style}}style="{{style}}"{{/style}}>
+                        <span class="tpm-catalog-card__media">
+                            <span class="tpm-catalog-card__ring" aria-hidden="true"></span>
+                            <svg class="tpm-catalog-card__marks" aria-hidden="true" viewBox="12 12 40 40" width="46" height="46" focusable="false">
+                                <rect x="12" y="12" width="18" height="18" rx="4"></rect>
+                                <rect x="34" y="12" width="18" height="18" rx="4" fill-opacity=".55"></rect>
+                                <rect x="12" y="34" width="18" height="18" rx="4" fill-opacity=".55"></rect>
+                            </svg>
+                            <span class="tpm-catalog-card__band" aria-hidden="true"></span>
+                            <span class="tpm-catalog-card__plate">
+                                {{#logourl}}<img class="tpm-catalog-card__logo" src="{{logourl}}" alt="">{{/logourl}}
+                            </span>
+                        </span>
+                        <span class="tpm-catalog-card__body">
+                            <span class="tpm-catalog-card__meta">
+                                <span class="tpm-catalog-card__source">
+                                    {{#providericon}}<img class="tpm-catalog-card__icon" src="{{providericon}}" alt="">{{/providericon}}
+                                    <span>{{providerlabel}}{{#host}} · {{host}}{{/host}}</span>
+                                </span>
+                            </span>
+                            <span class="tpm-catalog-card__name" role="heading" aria-level="2">{{name}}</span>
+                            {{#description}}<span class="tpm-catalog-card__desc">{{description}}</span>{{/description}}
+                            {{#hasstats}}
+                                <span class="tpm-catalog-card__stats">
+                                    {{#courses}}<span class="tpm-catalog-card__stat"><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path></svg>{{courses}}</span>{{/courses}}
+                                    {{#languages}}<span class="tpm-catalog-card__stat"><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path></svg><span class="sr-only visually-hidden">{{#str}}index_languages, local_tresipuntmarket{{/str}}: </span>{{languages}}</span>{{/languages}}
+                                </span>
+                            {{/hasstats}}
+                        </span>
+                        <span class="tpm-catalog-card__footer">
+                            <span class="tpm-catalog-card__open">{{#str}}index_open, local_tresipuntmarket{{/str}}</span>
+                            <span class="tpm-catalog-card__go" aria-hidden="true">{{#pix}}t/right, core{{/pix}}</span>
+                        </span>
+                    </a>
+                </li>
+            {{/catalogs}}
+        </ul>
+        <p class="tpm-portal__nomatch d-none" role="status" data-region="portal-nomatch">
+            {{#str}}index_nomatch, local_tresipuntmarket{{/str}}
+        </p>
+    {{/hascatalogs}}
+
+    {{^hascatalogs}}
+        <div class="tpm-portal__none">
+            <img class="tpm-portal__icon tpm-portal__icon--l" src="{{iconurl}}" alt="">
+            <h1 class="tpm-portal__title">{{#str}}nocatalogs_heading, local_tresipuntmarket{{/str}}</h1>
+            <p class="tpm-portal__desc">{{#str}}nocatalogs_desc, local_tresipuntmarket{{/str}}</p>
+            {{#canmanage}}
+                <div class="tpm-portal__actions">
+                    <a class="tpm-btn tpm-btn--primary" href="{{panelurl}}">{{#str}}nocatalogs_manage, local_tresipuntmarket{{/str}}</a>
+                    <a class="tpm-btn tpm-btn--outline" href="{{helpurl}}">{{#str}}nocatalogs_help, local_tresipuntmarket{{/str}}</a>
+                </div>
+            {{/canmanage}}
+            {{^canmanage}}
+                <p class="tpm-portal__ask">{{#str}}nocatalogs_user, local_tresipuntmarket{{/str}}</p>
+            {{/canmanage}}
+        </div>
+    {{/hascatalogs}}
+
+    <div class="tpm-portal__foot">
+        {{> local_tresipuntmarket/powered_by }}
+    </div>
+</div>
+
+{{#hascatalogs}}
+    {{#showsearch}}
+        {{#js}}
+            require(['local_tresipuntmarket/index_page'], function(page) {
+                page.init('[data-region="local_tresipuntmarket_index_page"]');
+            });
+        {{/js}}
+    {{/showsearch}}
+{{/hascatalogs}}

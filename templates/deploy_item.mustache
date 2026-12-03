@@ -1,0 +1,114 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/deploy_item
+
+    One course of the deploy, with its state: queued, being created, created (with a link and the
+    things to know about it) or failed (with the reason, a retry and, for administrators, the
+    catalogue settings). Its root is an li: the JS puts it into the list.
+
+    Example context (json):
+    {
+        "id": "3:c101",
+        "index": 1,
+        "name": "Giving useful feedback",
+        "image": "https://example.com/course.jpg",
+        "category": "Communication",
+        "categoryname": "Internal training",
+        "statuspending": false,
+        "statusprogress": false,
+        "statuscompleted": false,
+        "statuserror": true,
+        "courseurl": "",
+        "haswarnings": false,
+        "warnings": [],
+        "error": "The configured LTI tool is not valid.",
+        "errordetail": "ltitoolinvalid · 1/12/26, 16:42",
+        "reviewurl": "https://example.com/local/tresipuntmarket/panel/catalog.php?id=3"
+    }
+}}
+<li class="tpm-item tpm-deploy-item" data-id="{{id}}"
+    data-status="{{#statuspending}}pending{{/statuspending}}{{#statusprogress}}progress{{/statusprogress}}{{#statuscompleted}}completed{{/statuscompleted}}{{#statuserror}}error{{/statuserror}}">
+    <div class="tpm-item__thumb tpm-item__thumb--s">
+        {{#image}}<img src="{{image}}" alt="" loading="lazy">{{/image}}
+    </div>
+
+    <div class="tpm-item__body">
+        <span class="tpm-item__meta">{{category}}{{#categoryname}} · {{categoryname}}{{/categoryname}}</span>
+        <h3 class="tpm-item__title">{{name}}</h3>
+        {{#haswarnings}}
+            <ul class="tpm-item__warnings">
+                {{#warnings}}<li>{{.}}</li>{{/warnings}}
+            </ul>
+        {{/haswarnings}}
+    </div>
+
+    <div class="tpm-item__state">
+        {{#statuspending}}
+            <span class="tpm-status tpm-status--muted">{{#str}}deploy_status_pending, local_tresipuntmarket{{/str}}</span>
+        {{/statuspending}}
+
+        {{#statusprogress}}
+            <span class="tpm-status tpm-status--progress">
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                {{#str}}deploy_status_progress, local_tresipuntmarket{{/str}}
+            </span>
+        {{/statusprogress}}
+
+        {{#statuscompleted}}
+            <span class="tpm-status tpm-status--success">{{#pix}}t/check, core{{/pix}}{{#str}}deploy_status_created, local_tresipuntmarket{{/str}}</span>
+            {{#courseurl}}
+                <a class="tpm-btn tpm-btn--outline" href="{{courseurl}}" target="_blank" rel="noopener noreferrer">
+                    {{#str}}deploy_go_course, local_tresipuntmarket{{/str}}
+                    <span class="sr-only visually-hidden">«{{name}}» ({{#str}}opensinnewwindow, core{{/str}})</span>
+                </a>
+            {{/courseurl}}
+        {{/statuscompleted}}
+
+        {{#statuserror}}
+            <span class="tpm-disclosure">
+                <button type="button" class="tpm-status tpm-status--danger tpm-status--button" data-action="toggle-disclosure"
+                        aria-expanded="false" aria-controls="tpm-deploy-error-{{index}}">
+                    <span class="tpm-glyph" aria-hidden="true">!</span>{{#str}}deploy_status_error, local_tresipuntmarket{{/str}}
+                    {{#pix}}t/expanded, core{{/pix}}
+                </button>
+                <span class="tpm-popover tpm-popover--error d-none" id="tpm-deploy-error-{{index}}" data-region="disclosure"
+                      role="group" aria-labelledby="tpm-deploy-error-title-{{index}}">
+                    <span class="tpm-popover__band">
+                        <span class="tpm-popover__band-text">
+                            <span class="tpm-popover__band-title" id="tpm-deploy-error-title-{{index}}">{{#str}}deploy_error_title, local_tresipuntmarket{{/str}}</span>
+                            <span class="tpm-popover__band-sub">{{name}}</span>
+                        </span>
+                        <button type="button" class="tpm-icon-button" data-action="close-disclosure"
+                                aria-label="{{#str}}close, local_tresipuntmarket{{/str}}">
+                            {{#pix}}e/cancel, core{{/pix}}
+                        </button>
+                    </span>
+                    <span class="tpm-popover__body">
+                        <span class="tpm-popover__text" data-region="error-message">{{error}}</span>
+                        {{#errordetail}}<span class="tpm-popover__meta">{{errordetail}}</span>{{/errordetail}}
+                        <span class="tpm-popover__actions">
+                            <button type="button" class="tpm-btn tpm-btn--primary" data-action="retry" data-id="{{id}}">
+                                {{#pix}}i/reload, core{{/pix}}{{#str}}retry, core{{/str}}
+                            </button>
+                            {{#reviewurl}}
+                                <a class="tpm-btn tpm-btn--outline" href="{{reviewurl}}">{{#str}}deploy_review_catalog, local_tresipuntmarket{{/str}}</a>
+                            {{/reviewurl}}
+                        </span>
+                    </span>
+                </span>
+            </span>
+        {{/statuserror}}
+    </div>
+</li>

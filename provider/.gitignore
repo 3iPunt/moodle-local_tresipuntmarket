@@ -1,0 +1,11 @@
+# Ignore the connectors installed here (only the first level: each one is a folder).
+/*/
+
+# Except the Moodle connector, which is part of the plugin.
+!/moodle/
+
+# Keep this file
+!.gitignore
+
+# Keep the README
+!README.md

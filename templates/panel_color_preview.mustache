@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_color_preview
+
+    Live preview of the header of the catalogue with its primary colour, and the contrast check
+    (Panel-Form, Panel-Form-contraste). The JavaScript of the form fills it as the colour changes.
+
+    Example context (json):
+    {
+        "name": "Campus",
+        "description": "Courses of the campus for the whole staff.",
+        "logourl": "https://example.com/logo.png"
+    }
+}}
+<div class="tpm-panel-preview" data-region="tpm-color-preview">
+    <div class="tpm-panel-preview-label">{{#str}}panel_form_preview, local_tresipuntmarket{{/str}}</div>
+    <div class="tpm-panel-preview-body" data-region="tpm-preview-body">
+        <img class="tpm-panel-preview-logo" src="{{logourl}}" alt="" height="40">
+        <div class="tpm-panel-preview-name" data-region="tpm-preview-name">{{name}}</div>
+        <div class="tpm-panel-muted small" data-region="tpm-preview-description">{{{description}}}</div>
+        <div class="tpm-panel-preview-samples" aria-hidden="true">
+            <span class="tpm-panel-preview-button">{{#str}}panel_form_preview_add, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-panel-preview-outline">{{#str}}panel_form_preview_uses, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-panel-preview-link">{{#str}}panel_form_preview_link, local_tresipuntmarket{{/str}}</span>
+        </div>
+    </div>
+</div>
+<div class="tpm-panel-contrast d-none" data-region="tpm-contrast" role="status" aria-live="polite"></div>

@@ -1,0 +1,294 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Settings for local_tresipuntmarket plugin.
+ *
+ * @package     local_tresipuntmarket
+ * @copyright   2025 Tresipunt (contacte@tresipunt.com)
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+use local_tresipuntmarket\plugininfo\tresipuntmarket;
+
+defined('MOODLE_INTERNAL') || die();
+
+global $ADMIN, $CFG;
+
+// The category and its two pages are added for every user, not only with moodle/site:config: the core includes this
+// file for anyone, and a role that manages the catalogues or searches them without configuring the site needs the
+// links, and the panel page in the tree, because admin_externalpage_setup() denies the pages it does not find. Each
+// page asks for its own capability, in the system context.
+// Moodle 4.5 adds "Local plugins" only with moodle/site:config (later versions, for everyone): without it, the category
+// goes straight under "Plugins", which every user has, instead of failing with "parent does not exist".
+$ADMIN->add($ADMIN->locate('localplugins') ? 'localplugins' : 'modules', new admin_category(
+    'local_tresipuntmarket',
+    get_string('pluginname', 'local_tresipuntmarket')
+));
+
+// Management panel: health, catalogues, usage, errors, audit and, with moodle/site:config, these settings.
+$ADMIN->add('local_tresipuntmarket', new admin_externalpage(
+    'local_tresipuntmarket_panel',
+    get_string('panel_title', 'local_tresipuntmarket'),
+    new moodle_url('/local/tresipuntmarket/panel/index.php'),
+    'local/tresipuntmarket:managecatalogs'
+));
+
+// Search of the catalogues. Teachers reach it from the menu of their category.
+$ADMIN->add('local_tresipuntmarket', new admin_externalpage(
+    'local_tresipuntmarket_index',
+    get_string('search', 'local_tresipuntmarket'),
+    new moodle_url('/local/tresipuntmarket/index.php'),
+    'local/tresipuntmarket:view'
+));
+
+if ($hassiteconfig) {
+    // Settings of the plugin.
+    $settings = new admin_settingpage(
+        'local_tresipuntmarket_settings',
+        get_string('settings')
+    );
+
+    // The panel shows this page in its Settings tab, with these headings as sections.
+    $settings->add(new admin_setting_heading(
+        'local_tresipuntmarket/catalogheading',
+        get_string('settings_catalog', 'local_tresipuntmarket'),
+        ''
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'local_tresipuntmarket/perpage',
+        get_string('perpage', 'local_tresipuntmarket'),
+        get_string('perpage_desc', 'local_tresipuntmarket'),
+        9,
+        PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'local_tresipuntmarket/limit',
+        get_string('limit', 'local_tresipuntmarket'),
+        get_string('limit_desc', 'local_tresipuntmarket'),
+        10,
+        PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_heading(
+        'local_tresipuntmarket/completionheading',
+        get_string('settings_completion', 'local_tresipuntmarket'),
+        ''
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_tresipuntmarket/enablecompletiononimport',
+        get_string('enablecompletiononimport', 'local_tresipuntmarket'),
+        get_string('enablecompletiononimport_desc', 'local_tresipuntmarket'),
+        0
+    ));
+
+    // The installed course formats.
+    $courseformats = core_component::get_plugin_list('format');
+    $formatoptions = [];
+    foreach ($courseformats as $formatname => $path) {
+        if (in_array($formatname, ['social', 'singleactivity'])) {
+            continue;
+        }
+        $formatoptions[$formatname] = get_string('pluginname', 'format_' . $formatname);
+    }
+
+    // Completion condition on the imported activity.
+    $settings->add(new admin_setting_configcheckbox(
+        'local_tresipuntmarket/enablegradecompletion',
+        get_string('enablegradecompletion', 'local_tresipuntmarket'),
+        get_string('enablegradecompletion_desc', 'local_tresipuntmarket'),
+        0
+    ));
+
+    // Minimum grade to mark the activity as complete when completion by grade is enabled.
+    // The deployed activity is graded out of lti_deployer::GRADE_MAX (100), so a value above it could never be reached.
+    $settings->add(new class (
+        'local_tresipuntmarket/minimumpassinggrade',
+        get_string('minimumpassinggrade', 'local_tresipuntmarket'),
+        get_string('minimumpassinggrade_desc', 'local_tresipuntmarket'),
+        '50',
+        PARAM_FLOAT
+    ) extends admin_setting_configtext {
+        /**
+         * Accept a number from 0 to the maximum grade of the deployed activity, with "." as decimal separator.
+         *
+         * @param string $data Submitted value
+         * @return bool|string True if valid, otherwise the error message
+         */
+        public function validate($data) {
+            $maxgrade = \local_tresipuntmarket\deploy\lti_deployer::GRADE_MAX;
+            if (!preg_match('/^\d+(\.\d+)?$/', (string)$data) || (float)$data > $maxgrade) {
+                return get_string('validateerror', 'admin');
+            }
+            return true;
+        }
+    });
+
+    $settings->add(new admin_setting_heading(
+        'local_tresipuntmarket/importheading',
+        get_string('settings_import', 'local_tresipuntmarket'),
+        ''
+    ));
+
+    // Course formats allowed on import.
+    // Checkboxes, as in the design: the value is stored as with a multiselect, the chosen keys joined by commas.
+    $settings->add(new admin_setting_configmulticheckbox(
+        'local_tresipuntmarket/import_formats',
+        get_string('import_formats', 'local_tresipuntmarket'),
+        get_string('import_formats_desc', 'local_tresipuntmarket'),
+        ['topics' => 1],
+        $formatoptions
+    ));
+
+    $settings->add(new admin_setting_heading(
+        'local_tresipuntmarket/errorlogheading',
+        get_string('settings_errorlog', 'local_tresipuntmarket'),
+        ''
+    ));
+
+    // Days the error log keeps its rows; the scheduled task cleanup_errorlog removes the older ones.
+    $settings->add(new class (
+        'local_tresipuntmarket/errorretention',
+        get_string('errorretention', 'local_tresipuntmarket'),
+        get_string('errorretention_desc', 'local_tresipuntmarket'),
+        '90',
+        PARAM_INT
+    ) extends admin_setting_configtext {
+        /**
+         * Accept a whole number of days from 1 to 365: the log is not an archive.
+         *
+         * @param string $data Submitted value
+         * @return bool|string True if valid, otherwise the error message
+         */
+        public function validate($data) {
+            $data = trim((string)$data);
+            $max = \local_tresipuntmarket\local\log\error_logger::MAX_RETENTION_DAYS;
+            if (!preg_match('/^\d+$/', $data) || (int)$data < 1 || (int)$data > $max) {
+                return get_string('errorretention_invalid', 'local_tresipuntmarket', $max);
+            }
+            return true;
+        }
+    });
+
+    // Share my courses: this site as a catalogue of other sites (origin). The origin web service reads share_enabled
+    // and share_category with these names; the Health tab checks what else other sites need.
+    $settings->add(new class (
+        'local_tresipuntmarket/shareheading',
+        get_string('settings_share', 'local_tresipuntmarket'),
+        get_string('settings_share_desc', 'local_tresipuntmarket')
+    ) extends admin_setting_heading {
+        /**
+         * The heading with the anchor that "Share my courses" of the guide of the panel opens.
+         *
+         * @param mixed $data Unused
+         * @param string $query Search query
+         * @return string HTML
+         */
+        public function output_html($data, $query = '') {
+            $anchor = \local_tresipuntmarket\output\panel\guide::SHARE_ANCHOR;
+            return html_writer::span('', 'tpm-share-anchor', ['id' => $anchor]) . parent::output_html($data, $query);
+        }
+    });
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_tresipuntmarket/share_enabled',
+        get_string('share_enabled', 'local_tresipuntmarket'),
+        get_string('share_enabled_desc', 'local_tresipuntmarket'),
+        0
+    ));
+
+    // Category whose visible courses, and those of its subcategories, are offered. 0 until one is chosen.
+    // A plain select, as in the design: the autocomplete of Moodle turned "None" into a chip that could not be removed.
+    $settings->add(new class (
+        'local_tresipuntmarket/share_category',
+        get_string('share_category', 'local_tresipuntmarket'),
+        get_string('share_category_desc', 'local_tresipuntmarket'),
+        0,
+        null
+    ) extends admin_setting_configselect {
+        /**
+         * The categories, after a first option for none, loaded only when the page is shown or saved.
+         *
+         * @return bool
+         */
+        public function load_choices() {
+            if (is_array($this->choices)) {
+                return true;
+            }
+            $this->choices = [0 => get_string('share_category_none', 'local_tresipuntmarket')] +
+                core_course_category::make_categories_list('', 0, ' / ');
+            return true;
+        }
+
+        /**
+         * Warns when the site shares its courses but the category is missing.
+         *
+         * @param mixed $data Current value
+         * @param string $query Search query
+         * @return string HTML
+         */
+        public function output_html($data, $query = '') {
+            $categoryid = (int)$data;
+            if (
+                get_config('local_tresipuntmarket', 'share_enabled') &&
+                (!$categoryid || !core_course_category::get($categoryid, IGNORE_MISSING, true))
+            ) {
+                $this->description = html_writer::div(
+                    get_string('share_category_missing', 'local_tresipuntmarket'),
+                    'alert alert-warning tpm-share-warning',
+                    ['role' => 'alert']
+                ) . $this->description;
+            }
+            return parent::output_html($data, $query);
+        }
+    });
+
+    // Access of other sites: one token per client, made in the token pages of Moodle.
+    $settings->add(new class (
+        'local_tresipuntmarket/shareaccess',
+        get_string('share_access', 'local_tresipuntmarket'),
+        ''
+    ) extends admin_setting_description {
+        /**
+         * The text, the links to the tokens and the next phases, rendered only when the page is shown.
+         *
+         * @param mixed $data Unused
+         * @param string $query Search query
+         * @return string HTML
+         */
+        public function output_html($data, $query = '') {
+            global $OUTPUT;
+            $this->description = $OUTPUT->render(new \local_tresipuntmarket\output\panel\share_access());
+            return parent::output_html($data, $query);
+        }
+    });
+
+    $ADMIN->add('local_tresipuntmarket', $settings);
+
+    $ADMIN->add('local_tresipuntmarket', new admin_category(
+        'tresipuntmarketplugins',
+        get_string('subplugintype_tresipuntmarket_plural', 'local_tresipuntmarket')
+    ));
+
+    $plugins = core_plugin_manager::instance()->get_plugins_of_type('tresipuntmarket');
+    foreach ($plugins as $plugin) {
+        /** @var tresipuntmarket $plugin */
+        $plugin->load_settings($ADMIN, 'tresipuntmarketplugins', $hassiteconfig);
+    }
+}

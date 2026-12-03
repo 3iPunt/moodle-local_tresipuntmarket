@@ -1,0 +1,197 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/filters
+
+    Search box and filters. On a wide screen they sit in a row; on a phone the selects move into a
+    bottom sheet opened by the "Filters" button, with the number of active ones. A filter in use takes
+    the colour of the catalogue.
+
+    Duration: a button that opens a panel with the bars of the courses found (whatever the duration
+    chosen) and two thumbs from the shortest to the longest; local_tresipuntmarket/duration_filter
+    draws them, gives the thumbs their values (minutes; 0 until then) and counts the courses between
+    them. Once chosen, the button shows the range and
+    an × removes it. On a phone the panel sits in the bottom sheet.
+
+    Example context (json):
+    {
+        "loading": false,
+        "filters": {
+            "available": {
+                "languages": [{"value": "es", "label": "Spanish", "selected": true}],
+                "categories": [{"value": "12", "label": "Communication", "selected": false}],
+                "duration": {"supported": true, "show": true, "total": 23, "unknown": 0,
+                             "bins": [{"from": 600, "to": 1200, "count": 4}, {"from": 1200, "to": 1800, "count": 6}]}
+            },
+            "state": {"q": "teams", "page": 1, "durationmin": 600, "durationmax": 1800}
+        }
+    }
+}}
+<div class="tpm-filters" data-region="local_tresipuntmarket_filters" role="search">
+    <input type="hidden" data-filter="page" value="{{filters.state.page}}">
+
+    <div class="tpm-filters__search">
+        <label for="tpm-search" class="sr-only visually-hidden">{{#str}}search, local_tresipuntmarket{{/str}}</label>
+        {{#pix}}a/search, core{{/pix}}
+        <input id="tpm-search" class="tpm-field" type="search" data-filter="q" value="{{filters.state.q}}"
+               placeholder="{{#str}}searchplaceholder, local_tresipuntmarket{{/str}}" autocomplete="off"
+               {{#loading}}disabled{{/loading}}>
+    </div>
+
+    <button type="button" class="tpm-filters__open" data-action="open-filters"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="tpm-filters-panel">
+        {{#pix}}i/filter, core{{/pix}}
+        <span>{{#str}}filters, local_tresipuntmarket{{/str}}</span>
+        <span class="tpm-count d-none" data-region="filters-count"></span>
+    </button>
+
+    <div class="tpm-filters__panel" id="tpm-filters-panel" data-region="filters-panel">
+        <div class="tpm-sheet__head">
+            <h2 class="tpm-sheet__title" id="tpm-filters-title">{{#str}}filters, local_tresipuntmarket{{/str}}</h2>
+            <button type="button" class="tpm-link-button" data-action="clear-filters">
+                {{#str}}filters_clear, local_tresipuntmarket{{/str}}
+            </button>
+            <button type="button" class="tpm-icon-button" data-action="close-filters"
+                    aria-label="{{#str}}close, local_tresipuntmarket{{/str}}">
+                {{#pix}}e/cancel, core{{/pix}}
+            </button>
+        </div>
+
+        <div class="tpm-sheet__body">
+            <div class="tpm-filters__field">
+                <label class="tpm-filters__label" for="tpm-filter-language">{{#str}}filterlanguage, local_tresipuntmarket{{/str}}</label>
+                <select class="tpm-field" id="tpm-filter-language" data-filter="language" {{#loading}}disabled{{/loading}}>
+                    <option value="">{{#str}}filter_anylanguage, local_tresipuntmarket{{/str}}</option>
+                    {{#filters.available.languages}}
+                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                    {{/filters.available.languages}}
+                </select>
+            </div>
+
+            {{! Category: a combobox that narrows while typing on a wide screen; the select keeps the value
+                and is the field of the bottom sheet on a phone (local_tresipuntmarket/combobox). }}
+            <div class="tpm-filters__field tpm-filters__field--combo">
+                <label class="tpm-filters__label" id="tpm-filter-category-label" for="tpm-filter-category">{{#str}}filtercategory, local_tresipuntmarket{{/str}}</label>
+                <select class="tpm-field tpm-combo__source" id="tpm-filter-category" data-filter="category" {{#loading}}disabled{{/loading}}>
+                    <option value="">{{#str}}filter_anycategory, local_tresipuntmarket{{/str}}</option>
+                    {{#filters.available.categories}}
+                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                    {{/filters.available.categories}}
+                </select>
+                <div class="tpm-combo" data-region="combobox" data-select="tpm-filter-category">
+                    <input type="text" class="tpm-field tpm-combo__input" id="tpm-filter-category-combo" role="combobox"
+                           aria-labelledby="tpm-filter-category-label" aria-autocomplete="list" aria-expanded="false"
+                           aria-controls="tpm-filter-category-list" autocomplete="off" spellcheck="false"
+                           placeholder="{{#str}}filter_anycategory, local_tresipuntmarket{{/str}}"
+                           value="{{#filters.available.categories}}{{#selected}}{{label}}{{/selected}}{{/filters.available.categories}}"
+                           {{#loading}}disabled{{/loading}}>
+                    <svg class="tpm-combo__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                    <div class="tpm-combo__popup" data-region="combo-popup" hidden>
+                        <ul class="tpm-combo__list" id="tpm-filter-category-list" role="listbox"
+                            aria-labelledby="tpm-filter-category-label"></ul>
+                        <p class="tpm-combo__empty" data-region="combo-empty" role="status" hidden>
+                            {{#str}}filter_nocategorymatch, local_tresipuntmarket{{/str}}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tpm-filters__field tpm-duration" data-region="duration"
+                 {{^filters.available.duration.show}}hidden{{/filters.available.duration.show}}>
+                <span class="tpm-filters__label" id="tpm-duration-label">{{#str}}filterduration, local_tresipuntmarket{{/str}}</span>
+                <input type="hidden" data-filter="durationmin" value="{{filters.state.durationmin}}">
+                <input type="hidden" data-filter="durationmax" value="{{filters.state.durationmax}}">
+                <div class="tpm-duration__control">
+                    <button type="button" class="tpm-field tpm-duration__trigger" data-action="duration-toggle"
+                            aria-haspopup="dialog" aria-expanded="false" aria-controls="tpm-duration-panel"
+                            {{#loading}}disabled{{/loading}}>
+                        <svg class="tpm-duration__clock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+                        </svg>
+                        <span class="sr-only visually-hidden">{{#str}}filterduration, local_tresipuntmarket{{/str}}:</span>
+                        <span class="tpm-duration__label" data-region="duration-label">{{#str}}filter_anyduration, local_tresipuntmarket{{/str}}</span>
+                        <svg class="tpm-duration__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                    </button>
+                    <button type="button" class="tpm-duration__remove" data-action="clear-filter" data-filter="duration"
+                            data-region="duration-remove" aria-label="{{#str}}filter_duration_clear, local_tresipuntmarket{{/str}}"
+                            hidden>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                             stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="tpm-duration__panel" id="tpm-duration-panel" role="group" aria-labelledby="tpm-duration-title"
+                     data-region="duration-panel">
+                    <div class="tpm-duration__head">
+                        <h3 class="tpm-duration__title" id="tpm-duration-title">{{#str}}filterduration, local_tresipuntmarket{{/str}}</h3>
+                        <span class="tpm-duration__summary" data-region="duration-summary"></span>
+                    </div>
+                    <div>
+                        <div class="tpm-duration__bars" data-region="duration-bars" aria-hidden="true"></div>
+                        <div class="tpm-duration__track" data-region="duration-track">
+                            <span class="tpm-duration__rail" aria-hidden="true"></span>
+                            <span class="tpm-duration__fill" data-region="duration-fill" aria-hidden="true"></span>
+                            <span class="tpm-duration__thumb" role="slider" tabindex="0" data-thumb="min"
+                                  aria-label="{{#str}}filter_duration_min_aria, local_tresipuntmarket{{/str}}"
+                                  aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span>
+                            <span class="tpm-duration__thumb" role="slider" tabindex="0" data-thumb="max"
+                                  aria-label="{{#str}}filter_duration_max_aria, local_tresipuntmarket{{/str}}"
+                                  aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></span>
+                        </div>
+                        <div class="tpm-duration__ends" aria-hidden="true">
+                            <span data-region="duration-low"></span><span data-region="duration-high"></span>
+                        </div>
+                    </div>
+                    <div class="tpm-duration__values">
+                        <div class="tpm-duration__value">
+                            <span id="tpm-duration-min-label">{{#str}}filter_duration_min, local_tresipuntmarket{{/str}}</span>
+                            <output aria-labelledby="tpm-duration-min-label" data-region="duration-from"></output>
+                        </div>
+                        <span class="tpm-duration__dash" aria-hidden="true">–</span>
+                        <div class="tpm-duration__value">
+                            <span id="tpm-duration-max-label">{{#str}}filter_duration_max, local_tresipuntmarket{{/str}}</span>
+                            <output aria-labelledby="tpm-duration-max-label" data-region="duration-to"></output>
+                        </div>
+                    </div>
+                    <p class="tpm-duration__note" data-region="duration-unknown" hidden></p>
+                    <div class="tpm-duration__foot">
+                        <button type="button" class="tpm-link-button" data-action="duration-clear">
+                            {{#str}}filter_duration_clear, local_tresipuntmarket{{/str}}
+                        </button>
+                        <button type="button" class="tpm-btn tpm-btn--primary" data-action="duration-apply">
+                            <span role="status" data-region="duration-apply-label">{{#str}}filters_show, local_tresipuntmarket{{/str}}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tpm-sheet__foot">
+            <button type="button" class="tpm-btn tpm-btn--primary tpm-btn--block" data-action="close-filters"
+                    data-region="filters-apply">
+                {{#str}}filters_show, local_tresipuntmarket{{/str}}
+            </button>
+        </div>
+    </div>
+
+    <div class="tpm-backdrop d-none" data-action="close-filters" data-region="filters-backdrop"></div>
+</div>

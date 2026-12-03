@@ -1,0 +1,120 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_usage
+
+    Usage tab: imports per catalogue, most used contents and the report of the last imports (Panel-Uso). Each card
+    shows the logo of its catalogue at its own width, above the name (logos are wide: in a square they were tiny); the
+    ranking shows the icon of the kind of provider, which reads at 20 px.
+
+    Example context (json):
+    {
+        "summary": "63 courses imported in total · 14 in the last 30 days",
+        "actionurl": "https://example.com/local/tresipuntmarket/panel/index.php",
+        "periods": [
+            {"value": "all", "label": "Always", "selected": true},
+            {"value": "30days", "label": "Last 30 days", "selected": false}
+        ],
+        "hascards": true,
+        "cards": [
+            {"id": 1, "name": "Campus", "url": "https://example.com/local/tresipuntmarket/catalog.php?id=1", "logourl": "https://example.com/logo.png", "sub": "Moodle · campus.example.com",
+                "disabled": false, "total": 42, "recent": 9, "percent": 67,
+                "top": "Teamwork", "last": "27/11/26, 09:40"}
+        ],
+        "hastop": true,
+        "top": [
+            {"position": 1, "name": "Teamwork", "imageurl": "https://example.com/course.png", "catalog": "Campus",
+                "iconurl": "https://example.com/local/tresipuntmarket/provider/moodle/pix/icon.png",
+                "total": 6, "totaltext": "6 courses", "percent": 100}
+        ],
+        "report": "<div>Report</div>",
+        "tenant": false
+    }
+}}
+<div class="tpm-panel-usage">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}panel_usage_title, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{summary}}</p>
+        </div>
+        <form method="get" action="{{actionurl}}" class="tpm-panel-period">
+            <input type="hidden" name="tab" value="usage">
+            <label for="tpm-panel-period">{{#str}}panel_usage_period, local_tresipuntmarket{{/str}}</label>
+            <select id="tpm-panel-period" name="period" class="custom-select form-select" data-action="tpm-autosubmit">
+                {{#periods}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/periods}}
+            </select>
+            <noscript><button type="submit" class="btn btn-secondary">{{#str}}panel_apply, local_tresipuntmarket{{/str}}</button></noscript>
+        </form>
+    </div>
+    {{#hascards}}
+    <section aria-labelledby="tpm-panel-usage-bycatalog">
+        <h4 id="tpm-panel-usage-bycatalog" class="tpm-panel-h-small">{{#str}}panel_usage_bycatalog, local_tresipuntmarket{{/str}}</h4>
+        <div class="tpm-panel-cards">
+            {{#cards}}
+            <article class="tpm-panel-card{{#disabled}} tpm-panel-card-off{{/disabled}}">
+                <div class="tpm-panel-usage-id">
+                    {{#logourl}}<img class="tpm-panel-usage-logo" src="{{logourl}}" alt="" height="28">{{/logourl}}
+                    <div class="tpm-panel-catalog-name">
+                        <h5 class="tpm-panel-card-title"><a href="{{url}}">{{name}}</a></h5>
+                        <div class="tpm-panel-muted small">{{sub}}</div>
+                    </div>
+                </div>
+                <div class="tpm-panel-card-figures">
+                    <span><strong class="tpm-panel-figure">{{total}}</strong> <span class="tpm-panel-muted small">{{#str}}panel_usage_imported, local_tresipuntmarket{{/str}}</span></span>
+                    <span class="tpm-panel-muted small"><strong>{{recent}}</strong> {{#str}}panel_usage_recent, local_tresipuntmarket{{/str}}</span>
+                </div>
+                <div class="tpm-panel-bar" role="img" aria-label="{{#str}}panel_usage_share, local_tresipuntmarket, {{percent}}{{/str}}"><span class="tpm-panel-bar-fill" style="width: {{percent}}%;"></span></div>
+                <div class="tpm-panel-card-foot tpm-panel-muted small">
+                    {{#top}}{{#str}}panel_usage_top_one, local_tresipuntmarket{{/str}} <strong>{{top}}</strong>{{/top}}
+                    {{#last}} · {{#str}}panel_usage_last_one, local_tresipuntmarket, {{last}}{{/str}}{{/last}}
+                    {{^last}}{{#str}}panel_usage_none, local_tresipuntmarket{{/str}}{{/last}}
+                </div>
+            </article>
+            {{/cards}}
+        </div>
+    </section>
+    {{/hascards}}
+    {{#hastop}}
+    <section aria-labelledby="tpm-panel-usage-top">
+        <div class="tpm-panel-section-head">
+            <h4 id="tpm-panel-usage-top" class="tpm-panel-h-small">{{#str}}panel_usage_top, local_tresipuntmarket{{/str}}</h4>
+            <span class="tpm-panel-muted small">{{#str}}panel_usage_top_desc, local_tresipuntmarket{{/str}}</span>
+        </div>
+        <ol class="tpm-panel-toplist">
+            {{#top}}
+            <li class="tpm-panel-top">
+                <span class="tpm-panel-top-position">{{position}}</span>
+                {{#imageurl}}<img class="tpm-panel-top-thumb" src="{{imageurl}}" alt="" width="64" height="40">{{/imageurl}}
+                {{^imageurl}}<span class="tpm-panel-top-thumb" aria-hidden="true"></span>{{/imageurl}}
+                <span class="tpm-panel-top-name">
+                    <strong>{{name}}</strong>
+                    <span class="tpm-panel-muted small">{{#iconurl}}<span class="tpm-panel-logo tpm-panel-logo-s"><img src="{{iconurl}}" alt="" width="20" height="20"></span>{{/iconurl}}{{catalog}}</span>
+                </span>
+                <span class="tpm-panel-top-bar">
+                    <span class="tpm-panel-bar" aria-hidden="true"><span class="tpm-panel-bar-fill" style="width: {{percent}}%;"></span></span>
+                    <span class="tpm-panel-top-count">{{totaltext}}</span>
+                </span>
+            </li>
+            {{/top}}
+        </ol>
+    </section>
+    {{/hastop}}
+    <section aria-labelledby="tpm-panel-usage-last">
+        <h4 id="tpm-panel-usage-last" class="tpm-panel-h-small">{{#str}}panel_usage_last, local_tresipuntmarket{{/str}}</h4>
+        <div class="tpm-panel-report">{{{report}}}</div>
+    </section>
+</div>

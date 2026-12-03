@@ -1,0 +1,160 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/import_page
+
+    Import page: settings for every course (step 1) and, optionally, course by course (step 2).
+    Nothing is submitted: the JS keeps the choices in browser storage for the deploy page.
+
+    Example context (json):
+    {
+        "catalogid": 3,
+        "name": "Corporate campus",
+        "tresipuntlogo": "https://example.com/theme/image.php/boost/local_tresipuntmarket/1/tresipunt_logo",
+        "showname": true,
+        "instep": true,
+        "logourl": "https://example.com/pluginfile.php/1/local_tresipuntmarket/cataloglogo/3/logo.png",
+        "description": "Courses of the corporate campus, ready to use in yours.",
+        "style": "--tpm-primary: #0b7285; --tpm-on-primary: #ffffff;",
+        "backurl": "https://example.com/local/tresipuntmarket/catalog.php?id=3",
+        "deployurl": "https://example.com/local/tresipuntmarket/deploy.php?catalog=3",
+        "steptext": "Step 2 of 3",
+        "emptydesc": "Go back to the catalogue and add up to 10.",
+        "categories": [{"value": 4, "label": "Internal training"}, {"value": 7, "label": "Internal training / Welcome"}],
+        "singleonly": false,
+        "hasformats": true,
+        "formats": [{"value": "topics", "label": "Custom sections"}, {"value": "weeks", "label": "Weekly sections"}],
+        "formats_json": "[]"
+    }
+}}
+<div class="tpm-app tpm-flow tpm-import{{#singleonly}} tpm-import--single{{/singleonly}}" data-region="local_tresipuntmarket_import_page"
+     data-catalogid="{{catalogid}}" data-deployurl="{{deployurl}}" {{#style}}style="{{style}}"{{/style}}>
+
+    <a class="tpm-back" href="{{backurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}back_to_catalog, local_tresipuntmarket{{/str}}</a>
+
+    {{> local_tresipuntmarket/catalog_header }}
+
+    <header class="tpm-flow__header">
+        <span class="tpm-flow__step">{{steptext}}</span>
+        <h1 class="tpm-flow__title">{{#str}}import_heading, local_tresipuntmarket{{/str}}</h1>
+        <p class="tpm-flow__desc">{{#str}}import_intro, local_tresipuntmarket{{/str}}</p>
+    </header>
+
+    <section class="tpm-step" aria-labelledby="tpm-import-step1">
+        <div class="tpm-step__head">
+            <span class="tpm-step__num" aria-hidden="true">1</span>
+            <div>
+                <h2 class="tpm-step__title" id="tpm-import-step1">{{#str}}import_step1, local_tresipuntmarket{{/str}}</h2>
+                <p class="tpm-step__desc">{{#str}}import_step1_desc, local_tresipuntmarket{{/str}}</p>
+            </div>
+        </div>
+
+        <div class="tpm-form">
+            <div class="tpm-form__row">
+                <label class="tpm-form__label" for="tpm-import-category">
+                    {{#str}}select_category, local_tresipuntmarket{{/str}}
+                    <span class="tpm-form__required">{{#str}}required_hint, local_tresipuntmarket{{/str}}</span>
+                </label>
+                <div class="tpm-form__field">
+                    <select class="tpm-field" id="tpm-import-category" name="categoryid" data-input="category" required>
+                        {{! No text: Moodle's autocomplete would show an empty option with text as a chosen category.
+                            The label attribute is for the HTML validator and the native select; the autocomplete
+                            reads the text. }}
+                        <option value="" label="{{#str}}select_category_none, local_tresipuntmarket{{/str}}"></option>
+                        {{#categories}}
+                            <option value="{{value}}">{{label}}</option>
+                        {{/categories}}
+                    </select>
+                </div>
+            </div>
+
+            <div class="tpm-form__row{{#singleonly}} d-none{{/singleonly}}">
+                <span class="tpm-form__label" id="tpm-import-type-label">{{#str}}import_course_type, local_tresipuntmarket{{/str}}</span>
+                <div class="tpm-form__field">
+                    <div class="tpm-segmented" role="radiogroup" aria-labelledby="tpm-import-type-label"
+                         aria-describedby="tpm-import-type-help">
+                        <label class="tpm-segmented__option">
+                            <input type="radio" name="type" value="single" data-input="type" checked>
+                            <span>{{#str}}import_type_single, local_tresipuntmarket{{/str}}</span>
+                        </label>
+                        <label class="tpm-segmented__option">
+                            <input type="radio" name="type" value="multi" data-input="type">
+                            <span>{{#str}}import_type_multi, local_tresipuntmarket{{/str}}</span>
+                        </label>
+                    </div>
+                    <p class="tpm-form__help" id="tpm-import-type-help">
+                        <span data-region="type-help-single">{{#str}}import_type_single_help, local_tresipuntmarket{{/str}}</span>
+                        <span data-region="type-help-multi" class="d-none">{{#str}}import_type_multi_help, local_tresipuntmarket{{/str}}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="tpm-form__row{{#singleonly}} d-none{{/singleonly}}">
+                <label class="tpm-form__label" for="tpm-import-format">{{#str}}import_course_format, local_tresipuntmarket{{/str}}</label>
+                <div class="tpm-form__field">
+                    <select class="tpm-field" id="tpm-import-format" name="format" data-input="format" disabled
+                            aria-describedby="tpm-import-format-help">
+                        <option value="">{{#str}}select_format, local_tresipuntmarket{{/str}}</option>
+                        {{#formats}}
+                            <option value="{{value}}">{{label}}</option>
+                        {{/formats}}
+                    </select>
+                    <p class="tpm-form__help" id="tpm-import-format-help">{{#str}}select_format_help, local_tresipuntmarket{{/str}}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tpm-step" aria-labelledby="tpm-import-step2">
+        <div class="tpm-step__head">
+            <span class="tpm-step__num" aria-hidden="true">2</span>
+            <div>
+                <h2 class="tpm-step__title" id="tpm-import-step2">
+                    {{#str}}import_step2, local_tresipuntmarket{{/str}}
+                    <span class="tpm-step__count" data-region="import-total"></span>
+                </h2>
+                <p class="tpm-step__desc">{{#str}}import_step2_desc, local_tresipuntmarket{{/str}}</p>
+            </div>
+        </div>
+
+        <div data-region="import-notices"></div>
+
+        <div class="tpm-empty d-none" data-region="import-empty">
+            {{#pix}}i/open, core{{/pix}}
+            <h3 class="tpm-empty__title">{{#str}}import_empty_heading, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-empty__desc">{{emptydesc}}</p>
+            <a class="tpm-btn tpm-btn--outline" href="{{backurl}}">{{#str}}import_empty_go, local_tresipuntmarket{{/str}}</a>
+        </div>
+
+        <ul class="tpm-items" data-region="local_tresipuntmarket_import_page_list"></ul>
+    </section>
+
+    <div class="tpm-submitbar">
+        <div class="tpm-submitbar__text">
+            <span class="tpm-submitbar__count" data-region="import-ready"></span>
+            <span class="tpm-submitbar__note" data-region="import-where"></span>
+        </div>
+        <button type="button" class="tpm-btn tpm-btn--primary tpm-btn--lg" data-action="import" disabled>
+            <span data-region="import-label">{{#str}}import, local_tresipuntmarket{{/str}}</span>{{#pix}}t/right, core{{/pix}}
+        </button>
+    </div>
+
+    {{> local_tresipuntmarket/powered_by }}
+</div>
+
+{{#js}}
+    require(['local_tresipuntmarket/import_page'], function(page) {
+        page.init('[data-region="local_tresipuntmarket_import_page"]', {{{formats_json}}});
+    });
+{{/js}}

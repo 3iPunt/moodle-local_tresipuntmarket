@@ -1,0 +1,149 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_health
+
+    Health tab: what to review, each with its fix and a folded help, and what works in one line (Panel-Salud).
+
+    Example context (json):
+    {
+        "hasproviders": true,
+        "noproviders": false,
+        "nocatalogs": false,
+        "nocatalogsdesc": "",
+        "heading": "2 things to review",
+        "checkedtext": "Last check: 27/11/26, 10:42",
+        "onlyempty": false,
+        "showsummary": true,
+        "checknowurl": "https://example.com/local/tresipuntmarket/panel/index.php",
+        "sesskey": "abc123",
+        "canchecknow": true,
+        "checkids": "1,2",
+        "checkedurl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=health&action=checked",
+        "hasproblems": true,
+        "problems": [
+            {"state": "error", "iserror": true, "statelabel": "Error", "title": "LTI tool of «Campus»",
+                "where": "Campus", "summary": "The initiate login URL is empty.", "hasaction": true,
+                "actionurl": "https://example.com/mod/lti/typessettings.php", "actionlabel": "Fix",
+                "hashelp": true, "help": "<p>Copy the values.</p>", "helpid": "tpm-panel-help-1", "first": true},
+            {"state": "warning", "iswarning": true, "statelabel": "Warning", "title": "Errors of «Campus»",
+                "where": "Campus", "summary": "3 errors in the last 24 hours.", "hasaction": false,
+                "hashelp": false, "helpid": "tpm-panel-help-2"}
+        ],
+        "hasokgroups": true,
+        "okgroups": [
+            {"name": "General", "state": "permissions and cron working", "ok": true, "off": false},
+            {"name": "Old catalogue", "state": "disabled", "ok": false, "off": true}
+        ],
+        "statusreporturl": "https://example.com/report/status/index.php",
+        "createurl": "https://example.com/local/tresipuntmarket/panel/catalog.php",
+        "pluginsurl": "https://example.com/admin/plugins.php"
+    }
+}}
+<div class="tpm-panel-health" data-region="tpm-panel-health">
+    {{#noproviders}}
+    <section class="tpm-panel-empty" aria-labelledby="tpm-panel-health-noproviders">
+        <h3 id="tpm-panel-health-noproviders" class="tpm-panel-empty-title">{{#str}}panel_health_noproviders, local_tresipuntmarket{{/str}}</h3>
+        <p class="tpm-panel-muted">{{#str}}panel_health_noproviders_desc, local_tresipuntmarket{{/str}}</p>
+        <a href="{{pluginsurl}}">{{#str}}panel_health_noproviders_link, local_tresipuntmarket{{/str}}</a>
+    </section>
+    {{/noproviders}}
+    {{#hasproviders}}
+    {{#showsummary}}
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{heading}}</h3>
+            <p class="tpm-panel-muted small mb-0">{{checkedtext}}</p>
+            {{#canchecknow}}
+            {{! Progress of "Check now" (panel_health): empty, and so without height, until it starts. }}
+            <div class="tpm-panel-muted small" role="status" data-region="tpm-health-checknow-status"></div>
+            {{/canchecknow}}
+        </div>
+        {{#canchecknow}}
+        {{! Without JavaScript the form posts and the server tests every active catalogue; with it, panel_health tests
+            them from the browser, one request per catalogue, and then opens the checked URL for the notice. }}
+        <form method="post" action="{{checknowurl}}" class="tpm-panel-checknow" data-region="tpm-health-checknow"
+            data-catalogids="{{checkids}}" data-checkedurl="{{checkedurl}}">
+            <input type="hidden" name="tab" value="health">
+            <input type="hidden" name="action" value="checknow">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <button type="submit" class="btn btn-secondary">{{#pix}}i/reload, core{{/pix}}{{#str}}panel_health_checknow, local_tresipuntmarket{{/str}}</button>
+        </form>
+        {{/canchecknow}}
+    </div>
+    {{/showsummary}}
+    {{#hasproblems}}
+    <ul class="tpm-panel-checks" aria-label="{{#str}}panel_health_toreview, local_tresipuntmarket{{/str}}">
+        {{#problems}}
+        <li class="tpm-panel-check tpm-panel-check-{{state}}">
+            <div class="tpm-panel-check-row">
+                <span class="tpm-panel-pill tpm-panel-pill-{{state}}">
+                    {{#iserror}}{{#pix}}e/cancel_solid_circle, core{{/pix}}{{/iserror}}
+                    {{#iswarning}}{{#pix}}i/warning, core{{/pix}}{{/iswarning}}
+                    {{#isunknown}}{{#pix}}i/info, core{{/pix}}{{/isunknown}}
+                    {{statelabel}}
+                </span>
+                <div class="tpm-panel-check-text">
+                    <div class="tpm-panel-check-title">{{title}}</div>
+                    <div class="tpm-panel-check-summary">{{{summary}}}</div>
+                    <div class="tpm-panel-check-where">{{where}}</div>
+                </div>
+                <div class="tpm-panel-check-actions">
+                    {{#hasaction}}
+                    <a class="btn {{#iserror}}btn-primary{{/iserror}}{{^iserror}}btn-outline-primary{{/iserror}}" href="{{actionurl}}">{{actionlabel}}</a>
+                    {{/hasaction}}
+                    {{#hashelp}}
+                    <button type="button" class="btn btn-link tpm-panel-help-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#{{helpid}}" data-bs-target="#{{helpid}}" aria-expanded="false" aria-controls="{{helpid}}">
+                        {{#str}}panel_health_howtofix, local_tresipuntmarket{{/str}}
+                        <span class="tpm-panel-chevron" aria-hidden="true">{{#pix}}t/expanded, core{{/pix}}</span>
+                    </button>
+                    {{/hashelp}}
+                </div>
+            </div>
+            {{#hashelp}}
+            <div class="collapse" id="{{helpid}}">
+                <div class="tpm-panel-help">{{{help}}}</div>
+            </div>
+            {{/hashelp}}
+        </li>
+        {{/problems}}
+    </ul>
+    {{/hasproblems}}
+    {{#nocatalogs}}
+    <section class="tpm-panel-empty" aria-labelledby="tpm-panel-health-empty">
+        <h3 id="tpm-panel-health-empty" class="tpm-panel-empty-title">{{#str}}panel_health_nocatalogs, local_tresipuntmarket{{/str}}</h3>
+        <p class="tpm-panel-muted">{{nocatalogsdesc}}</p>
+        <a class="btn btn-primary" href="{{createurl}}">{{#pix}}t/add, core{{/pix}}{{#str}}panel_health_nocatalogs_create, local_tresipuntmarket{{/str}}</a>
+    </section>
+    {{/nocatalogs}}
+    {{#hasokgroups}}
+    <section class="tpm-panel-okgroups" aria-labelledby="tpm-panel-health-ok">
+        <h3 id="tpm-panel-health-ok" class="tpm-panel-h-small">{{#str}}panel_health_works, local_tresipuntmarket{{/str}}</h3>
+        <ul class="tpm-panel-chips">
+            {{#okgroups}}
+            <li class="tpm-panel-chip{{#off}} tpm-panel-chip-off{{/off}}">
+                {{#ok}}<span class="tpm-panel-chip-icon tpm-panel-state-ok" aria-hidden="true">{{#pix}}i/valid, core{{/pix}}</span>{{/ok}}
+                {{#off}}<span class="tpm-panel-chip-icon" aria-hidden="true">{{#pix}}i/show, core{{/pix}}</span>{{/off}}
+                <strong>{{name}}</strong> <span class="tpm-panel-muted">{{state}}</span>
+            </li>
+            {{/okgroups}}
+        </ul>
+        <p class="tpm-panel-muted small mb-0">{{#str}}panel_health_detail, local_tresipuntmarket{{/str}} <a href="{{statusreporturl}}">{{#str}}panel_health_statusreport, local_tresipuntmarket{{/str}}</a></p>
+    </section>
+    {{/hasokgroups}}
+    {{/hasproviders}}
+</div>

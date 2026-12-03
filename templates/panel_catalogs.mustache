@@ -1,0 +1,222 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_catalogs
+
+    Catalogues tab: filters, list with state and usage, and actions (Panel-Catalogos). A tenant sees its
+    catalogues read-only (Panel-Inquilino). Below 992 px each row becomes a card (Panel-Movil-catalogos), with
+    each value in one element (.tpm-panel-cell) next to its label. Each row shows the icon of the kind of provider
+    (Panel-Logo), decorative next to the name of the provider. The site administrator opens the guide
+    (local_tresipuntmarket/panel_guide) from "How does it work?" in a modal, and sees it instead of the list
+    when there is no catalogue.
+
+    Example context (json):
+    {
+        "site": true,
+        "tenant": false,
+        "workplace": true,
+        "intro": "Each catalogue is an account of a provider.",
+        "scopelabel": "Scope",
+        "courseslabel": "Courses",
+        "createurl": "https://example.com/local/tresipuntmarket/panel/catalog.php",
+        "cancreate": true,
+        "hascatalogs": true,
+        "nocatalogs": false,
+        "showguide": false,
+        "hashelp": true,
+        "guide": {
+            "title": "Tresipunt Market",
+            "iconurl": "https://example.com/local/tresipuntmarket/pix/icon.svg",
+            "intro": "A <strong>catalogue</strong> is a source of courses.",
+            "hasoriginlogo": false,
+            "destinationlogourl": "https://example.com/local/tresipuntmarket/pix/icon.svg",
+            "createurl": "https://example.com/local/tresipuntmarket/panel/catalog.php",
+            "shareurl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=settings",
+            "canshare": true,
+            "bringsteps": [{"number": 1, "title": "Ask for the data", "text": "Address and token.", "last": true}],
+            "sharesteps": [{"number": 1, "title": "Share", "text": "Settings tab.", "last": true}],
+            "hasvendors": false,
+            "vendors": []
+        },
+        "chips": [
+            {"key": "all", "label": "All", "count": 2, "active": true},
+            {"key": "off", "label": "Disabled", "count": 1, "active": false}
+        ],
+        "catalogs": [
+            {"id": 1, "name": "Campus", "description": "Courses of the campus.",
+                "iconurl": "https://example.com/local/tresipuntmarket/provider/moodle/pix/icon.png",
+                "providerlabel": "Moodle", "account": "campus.example.com", "scope": "All tenants",
+                "status": "ok", "isok": true, "statuslabel": "Active", "healthtext": "", "healthurl": "",
+                "courses": 42, "lastimport": "27/11/26, 09:40", "lastcourse": "Teamwork",
+                "lastcourseurl": "https://example.com/course/view.php?id=2", "tested": true, "lasttest": "27/11/26, 09:12",
+                "lasttestok": true, "lasttestfailed": false, "editurl": "https://example.com/panel/catalog.php?id=1",
+                "searchurl": "https://example.com/local/tresipuntmarket/catalog.php?id=1",
+                "toggleurl": "https://example.com/panel/catalog.php?id=1&action=disable", "togglelabel": "Disable",
+                "deleteurl": "https://example.com/panel/catalog.php?id=1&action=delete", "imports": 42},
+            {"id": 2, "name": "Old", "description": "",
+                "iconurl": "https://example.com/local/tresipuntmarket/provider/moodle/pix/icon.png",
+                "providerlabel": "Moodle", "account": "", "scope": "Tenant A", "status": "off", "isoff": true,
+                "statuslabel": "Disabled", "healthtext": "", "healthurl": "", "courses": 0, "lastimport": "",
+                "lastcourse": "", "lastcourseurl": "", "tested": false, "lasttest": "", "lasttestok": false,
+                "lasttestfailed": false, "editurl": "https://example.com/panel/catalog.php?id=2",
+                "searchurl": "https://example.com/local/tresipuntmarket/catalog.php?id=2",
+                "toggleurl": "https://example.com/panel/catalog.php?id=2&action=enable", "togglelabel": "Enable",
+                "deleteurl": "https://example.com/panel/catalog.php?id=2&action=delete", "imports": 0}
+        ]
+    }
+}}
+<div class="tpm-panel-catalogs" data-region="tpm-panel-catalogs">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}panel_tab_catalogs, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{intro}}</p>
+        </div>
+        <div class="tpm-panel-head-actions">
+            {{#cancreate}}
+            <a class="btn btn-primary" href="{{createurl}}">{{#pix}}t/add, core{{/pix}}{{#str}}panel_catalogs_new, local_tresipuntmarket{{/str}}</a>
+            {{/cancreate}}
+        </div>
+    </div>
+    {{#hashelp}}
+    {{#guide}}
+    <template data-region="tpm-guide-template">{{> local_tresipuntmarket/panel_guide }}</template>
+    {{/guide}}
+    {{/hashelp}}
+    {{#showguide}}
+    {{#guide}}{{> local_tresipuntmarket/panel_guide }}{{/guide}}
+    {{/showguide}}
+    {{#nocatalogs}}
+    <div class="tpm-panel-empty">
+        <p class="tpm-panel-empty-title">{{#str}}panel_catalogs_none, local_tresipuntmarket{{/str}}</p>
+    </div>
+    {{/nocatalogs}}
+    {{#hascatalogs}}
+    {{#hashelp}}
+    {{! Centred above the search and the filters (Panel-Catalogos): the way in for whoever does not know yet how it works. }}
+    <div class="tpm-panel-guide-cta">
+        <button type="button" class="tpm-panel-guide-pill" data-action="tpm-guide-open" aria-haspopup="dialog">
+            <span class="tpm-panel-guide-pill-icon" aria-hidden="true">{{#pix}}e/question, core{{/pix}}</span>
+            {{#str}}panel_guide_open_long, local_tresipuntmarket{{/str}}
+            <span class="tpm-panel-guide-pill-go" aria-hidden="true">{{#pix}}t/right, core{{/pix}}</span>
+        </button>
+    </div>
+    {{/hashelp}}
+    {{#site}}
+    <div class="tpm-panel-filters">
+        <div class="tpm-panel-filter-search">
+            <label for="tpm-panel-catalogs-q" class="sr-only visually-hidden">{{#str}}panel_catalogs_search, local_tresipuntmarket{{/str}}</label>
+            {{#pix}}a/search, core{{/pix}}
+            <input id="tpm-panel-catalogs-q" type="search" class="form-control" data-action="tpm-filter-search" placeholder="{{#str}}panel_catalogs_search_placeholder, local_tresipuntmarket{{/str}}">
+        </div>
+        <div class="tpm-panel-filter-chips" role="group" aria-label="{{#str}}panel_catalogs_filter, local_tresipuntmarket{{/str}}">
+            {{#chips}}
+            <button type="button" class="tpm-panel-filter-chip" data-action="tpm-filter-status" data-status="{{key}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}} <span class="tpm-panel-muted">{{count}}</span></button>
+            {{/chips}}
+        </div>
+    </div>
+    {{/site}}
+    <p class="tpm-panel-muted d-none" data-region="tpm-filter-empty" role="status">{{#str}}panel_catalogs_nomatch, local_tresipuntmarket{{/str}}</p>
+    <div class="tpm-panel-table-wrap">
+        <table class="table tpm-panel-table tpm-panel-reflow">
+            <caption class="sr-only visually-hidden">{{#str}}panel_tab_catalogs, local_tresipuntmarket{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}panel_catalogs_catalog, local_tresipuntmarket{{/str}}</th>
+                    {{#workplace}}<th scope="col">{{scopelabel}}</th>{{/workplace}}
+                    <th scope="col">{{#str}}panel_catalogs_status, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col" class="tpm-panel-num">{{courseslabel}}</th>
+                    <th scope="col">{{#str}}panel_catalogs_lastimport, local_tresipuntmarket{{/str}}</th>
+                    {{#site}}<th scope="col">{{#str}}panel_catalogs_lasttest, local_tresipuntmarket{{/str}}</th>{{/site}}
+                    <th scope="col"><span class="sr-only visually-hidden">{{#str}}actions{{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#catalogs}}
+                <tr class="tpm-panel-catalog-row{{#isoff}} tpm-panel-row-off{{/isoff}}" data-region="tpm-catalog-row" data-catalogid="{{id}}" data-name="{{name}}" data-status="{{status}}" data-search="{{name}} {{providerlabel}} {{account}}">
+                    <td class="tpm-panel-cell-catalog">
+                        <div class="tpm-panel-catalog-id">
+                            <span class="tpm-panel-logo"><img src="{{iconurl}}" alt="" width="40" height="40"></span>
+                            <div class="tpm-panel-catalog-name">
+                                {{#site}}<a href="{{editurl}}" class="tpm-panel-strong">{{name}}</a>{{/site}}
+                                {{^site}}<span class="tpm-panel-strong">{{name}}</span>{{/site}}
+                                <div class="tpm-panel-muted small">{{providerlabel}}{{#account}} · {{account}}{{/account}}</div>
+                                {{#description}}<div class="tpm-panel-muted small tpm-panel-only-cards">{{description}}</div>{{/description}}
+                            </div>
+                        </div>
+                    </td>
+                    {{#workplace}}<td data-label="{{scopelabel}}"><div class="tpm-panel-cell"><span class="tpm-panel-tag">{{scope}}</span></div></td>{{/workplace}}
+                    <td data-label="{{#str}}panel_catalogs_status, local_tresipuntmarket{{/str}}">
+                        <div class="tpm-panel-cell">
+                            <span class="tpm-panel-status tpm-panel-status-{{status}}"><span class="tpm-panel-dot" aria-hidden="true"></span>{{statuslabel}}</span>
+                            {{#healthtext}}
+                            <div class="small">{{#healthurl}}<a href="{{healthurl}}">{{healthtext}}</a>{{/healthurl}}{{^healthurl}}<span class="tpm-panel-muted">{{healthtext}}</span>{{/healthurl}}</div>
+                            {{/healthtext}}
+                        </div>
+                    </td>
+                    <td data-label="{{courseslabel}}" class="tpm-panel-num"><div class="tpm-panel-cell"><strong>{{courses}}</strong></div></td>
+                    <td data-label="{{#str}}panel_catalogs_lastimport, local_tresipuntmarket{{/str}}" class="small">
+                        <div class="tpm-panel-cell">
+                            {{#lastimport}}{{lastimport}}{{#lastcourse}}<div class="tpm-panel-muted"><a href="{{lastcourseurl}}">{{lastcourse}}</a></div>{{/lastcourse}}{{/lastimport}}
+                            {{^lastimport}}<span class="tpm-panel-muted">{{#str}}panel_catalogs_never, local_tresipuntmarket{{/str}}</span>{{/lastimport}}
+                        </div>
+                    </td>
+                    {{#site}}
+                    <td data-label="{{#str}}panel_catalogs_lasttest, local_tresipuntmarket{{/str}}" class="small">
+                        <div class="tpm-panel-cell" data-region="tpm-lasttest">
+                            {{#tested}}{{lasttest}}
+                            <div class="tpm-panel-test-result">
+                                {{#lasttestok}}<span class="tpm-panel-state-ok">{{#pix}}i/valid, core{{/pix}}{{#str}}panel_test_ok_short, local_tresipuntmarket{{/str}}</span>{{/lasttestok}}
+                                {{#lasttestfailed}}<span class="tpm-panel-state-error">{{#pix}}i/invalid, core{{/pix}}{{#str}}panel_test_failed_short, local_tresipuntmarket{{/str}}</span>{{/lasttestfailed}}
+                            </div>
+                            {{/tested}}
+                            {{^tested}}<span class="tpm-panel-muted">{{#str}}panel_catalogs_nottested, local_tresipuntmarket{{/str}}</span>{{/tested}}
+                        </div>
+                    </td>
+                    {{/site}}
+                    <td class="tpm-panel-cell-actions">
+                        {{#site}}
+                        <div class="tpm-panel-actions">
+                            <a class="btn btn-outline-secondary btn-sm" href="{{editurl}}">{{#str}}edit{{/str}}</a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="tpm-test-connection" data-catalogid="{{id}}" aria-label="{{#str}}panel_test_catalog, local_tresipuntmarket, {{name}}{{/str}}"
+                                    data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}}panel_test, local_tresipuntmarket{{/str}}">
+                                {{#pix}}i/reload, core{{/pix}}<span class="tpm-panel-test-label">{{#str}}panel_test, local_tresipuntmarket{{/str}}</span>
+                            </button>
+                            {{! The tooltip goes on the wrapper: the toggle already uses data-toggle for its menu. }}
+                            <div class="dropdown" data-toggle="tooltip" data-bs-toggle="tooltip" data-placement="top" data-bs-placement="top" title="{{#str}}panel_catalogs_moreshort, local_tresipuntmarket{{/str}}">
+                                <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle tpm-panel-more" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{#str}}panel_catalogs_more, local_tresipuntmarket, {{name}}{{/str}}">
+                                    {{#pix}}i/moremenu, core{{/pix}}
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
+                                    <a class="dropdown-item" href="{{toggleurl}}">{{#isoff}}{{#pix}}i/show, core{{/pix}}{{/isoff}}{{^isoff}}{{#pix}}i/hide, core{{/pix}}{{/isoff}}{{togglelabel}}</a>
+                                    <a class="dropdown-item" href="{{searchurl}}">{{#pix}}a/search, core{{/pix}}{{#str}}panel_catalogs_open, local_tresipuntmarket{{/str}}</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item text-danger" href="{{deleteurl}}" data-action="tpm-delete" data-catalogid="{{id}}" data-name="{{name}}" data-imports="{{imports}}">{{#pix}}t/delete, core{{/pix}}{{#str}}delete{{/str}}</a>
+                                </div>
+                            </div>
+                        </div>
+                        {{/site}}
+                        {{^site}}
+                        <a class="btn btn-outline-primary btn-sm" href="{{searchurl}}">{{#str}}panel_catalogs_open, local_tresipuntmarket{{/str}}</a>
+                        {{/site}}
+                    </td>
+                </tr>
+                {{/catalogs}}
+            </tbody>
+        </table>
+    </div>
+    {{/hascatalogs}}
+</div>

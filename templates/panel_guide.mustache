@@ -1,0 +1,179 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_guide
+
+    How the catalogues work (Panel-Guia): the message, the drawing of what goes from the origin to the destination,
+    the steps of each side and a note for the providers that are not another Moodle. The Catalogues tab shows it in
+    a modal ("How does it work?", Panel-Catalogos-ayuda) and, with no catalogue, instead of the list
+    (Panel-Catalogos-vacio). It carries its own colour tokens: the modal is outside the panel.
+
+    Example context (json):
+    {
+        "title": "Tresipunt Market",
+        "wordmark": {"first": "tresipunt", "second": "market"},
+        "iconurl": "https://example.com/local/tresipuntmarket/pix/icon.svg",
+        "intro": "A <strong>catalogue</strong> is a source of courses.",
+        "originiconurl": "https://example.com/theme/image.php/boost/tresipuntmarket_moodle/1/icon",
+        "hasoriginicon": true,
+        "destinationlogourl": "https://example.com/local/tresipuntmarket/pix/icon.svg",
+        "createurl": "https://example.com/local/tresipuntmarket/panel/catalog.php",
+        "shareurl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=settings#local_tresipuntmarket_share",
+        "canshare": true,
+        "bringsteps": [
+            {"number": 1, "title": "Ask the origin Moodle for its data", "text": "Its address and a token.", "last": false},
+            {"number": 2, "title": "Make it yours", "text": "Logo and colour.", "last": true}
+        ],
+        "sharesteps": [
+            {"number": 1, "title": "Turn on Share my courses", "text": "Settings tab.", "last": false},
+            {"number": 2, "title": "Send the data", "text": "Address, token and LTI data.", "last": true}
+        ],
+        "hasvendors": true,
+        "vendors": [
+            {"label": "Vendor", "iconurl": "https://example.com/icon.png", "hasicon": true,
+                "url": "https://example.com/local/tresipuntmarket/panel/catalog.php?provider=vendor",
+                "text": "<strong>Do you work with a provider such as Vendor?</strong> It gives you the URL of its API.",
+                "linktext": "New catalogue › Vendor"}
+        ],
+        "goodhabitz": {"infourl": "https://tresipunt.com/es/goodhabitz/", "logourl": "https://example.com/icon.png",
+            "iswide": false,
+            "createurl": "https://example.com/local/tresipuntmarket/panel/catalog.php?provider=goodhabitz"}
+    }
+}}
+<div class="tpm-guide" data-region="tpm-guide">
+    <div class="tpm-guide-hero">
+        <span class="tpm-guide-shape tpm-guide-shape-a" aria-hidden="true"></span>
+        <span class="tpm-guide-shape tpm-guide-shape-b" aria-hidden="true"></span>
+        <div class="tpm-guide-brand">
+            <img src="{{iconurl}}" alt="" width="48" height="48">
+            <span class="tpm-guide-brand-name">{{#wordmark}}<span aria-hidden="true">{{first}}<span class="tpm-guide-brand-accent">{{second}}</span></span><span class="sr-only visually-hidden">{{title}}</span>{{/wordmark}}</span>
+        </div>
+        <h4 class="tpm-guide-title">{{#str}}panel_guide_title1, local_tresipuntmarket{{/str}}
+            <span class="tpm-guide-title-accent">{{#str}}panel_guide_title2, local_tresipuntmarket{{/str}}</span></h4>
+        <p class="tpm-guide-intro">{{{intro}}}</p>
+    </div>
+
+    <figure class="tpm-guide-flow" aria-labelledby="tpm-guide-flow-{{uniqid}}">
+        <figcaption class="tpm-guide-flow-caption">
+            <strong class="tpm-guide-flow-title" id="tpm-guide-flow-{{uniqid}}">{{#str}}panel_guide_flow_title, local_tresipuntmarket{{/str}}</strong>
+            <span class="tpm-guide-flow-subtitle">{{#str}}panel_guide_flow_subtitle, local_tresipuntmarket{{/str}}</span>
+        </figcaption>
+        <div class="tpm-guide-flow-row">
+        <div class="tpm-guide-site tpm-guide-site-origin">
+            <span class="tpm-guide-eyebrow"><span class="tpm-guide-eyebrow-number" aria-hidden="true">1</span>{{#str}}panel_guide_origin, local_tresipuntmarket{{/str}}</span>
+            {{#hasoriginicon}}<img class="tpm-guide-site-logo" src="{{originiconurl}}" alt="" width="56" height="56">{{/hasoriginicon}}
+            {{^hasoriginicon}}<span class="tpm-guide-site-logo tpm-guide-site-generic" aria-hidden="true">{{#pix}}i/course, core{{/pix}}</span>{{/hasoriginicon}}
+            <strong class="tpm-guide-site-name">{{#str}}panel_guide_origin_name, local_tresipuntmarket{{/str}}</strong>
+            <span class="tpm-guide-site-desc">{{#str}}panel_guide_origin_desc, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-guide-courses" aria-hidden="true">
+                <span class="tpm-guide-course tpm-guide-course-a"></span><span class="tpm-guide-course tpm-guide-course-b"></span><span class="tpm-guide-course tpm-guide-course-c"></span>
+            </span>
+        </div>
+        <div class="tpm-guide-arrows">
+            <div class="tpm-guide-arrow-group">
+                <div class="tpm-guide-arrow tpm-guide-arrow-token" aria-hidden="true">
+                    <span class="tpm-guide-arrow-head"></span>
+                    <span class="tpm-guide-arrow-line"></span>
+                    <span class="tpm-guide-arrow-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M17 6l3 3"></path></svg>{{#str}}panel_guide_token, local_tresipuntmarket{{/str}}</span>
+                    <span class="tpm-guide-arrow-line"></span>
+                </div>
+                <span class="tpm-guide-arrow-desc">{{#str}}panel_guide_token_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+            <div class="tpm-guide-arrow-group">
+                <div class="tpm-guide-arrow tpm-guide-arrow-courses" aria-hidden="true">
+                    <span class="tpm-guide-arrow-line"></span>
+                    <span class="tpm-guide-arrow-label">{{#str}}panel_guide_courses, local_tresipuntmarket{{/str}}</span>
+                    <span class="tpm-guide-arrow-line"></span>
+                    <span class="tpm-guide-arrow-head"></span>
+                </div>
+                <span class="tpm-guide-arrow-desc">{{#str}}panel_guide_courses_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+        </div>
+        <div class="tpm-guide-site tpm-guide-site-destination">
+            <span class="tpm-guide-eyebrow"><span class="tpm-guide-eyebrow-number" aria-hidden="true">2</span>{{#str}}panel_guide_destination, local_tresipuntmarket{{/str}}</span>
+            <img class="tpm-guide-site-logo" src="{{destinationlogourl}}" alt="" width="56" height="56">
+            <strong class="tpm-guide-site-name">{{#str}}panel_guide_destination_name, local_tresipuntmarket{{/str}}</strong>
+            <span class="tpm-guide-site-desc">{{#str}}panel_guide_destination_desc, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-guide-courses" aria-hidden="true">
+                <span class="tpm-guide-course tpm-guide-course-a"></span><span class="tpm-guide-course tpm-guide-course-empty"></span><span class="tpm-guide-course tpm-guide-course-empty"></span>
+            </span>
+        </div>
+        </div>
+        <p class="tpm-guide-flow-note">{{#pix}}i/info, core{{/pix}}{{#str}}panel_guide_flow_note, local_tresipuntmarket{{/str}}</p>
+    </figure>
+
+    <div class="tpm-guide-sides">
+        <section class="tpm-guide-side tpm-guide-side-bring" aria-labelledby="tpm-guide-bring-{{uniqid}}">
+            <div class="tpm-guide-side-head">
+                <span class="tpm-guide-side-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></svg></span>
+                <div>
+                    <span class="tpm-guide-eyebrow">{{#str}}panel_guide_bring_eyebrow, local_tresipuntmarket{{/str}}</span>
+                    <h5 class="tpm-guide-side-title" id="tpm-guide-bring-{{uniqid}}">{{#str}}panel_guide_bring, local_tresipuntmarket{{/str}}</h5>
+                </div>
+            </div>
+            <ol class="tpm-guide-steps" role="list">
+                {{#bringsteps}}
+                <li class="tpm-guide-step">
+                    <span class="tpm-guide-step-number" aria-hidden="true">{{number}}</span>
+                    <span class="tpm-guide-step-text"><strong>{{title}}</strong> <span class="tpm-guide-step-desc">{{{text}}}</span></span>
+                </li>
+                {{/bringsteps}}
+            </ol>
+            <div class="tpm-guide-side-action">
+                <a class="btn btn-primary" href="{{createurl}}">{{#str}}panel_guide_bring_action, local_tresipuntmarket{{/str}} <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+        <section class="tpm-guide-side tpm-guide-side-share" aria-labelledby="tpm-guide-share-{{uniqid}}">
+            <div class="tpm-guide-side-head">
+                <span class="tpm-guide-side-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 20h16"></path></svg></span>
+                <div>
+                    <span class="tpm-guide-eyebrow">{{#str}}panel_guide_share_eyebrow, local_tresipuntmarket{{/str}}</span>
+                    <h5 class="tpm-guide-side-title" id="tpm-guide-share-{{uniqid}}">{{#str}}panel_guide_share, local_tresipuntmarket{{/str}}</h5>
+                </div>
+            </div>
+            <ol class="tpm-guide-steps" role="list">
+                {{#sharesteps}}
+                <li class="tpm-guide-step">
+                    <span class="tpm-guide-step-number" aria-hidden="true">{{number}}</span>
+                    <span class="tpm-guide-step-text"><strong>{{title}}</strong> <span class="tpm-guide-step-desc">{{{text}}}</span></span>
+                </li>
+                {{/sharesteps}}
+            </ol>
+            {{#canshare}}
+            <div class="tpm-guide-side-action">
+                <a class="btn btn-outline-secondary" href="{{shareurl}}">{{#str}}panel_guide_share_action, local_tresipuntmarket{{/str}} <span aria-hidden="true">→</span></a>
+            </div>
+            {{/canshare}}
+        </section>
+    </div>
+
+    {{#vendors}}
+    <div class="tpm-guide-vendor">
+        {{#hasicon}}<span class="tpm-guide-vendor-logo"><img src="{{iconurl}}" alt="" width="40" height="40"></span>{{/hasicon}}
+        <p class="tpm-guide-vendor-text">{{{text}}} <a href="{{url}}">{{linktext}}</a>.</p>
+    </div>
+    {{/vendors}}
+    {{#goodhabitz}}
+    <div class="tpm-guide-vendor tpm-guide-vendor-goodhabitz{{#iswide}} tpm-guide-vendor-promo{{/iswide}}">
+        <span class="tpm-guide-vendor-logo"><img src="{{logourl}}" alt=""></span>
+        <p class="tpm-guide-vendor-text">{{#str}}panel_guide_goodhabitz, local_tresipuntmarket{{/str}} <a class="tpm-guide-vendor-info" href="{{infourl}}" target="_blank" rel="noopener">{{#str}}panel_guide_goodhabitz_info, local_tresipuntmarket{{/str}}<span class="sr-only visually-hidden"> ({{#str}}opensinnewwindow{{/str}})</span></a></p>
+        {{#createurl}}
+        <a class="btn btn-primary tpm-guide-vendor-btn" href="{{createurl}}">{{#str}}panel_guide_goodhabitz_create, local_tresipuntmarket{{/str}} <span aria-hidden="true">→</span></a>
+        {{/createurl}}
+    </div>
+    {{/goodhabitz}}
+</div>

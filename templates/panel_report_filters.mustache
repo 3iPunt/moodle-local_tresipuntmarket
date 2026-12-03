@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_report_filters
+
+    Filters of the error log and the audit (Panel-Errores, Panel-Auditoria): a bar above the table that sends them in
+    the link. "Clear filters" only when some filter is applied.
+
+    Example context (json):
+    {
+        "actionurl": "https://example.com/local/tresipuntmarket/panel/index.php",
+        "tab": "errors",
+        "label": "Filter the errors",
+        "active": true,
+        "reseturl": "https://example.com/local/tresipuntmarket/panel/index.php?tab=errors",
+        "fields": [
+            {"name": "catalogid", "id": "tpm-filter-catalogid", "label": "Catalogue", "isselect": true,
+                "options": [{"value": "", "label": "All the catalogues", "selected": true}]},
+            {"name": "from", "id": "tpm-filter-from", "label": "From", "isdate": true, "isnarrow": true,
+                "value": "2026-11-01", "max": "2026-12-02"},
+            {"name": "user", "id": "tpm-filter-user", "label": "User", "istext": true, "value": "",
+                "placeholder": "Name or surname"}
+        ]
+    }
+}}
+<form class="tpm-panel-reportfilters" method="get" action="{{actionurl}}" role="search" aria-label="{{label}}">
+    <input type="hidden" name="tab" value="{{tab}}">
+    {{#fields}}
+    <div class="tpm-panel-reportfilter{{#isnarrow}} tpm-panel-reportfilter-narrow{{/isnarrow}}">
+        <label for="{{id}}">{{label}}</label>
+        {{#isselect}}
+        <select id="{{id}}" name="{{name}}" class="form-select custom-select">
+            {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/options}}
+        </select>
+        {{/isselect}}
+        {{#isdate}}
+        <input id="{{id}}" name="{{name}}" type="date" class="form-control" value="{{value}}" max="{{max}}">
+        {{/isdate}}
+        {{#istext}}
+        <input id="{{id}}" name="{{name}}" type="search" class="form-control" value="{{value}}" placeholder="{{placeholder}}">
+        {{/istext}}
+    </div>
+    {{/fields}}
+    <div class="tpm-panel-reportfilters-actions">
+        <button type="submit" class="btn btn-primary">{{#str}}apply, core_reportbuilder{{/str}}</button>
+        {{#active}}<a class="btn btn-link" href="{{reseturl}}">{{#str}}panel_filters_clear, local_tresipuntmarket{{/str}}</a>{{/active}}
+    </div>
+</form>

@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_lti_help
+
+    Help to complete the LTI tool of a catalogue: which value goes from one site to the other, with the
+    missing ones marked (Panel-Ayuda-LTI).
+
+    Example context (json):
+    {
+        "catalogname": "Campus",
+        "toolname": "Campus tool",
+        "notool": false,
+        "hastool": true,
+        "statepending": false,
+        "fromprovider": [
+            {"label": "Tool URL", "tocampus": true, "missing": false},
+            {"label": "Initiate login URL", "tocampus": true, "missing": true}
+        ],
+        "fromcampus": [
+            {"label": "Platform ID", "toprovider": true, "missing": false}
+        ],
+        "gradesok": false,
+        "gradesoff": true,
+        "toolsurl": "https://example.com/mod/lti/toolconfigure.php",
+        "formurl": "https://example.com/local/tresipuntmarket/panel/catalog.php?id=1"
+    }
+}}
+<div class="tpm-panel-lti-help">
+    <p>{{#str}}panel_lti_intro, local_tresipuntmarket, {{catalogname}}{{/str}}</p>
+    {{#notool}}
+    <p class="mb-0">{{#str}}panel_lti_notool, local_tresipuntmarket{{/str}} <a href="{{formurl}}">{{#str}}panel_lti_notool_link, local_tresipuntmarket{{/str}}</a></p>
+    {{/notool}}
+    {{#hastool}}
+    <ol class="tpm-panel-lti-steps">
+        <li>{{#str}}panel_lti_step1, local_tresipuntmarket, {{toolname}}{{/str}}</li>
+        <li>{{#str}}panel_lti_step2, local_tresipuntmarket{{/str}}</li>
+        <li>{{#str}}panel_lti_step3, local_tresipuntmarket{{/str}}</li>
+        <li>{{#str}}panel_lti_step4, local_tresipuntmarket{{/str}}</li>
+    </ol>
+    {{#statepending}}<p>{{#str}}panel_lti_pending, local_tresipuntmarket{{/str}} <a href="{{toolsurl}}">{{#str}}panel_lti_pending_link, local_tresipuntmarket{{/str}}</a></p>{{/statepending}}
+    <div class="tpm-panel-lti-map" role="group" aria-label="{{#str}}panel_lti_map, local_tresipuntmarket{{/str}}">
+        <div class="tpm-panel-lti-row tpm-panel-lti-heads">
+            <strong>{{#str}}panel_lti_provider, local_tresipuntmarket{{/str}}</strong>
+            <span></span>
+            <span><strong>{{#str}}panel_lti_campus, local_tresipuntmarket{{/str}}</strong><br><span class="tpm-panel-muted small">{{toolname}}</span></span>
+        </div>
+        <div class="tpm-panel-lti-group">{{#str}}panel_lti_fromprovider, local_tresipuntmarket{{/str}}</div>
+        {{#fromprovider}}
+        <div class="tpm-panel-lti-row">
+            <span class="tpm-panel-lti-field">{{label}}</span>
+            <span class="tpm-panel-lti-arrow">{{#pix}}t/right, core, {{#str}}panel_lti_tocampus, local_tresipuntmarket{{/str}}{{/pix}}</span>
+            <span class="tpm-panel-lti-field{{#missing}} tpm-panel-lti-missing{{/missing}}">{{label}}{{#missing}} <span class="tpm-panel-lti-flag">{{#str}}panel_lti_missing, local_tresipuntmarket{{/str}}</span>{{/missing}}</span>
+        </div>
+        {{/fromprovider}}
+        <div class="tpm-panel-lti-group">{{#str}}panel_lti_fromcampus, local_tresipuntmarket{{/str}}</div>
+        {{#fromcampus}}
+        <div class="tpm-panel-lti-row">
+            <span class="tpm-panel-lti-field">{{label}}</span>
+            <span class="tpm-panel-lti-arrow">{{#pix}}t/left, core, {{#str}}panel_lti_toprovider, local_tresipuntmarket{{/str}}{{/pix}}</span>
+            <span class="tpm-panel-lti-field">{{label}}</span>
+        </div>
+        {{/fromcampus}}
+        <div class="tpm-panel-lti-grades">
+            <strong>{{#str}}panel_lti_grades, local_tresipuntmarket{{/str}}</strong>
+            {{#gradesok}}<span class="tpm-panel-pill tpm-panel-pill-ok">{{#str}}panel_lti_grades_on, local_tresipuntmarket{{/str}}</span>{{/gradesok}}
+            {{#gradesoff}}<span class="tpm-panel-pill tpm-panel-pill-error">{{#str}}panel_lti_grades_off, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-panel-muted">→ «{{#str}}alwaysgs, ltiservice_gradebookservices{{/str}}»</span>{{/gradesoff}}
+        </div>
+        <p class="tpm-panel-muted small mb-0">{{#str}}panel_lti_details, local_tresipuntmarket, {{toolname}}{{/str}}</p>
+    </div>
+    {{/hastool}}
+</div>

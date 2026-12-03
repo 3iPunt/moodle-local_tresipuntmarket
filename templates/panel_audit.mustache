@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_audit
+
+    Audit tab: who did what, from the standard log (Panel-Auditoria).
+
+    Example context (json):
+    {
+        "report": "<div>Report</div>",
+        "months": 12,
+        "nologstore": false,
+        "retention": "Moodle keeps its log 365 days",
+        "retentionurl": "https://example.com/admin/settings.php?section=logsettingstandard",
+        "canretention": true,
+        "downloadurl": "https://example.com/reportbuilder/download.php?id=2&download=csv",
+        "filters": {"actionurl": "https://example.com/local/tresipuntmarket/panel/index.php", "tab": "audit",
+            "label": "Filter the audit", "fields": [], "active": false, "reseturl": "#"}
+    }
+}}
+<div class="tpm-panel-audit">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}panel_tab_audit, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{#str}}panel_audit_intro, local_tresipuntmarket, {{months}}{{/str}} {{retention}}{{#canretention}}: <a href="{{retentionurl}}">{{#str}}panel_audit_retention_change, local_tresipuntmarket{{/str}}</a>{{/canretention}}.</p>
+        </div>
+        <div class="tpm-panel-head-actions">
+            <a class="btn btn-secondary" href="{{downloadurl}}">{{#pix}}t/download, core{{/pix}}{{#str}}panel_download_csv, local_tresipuntmarket{{/str}}</a>
+        </div>
+    </div>
+    {{#nologstore}}
+    <div class="alert alert-warning">{{#str}}panel_audit_nologstore, local_tresipuntmarket{{/str}}</div>
+    {{/nologstore}}
+    {{#filters}}{{> local_tresipuntmarket/panel_report_filters }}{{/filters}}
+    <div class="tpm-panel-report">{{{report}}}</div>
+</div>

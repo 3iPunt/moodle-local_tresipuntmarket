@@ -1,0 +1,80 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/search_inner
+
+    Filters and results of a catalogue. The whole block is painted once; after that the JS only
+    replaces the results region, so the search box keeps its focus and what is being typed.
+
+    Example context (json):
+    {
+        "has_items": true,
+        "showpager": true,
+        "items": [{
+            "id": "3:c101",
+            "name": "Giving useful feedback",
+            "description": "<p>Practical ways to give feedback that helps people improve.</p>",
+            "image": "https://example.com/course.jpg",
+            "language": "en",
+            "duration": "45 min",
+            "category": "Communication",
+            "tags": {"has_tags": true, "visible": [{"name": "Teams"}, {"name": "Feedback"}],
+                     "all": [{"name": "Teams"}, {"name": "Feedback"}, {"name": "Meetings"}],
+                     "has_more": true, "more_count": 1, "more_aria": "Show 1 more tags", "total_label": "3 tags"},
+            "has_usage": true,
+            "usage_label": "In 2 courses",
+            "usage_aria": "Used in 2 courses of your site: see where"
+        }],
+        "pagination": {
+            "page": 1, "has_total": true, "total": 23, "from": 1, "to": 9, "has_pages": true,
+            "next": {"page": 2},
+            "pages": [{"ellipsis": false, "number": 1, "page": 1, "active": true}, {"ellipsis": false, "number": 2, "page": 2, "active": false}]
+        },
+        "filters": {
+            "available": {
+                "languages": [{"value": "en", "label": "English", "selected": false}],
+                "categories": [{"value": "12", "label": "Communication", "selected": false}],
+                "duration": {"supported": true, "show": true, "total": 23, "unknown": 0,
+                             "bins": [{"from": 600, "to": 1200, "count": 9}, {"from": 1200, "to": 1800, "count": 14}]}
+            },
+            "state": {"q": "", "page": 1}
+        }
+    }
+}}
+<div class="tpm-search" data-region="local_tresipuntmarket_search_inner">
+
+    {{> local_tresipuntmarket/filters }}
+
+    <div class="tpm-results" data-region="local_tresipuntmarket_results"
+         aria-busy="{{#loading}}true{{/loading}}{{^loading}}false{{/loading}}">
+        {{#loading}}
+            {{> local_tresipuntmarket/results_loading }}
+        {{/loading}}
+        {{^loading}}
+            {{#has_items}}
+                <h2 class="sr-only visually-hidden">{{#str}}results, local_tresipuntmarket{{/str}}</h2>
+                <div class="tpm-grid">
+                    {{#items}}
+                        {{> local_tresipuntmarket/content }}
+                    {{/items}}
+                </div>
+                {{> local_tresipuntmarket/pagination }}
+            {{/has_items}}
+            {{^has_items}}
+                {{> local_tresipuntmarket/results_empty }}
+            {{/has_items}}
+        {{/loading}}
+    </div>
+
+</div>

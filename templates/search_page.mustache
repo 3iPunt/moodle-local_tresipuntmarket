@@ -1,0 +1,76 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/search_page
+
+    Search page of a catalogue: its logo, colour and description, filters, results and the selection
+    (button and panel fixed at the top right, under the navbar; the results leave room for them). With more than
+    one catalogue visible to the user (indexurl), a link at the top left goes back to choose another.
+    The first paint shows disabled filters and placeholder cards; the JS fills them.
+
+    Example context (json):
+    {
+        "catalogid": 3,
+        "name": "Corporate campus",
+        "tresipuntlogo": "https://example.com/theme/image.php/boost/local_tresipuntmarket/1/tresipunt_logo",
+        "description": "Courses of the corporate campus, ready to use in yours.",
+        "showname": true,
+        "logourl": "https://example.com/pluginfile.php/1/local_tresipuntmarket/cataloglogo/3/logo.png",
+        "style": "--tpm-primary: #0b7285; --tpm-on-primary: #ffffff;",
+        "limit": 10,
+        "haslimit": true,
+        "oflimit": "of 10",
+        "importurl": "https://example.com/local/tresipuntmarket/import.php?catalog=3",
+        "indexurl": "https://example.com/local/tresipuntmarket/index.php",
+        "reviewurl": "https://example.com/local/tresipuntmarket/panel/catalog.php?id=3",
+        "showdetails": true,
+        "thousandssep": ",",
+        "loading": true,
+        "skeletons": [{"n": 1}, {"n": 1}, {"n": 1}],
+        "filters": {
+            "available": {"languages": [], "categories": [], "duration": {"show": true} },
+            "state": {"q": "", "page": 1}
+        }
+    }
+}}
+<div class="tpm-app tpm-catalog" data-region="local_tresipuntmarket_search_page"
+     data-catalogid="{{catalogid}}"
+     data-limit="{{limit}}"
+     data-importurl="{{importurl}}"
+     data-indexurl="{{indexurl}}"
+     data-reviewurl="{{reviewurl}}"
+     data-name="{{name}}"
+     data-thousandssep="{{thousandssep}}"
+     data-showdetails="{{#showdetails}}1{{/showdetails}}{{^showdetails}}0{{/showdetails}}"
+     {{#style}}style="{{style}}"{{/style}}>
+
+    {{> local_tresipuntmarket/cart }}
+
+    {{#indexurl}}
+        <a class="tpm-back" href="{{indexurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}all_catalogs, local_tresipuntmarket{{/str}}</a>
+    {{/indexurl}}
+
+    {{> local_tresipuntmarket/catalog_header }}
+
+    {{> local_tresipuntmarket/search_inner }}
+
+    {{> local_tresipuntmarket/powered_by }}
+
+</div>
+
+{{#js}}
+    require(['local_tresipuntmarket/search_page'], function(page) {
+        page.init('[data-region="local_tresipuntmarket_search_page"]');
+    });
+{{/js}}

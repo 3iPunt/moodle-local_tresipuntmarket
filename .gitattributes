@@ -1,0 +1,21 @@
+# Code is stored with LF line endings wherever it is cloned. Without this, a Windows
+# clone with core.autocrlf=true converts everything to CRLF and the next commit shows
+# every file as changed.
+* text=auto eol=lf
+
+*.png       binary
+*.jpg       binary
+*.gif       binary
+
+# Left out of the archives built from the repository (git archive, and so the
+# Marketplace ZIP): the Marketplace asks for packages without development files.
+# .github stays in the repository because GitHub is where the CI the Marketplace
+# looks at runs. Paths are anchored to the root (leading slash) so that a pattern
+# never matches a file of the same name deeper in the tree.
+/.gitattributes             export-ignore
+/.gitignore                 export-ignore
+/.github                    export-ignore
+/bitbucket-pipelines.yml    export-ignore
+/devtools                   export-ignore
+/provider/.gitignore        export-ignore
+/templates/.mustachelintignore export-ignore

@@ -1,0 +1,90 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/cart
+
+    Selection of courses. From 768 px the selection button and its panel are one block fixed at the top
+    right, under the navbar: the button opens and closes the panel from the same spot and the panel hangs
+    under it, aligned to the right, without moving on scroll (the JS places it and the results leave room
+    for it). Below 768 px, a full screen panel over a bar at the bottom that shows how many there are.
+    The JS fills the list from browser storage and says in the status region what each change leaves.
+
+    Example context (json):
+    {
+        "limit": 10,
+        "haslimit": true,
+        "oflimit": "of 10"
+    }
+}}
+<div class="tpm-cart" data-region="local_tresipuntmarket_cart">
+
+    <p class="sr-only visually-hidden" role="status" data-region="cart-status"></p>
+
+    <div class="tpm-dock" data-region="cart-dock">
+        <button type="button" id="tpm-cart-toggle" class="tpm-selection-toggle tpm-switch" data-action="expand"
+                aria-expanded="false" aria-controls="tpm-cart"
+                aria-label="{{#haslimit}}{{#str}}cart_open_aria, local_tresipuntmarket, {"count": "0", "limit": "{{limit}}"}{{/str}}{{/haslimit}}{{^haslimit}}{{#str}}cart_open_aria_nolimit, local_tresipuntmarket, 0{{/str}}{{/haslimit}}">
+            <span class="tpm-switch__open">{{#pix}}i/open, core{{/pix}}</span>
+            <span class="tpm-switch__close">{{#pix}}e/cancel, core{{/pix}}</span>
+            <span><b data-region="current-total">0</b> {{oflimit}}</span>
+        </button>
+
+        <aside class="tpm-drawer d-none" id="tpm-cart" data-region="cart-drawer" aria-labelledby="tpm-cart-title" tabindex="-1">
+            <div class="tpm-drawer__head">
+                <div>
+                    <h2 class="tpm-drawer__title" id="tpm-cart-title">{{#str}}my_courses, local_tresipuntmarket{{/str}}</h2>
+                    <p class="tpm-drawer__count">
+                        <b data-region="current-total">0</b> {{oflimit}} {{#str}}courses_selected, local_tresipuntmarket{{/str}}
+                    </p>
+                </div>
+            </div>
+
+            {{#haslimit}}
+                <div class="tpm-meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{limit}}" aria-valuenow="0"
+                     aria-labelledby="tpm-cart-title" data-region="cart-meter">
+                    <span class="tpm-meter__bar" data-region="cart-meter-bar"></span>
+                </div>
+                <div class="tpm-notice tpm-notice--warning d-none" data-region="cart-full">
+                    <span class="tpm-glyph" aria-hidden="true">!</span>
+                    <span>{{#str}}cart_limit_reached, local_tresipuntmarket, {{limit}}{{/str}}</span>
+                </div>
+            {{/haslimit}}
+
+            <p class="tpm-drawer__empty" data-region="cart-empty">{{#str}}cart_empty, local_tresipuntmarket{{/str}}</p>
+            <ul class="tpm-drawer__list" data-region="local_tresipuntmarket_selected"></ul>
+
+            <div class="tpm-drawer__foot">
+                <button type="button" class="tpm-link-button" data-action="remove-all" disabled>
+                    {{#str}}clean_all, local_tresipuntmarket{{/str}}
+                </button>
+                <button type="button" class="tpm-btn tpm-btn--primary tpm-btn--lg tpm-btn--block" data-action="import" disabled>
+                    <span>{{#str}}import_all, local_tresipuntmarket{{/str}} (<span data-region="current-total">0</span>)</span>{{#pix}}t/right, core{{/pix}}
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <div class="tpm-selection-bar d-none" data-region="selection-bar">
+        <span class="tpm-selection-bar__count">
+            <b data-region="current-total">0</b> {{oflimit}} {{#str}}courses_noun, local_tresipuntmarket{{/str}}
+        </span>
+        <button type="button" class="tpm-btn tpm-btn--primary tpm-switch" data-action="expand"
+                aria-expanded="false" aria-controls="tpm-cart">
+            <span class="tpm-switch__open">{{#str}}selection_review, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-switch__close">{{#pix}}e/cancel, core{{/pix}}{{#str}}close, local_tresipuntmarket{{/str}}</span>
+        </button>
+    </div>
+
+    <div class="tpm-backdrop d-none" data-action="collapse" data-region="cart-backdrop"></div>
+</div>

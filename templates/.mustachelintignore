@@ -1,0 +1,4 @@
+# Fragments that the JS inserts into a <ul>: their root is <li>, which the validator rejects outside a list.
+cart_item.mustache
+deploy_item.mustache
+import_item.mustache

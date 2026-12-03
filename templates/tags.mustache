@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/tags
+
+    First tags of a content and a "+N" button that opens the whole list in a small panel
+    (local_tresipuntmarket/disclosure: Escape and a click outside close it). The panel id
+    uses the content id: the uniqid helper would repeat across the cards of one render.
+
+    Example context (json):
+    {
+        "id": "3:c101",
+        "tags": {
+            "has_tags": true,
+            "visible": [{"name": "Teams"}, {"name": "Feedback"}],
+            "all": [{"name": "Teams"}, {"name": "Feedback"}, {"name": "Meetings"}],
+            "has_more": true,
+            "more_count": 1,
+            "more_aria": "Show 1 more tags",
+            "total_label": "3 tags"
+        }
+    }
+}}
+<div class="tpm-tags" data-region="tags">
+    <ul class="tpm-tags__list" aria-label="{{#str}}tags, local_tresipuntmarket{{/str}}">
+        {{#tags.visible}}
+            <li class="tpm-tag" title="{{name}}">{{name}}</li>
+        {{/tags.visible}}
+        {{#tags.has_more}}
+            <li>
+                <button type="button" class="tpm-tag tpm-tag--more" data-action="toggle-disclosure"
+                        aria-expanded="false" aria-controls="tpm-tags-{{id}}" aria-label="{{tags.more_aria}}">
+                    +{{tags.more_count}}
+                </button>
+            </li>
+        {{/tags.has_more}}
+    </ul>
+    {{#tags.has_more}}
+        <div class="tpm-popover tpm-popover--tags d-none" id="tpm-tags-{{id}}" data-region="disclosure">
+            <div class="tpm-popover__head">
+                <span>{{tags.total_label}}</span>
+                <button type="button" class="tpm-icon-button" data-action="close-disclosure"
+                        aria-label="{{#str}}close, local_tresipuntmarket{{/str}}">
+                    {{#pix}}e/cancel, core{{/pix}}
+                </button>
+            </div>
+            <ul class="tpm-tags__list">
+                {{#tags.all}}
+                    <li class="tpm-tag">{{name}}</li>
+                {{/tags.all}}
+            </ul>
+        </div>
+    {{/tags.has_more}}
+</div>

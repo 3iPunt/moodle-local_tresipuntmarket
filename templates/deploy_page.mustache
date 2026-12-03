@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/deploy_page
+
+    Deploy page: progress of the whole creation and the state of each course. The courses are
+    created one by one from this page, so it asks to stay open until it finishes.
+
+    Example context (json):
+    {
+        "catalogid": 3,
+        "name": "Corporate campus",
+        "tresipuntlogo": "https://example.com/theme/image.php/boost/local_tresipuntmarket/1/tresipunt_logo",
+        "showname": true,
+        "instep": true,
+        "logourl": "https://example.com/pluginfile.php/1/local_tresipuntmarket/cataloglogo/3/logo.png",
+        "description": "Courses of the corporate campus, ready to use in yours.",
+        "style": "--tpm-primary: #0b7285; --tpm-on-primary: #ffffff;",
+        "steptext": "Step 3 of 3",
+        "backurl": "https://example.com/local/tresipuntmarket/catalog.php?id=3",
+        "reviewurl": "https://example.com/local/tresipuntmarket/panel/catalog.php?id=3"
+    }
+}}
+<div class="tpm-app tpm-flow tpm-deploy" data-region="local_tresipuntmarket_deploy_page"
+     data-catalogid="{{catalogid}}" data-reviewurl="{{reviewurl}}" {{#style}}style="{{style}}"{{/style}}>
+
+    <a class="tpm-back" href="{{backurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}back_to_catalog, local_tresipuntmarket{{/str}}</a>
+
+    {{> local_tresipuntmarket/catalog_header }}
+
+    <header class="tpm-flow__header">
+        <span class="tpm-flow__step">{{steptext}}</span>
+        <h1 class="tpm-flow__title" data-region="deploy-title">{{#str}}deploy_heading, local_tresipuntmarket{{/str}}</h1>
+        <p class="tpm-flow__desc" data-region="deploy-intro">{{#str}}deploy_intro, local_tresipuntmarket{{/str}}</p>
+    </header>
+
+    <section class="tpm-step tpm-progress" aria-labelledby="tpm-deploy-progress" data-region="deploy-progress">
+        <div class="tpm-progress__head">
+            <h2 class="tpm-progress__title" id="tpm-deploy-progress" data-region="progress-title">{{#str}}loading_courses, local_tresipuntmarket{{/str}}</h2>
+            <span class="tpm-progress__breakdown" data-region="progress-breakdown"></span>
+        </div>
+        <div class="tpm-progress__track" role="progressbar" aria-labelledby="tpm-deploy-progress"
+             aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-region="progress-bar">
+            <span class="tpm-progress__ok" data-region="progress-ok"></span>
+            <span class="tpm-progress__error" data-region="progress-error"></span>
+        </div>
+    </section>
+
+    <div data-region="deploy-summary" aria-live="polite"></div>
+
+    <ul class="tpm-items tpm-deploy__list" data-region="local_tresipuntmarket_deploy_page_list"></ul>
+
+    <div class="tpm-flow__foot">
+        <a class="tpm-link" href="{{backurl}}">‹ {{#str}}back_to_catalog, local_tresipuntmarket{{/str}}</a>
+        <a class="tpm-btn tpm-btn--soft d-none" href="#" data-region="category-link">
+            {{#str}}deploy_view_category, local_tresipuntmarket{{/str}}
+        </a>
+    </div>
+
+    {{> local_tresipuntmarket/powered_by }}
+</div>
+
+{{#js}}
+    require(['local_tresipuntmarket/deploy_page'], function(page) {
+        page.init('[data-region="local_tresipuntmarket_deploy_page"]');
+    });
+{{/js}}

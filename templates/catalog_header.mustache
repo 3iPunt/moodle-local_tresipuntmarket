@@ -1,0 +1,44 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/catalog_header
+
+    Header of the pages of a catalogue, the same in the catalogue and in the import and deploy steps: its logo,
+    its name and its description. In the catalogue the name is the heading of the page, also when the catalogue
+    hides it (then only screen readers get it); in the steps the heading is the step, and a hidden name goes to
+    the logo instead. name and description come from format_string().
+
+    Example context (json):
+    {
+        "name": "Corporate campus",
+        "showname": true,
+        "instep": false,
+        "logourl": "https://example.com/pluginfile.php/1/local_tresipuntmarket/cataloglogo/3/logo.png",
+        "description": "Choose up to 10 courses for your site."
+    }
+}}
+<header class="tpm-header">
+    {{#logourl}}
+        <img class="tpm-header__logo" src="{{logourl}}" alt="{{#instep}}{{^showname}}{{{name}}}{{/showname}}{{/instep}}">
+    {{/logourl}}
+    {{^instep}}
+        <h1 class="tpm-header__title{{^showname}} sr-only visually-hidden{{/showname}}">{{{name}}}</h1>
+    {{/instep}}
+    {{#instep}}
+        {{#showname}}<p class="tpm-header__title">{{{name}}}</p>{{/showname}}
+    {{/instep}}
+    {{#description}}
+        <div class="tpm-header__desc">{{{description}}}</div>
+    {{/description}}
+</header>

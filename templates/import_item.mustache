@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/import_item
+
+    One course of step 2. Type and format start as "As in step 1", so changing step 1 never
+    overwrites what was chosen here. Its root is an li: the JS puts it into the list.
+
+    Example context (json):
+    {
+        "id": "3:c101",
+        "index": 1,
+        "name": "Giving useful feedback",
+        "description": "<p>Practical ways to give feedback that helps people improve.</p>",
+        "image": "https://example.com/course.jpg",
+        "language": "en",
+        "category": "Communication",
+        "duration": "45 min",
+        "tags": {"has_tags": true, "visible": [{"name": "Teams"}], "all": [{"name": "Teams"}, {"name": "Meetings"}],
+                 "has_more": true, "more_count": 1, "more_aria": "Show 1 more tags", "total_label": "2 tags"},
+        "formats": [{"value": "topics", "label": "Custom sections"}]
+    }
+}}
+<li class="tpm-item import-course-item" data-content-id="{{id}}" data-custom="0">
+    <div class="tpm-item__thumb">
+        {{#image}}<img src="{{image}}" alt="" loading="lazy">{{/image}}
+        {{#language}}
+            <span class="tpm-chip tpm-chip--dark">
+                <span class="sr-only visually-hidden">{{#str}}filterlanguage, local_tresipuntmarket{{/str}}:</span>
+                {{language}}
+            </span>
+        {{/language}}
+    </div>
+
+    <div class="tpm-item__body">
+        <span class="tpm-item__meta">{{category}}{{#duration}} · {{duration}}{{/duration}}</span>
+        <h3 class="tpm-item__title">{{name}}</h3>
+        <div class="tpm-item__desc">{{#shortentext}}160, {{{description}}}{{/shortentext}}</div>
+        {{#tags.has_tags}}
+            {{> local_tresipuntmarket/tags }}
+        {{/tags.has_tags}}
+        <span class="tpm-badge d-none" data-region="custom-badge">{{#str}}import_custom, local_tresipuntmarket{{/str}}</span>
+    </div>
+
+    <div class="tpm-item__settings">
+        <div class="tpm-item__setting">
+            <div class="tpm-item__control">
+                <button type="button" class="tpm-icon-button tpm-item__help" data-action="toggle-disclosure"
+                        aria-expanded="false" aria-controls="tpm-type-help-{{index}}"
+                        aria-label="{{#str}}import_type_help_aria, local_tresipuntmarket{{/str}}">
+                    {{#pix}}e/help, core{{/pix}}
+                </button>
+                <label class="tpm-item__label" for="tpm-type-{{index}}">{{#str}}import_item_type, local_tresipuntmarket{{/str}}</label>
+                <select class="tpm-field" id="tpm-type-{{index}}" data-input="type">
+                    <option value="global">{{#str}}import_as_global, local_tresipuntmarket{{/str}}</option>
+                    <option value="single">{{#str}}import_type_single, local_tresipuntmarket{{/str}}</option>
+                    <option value="multi">{{#str}}import_type_multi, local_tresipuntmarket{{/str}}</option>
+                </select>
+                <div class="tpm-popover tpm-popover--help d-none" id="tpm-type-help-{{index}}" data-region="disclosure">
+                    <p><b>{{#str}}import_type_single, local_tresipuntmarket{{/str}}</b>: {{#str}}import_type_single_help, local_tresipuntmarket{{/str}}</p>
+                    <p><b>{{#str}}import_type_multi, local_tresipuntmarket{{/str}}</b>: {{#str}}import_type_multi_help, local_tresipuntmarket{{/str}}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tpm-item__setting">
+            <div class="tpm-item__control">
+                <button type="button" class="tpm-icon-button tpm-item__help" data-action="toggle-disclosure"
+                        aria-expanded="false" aria-controls="tpm-format-help-{{index}}"
+                        aria-label="{{#str}}import_format_help_aria, local_tresipuntmarket{{/str}}">
+                    {{#pix}}e/help, core{{/pix}}
+                </button>
+                <label class="tpm-item__label" for="tpm-format-{{index}}">{{#str}}import_item_format, local_tresipuntmarket{{/str}}</label>
+                <select class="tpm-field" id="tpm-format-{{index}}" data-input="format" disabled>
+                    <option value="global">{{#str}}import_as_global, local_tresipuntmarket{{/str}}</option>
+                    {{#formats}}
+                        <option value="{{value}}">{{label}}</option>
+                    {{/formats}}
+                </select>
+                <div class="tpm-popover tpm-popover--help d-none" id="tpm-format-help-{{index}}" data-region="disclosure">
+                    <p>{{#str}}select_format_desc, local_tresipuntmarket{{/str}}</p>
+                </div>
+            </div>
+            <span class="tpm-item__error d-none" id="tpm-format-error-{{index}}" data-region="format-error">
+                {{#str}}import_format_required, local_tresipuntmarket{{/str}}
+            </span>
+        </div>
+    </div>
+</li>

@@ -1,0 +1,98 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/pagination
+
+    Pages of the results, with Bootstrap pagination classes (4 and 5). "Previous" and "Next" stay
+    in place, disabled at the ends, so the buttons do not jump. The JS sets showpager when there is
+    more than one page.
+
+    Example context (json):
+    {
+        "showpager": true,
+        "pagination": {
+            "page": 1,
+            "has_total": true,
+            "total": 23,
+            "from": 1,
+            "to": 9,
+            "totaltext": "23",
+            "fromtext": "1",
+            "totext": "9",
+            "has_pages": true,
+            "next": {"page": 2},
+            "pages": [
+                {"ellipsis": false, "number": 1, "page": 1, "active": true},
+                {"ellipsis": false, "number": 2, "page": 2, "active": false},
+                {"ellipsis": true},
+                {"ellipsis": false, "number": 5, "page": 5, "active": false}
+            ]
+        }
+    }
+}}
+{{#pagination}}
+    <nav class="tpm-pagination" data-region="local_tresipuntmarket_pagination" aria-label="{{#str}}pagination, core{{/str}}">
+        {{#showpager}}
+            <ul class="pagination">
+                {{#prev}}
+                    <li class="page-item">
+                        <button class="page-link" type="button" data-page="{{page}}">‹ {{#str}}previous, core{{/str}}</button>
+                    </li>
+                {{/prev}}
+                {{^prev}}
+                    <li class="page-item disabled">
+                        <span class="page-link">‹ {{#str}}previous, core{{/str}}</span>
+                    </li>
+                {{/prev}}
+
+                {{#has_pages}}
+                    {{#pages}}
+                        {{#ellipsis}}
+                            <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                        {{/ellipsis}}
+                        {{^ellipsis}}
+                            {{#active}}
+                                <li class="page-item active">
+                                    <span class="page-link" aria-current="page">{{number}}</span>
+                                </li>
+                            {{/active}}
+                            {{^active}}
+                                <li class="page-item">
+                                    <button class="page-link" type="button" data-page="{{number}}"
+                                            aria-label="{{#str}}pagea, core, {{number}}{{/str}}">{{number}}</button>
+                                </li>
+                            {{/active}}
+                        {{/ellipsis}}
+                    {{/pages}}
+                {{/has_pages}}
+
+                {{#next}}
+                    <li class="page-item">
+                        <button class="page-link" type="button" data-page="{{page}}">{{#str}}next, core{{/str}} ›</button>
+                    </li>
+                {{/next}}
+                {{^next}}
+                    <li class="page-item disabled">
+                        <span class="page-link">{{#str}}next, core{{/str}} ›</span>
+                    </li>
+                {{/next}}
+            </ul>
+        {{/showpager}}
+        {{#has_total}}
+            <p class="tpm-pagination__summary">
+                {{#str}}showingfromto, local_tresipuntmarket, {"from":"{{fromtext}}","to":"{{totext}}","total":"{{totaltext}}"}{{/str}}
+            </p>
+        {{/has_total}}
+    </nav>
+{{/pagination}}

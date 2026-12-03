@@ -1,0 +1,34 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/panel_form_test
+
+    "Test connection" in the catalogue form, with the result next to it (Panel-Form, Panel-Form-fallo).
+
+    Example context (json):
+    {
+        "catalogid": 1,
+        "provider": "moodle"
+    }
+}}
+<div class="tpm-panel-test" data-region="tpm-form-test" data-catalogid="{{catalogid}}" data-provider="{{provider}}">
+    <div class="tpm-panel-test-row">
+        <button type="button" class="btn btn-outline-primary" data-action="tpm-form-test">{{#pix}}i/reload, core{{/pix}}{{#str}}panel_test, local_tresipuntmarket{{/str}}</button>
+        <span class="tpm-panel-muted small" data-region="tpm-form-test-hint">{{#str}}panel_test_before_save, local_tresipuntmarket{{/str}}</span>
+    </div>
+    <div data-region="tpm-form-test-result" role="status" aria-live="polite"></div>
+</div>

@@ -1,0 +1,103 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/content
+
+    Card of a content of the catalogue. The JS marks it as selected, or as blocked when the
+    selection is full, and opens its tags and its uses. The actions fit in one row: "Add" and
+    "Added" share the width of the longer one, and the uses are a chip with the number, whose
+    whole text is its name and its title.
+
+    Example context (json):
+    {
+        "id": "3:c101",
+        "name": "Giving useful feedback",
+        "description": "<p>Practical ways to give feedback that helps people improve.</p>",
+        "image": "https://example.com/course.jpg",
+        "language": "en",
+        "duration": "45 min",
+        "category": "Communication",
+        "tags": {"has_tags": true, "visible": [{"name": "Teams"}, {"name": "Feedback"}],
+                 "all": [{"name": "Teams"}, {"name": "Feedback"}, {"name": "Meetings"}],
+                 "has_more": true, "more_count": 1, "more_aria": "Show 1 more tags", "total_label": "3 tags"},
+        "has_usage": true,
+        "usage_count": 2,
+        "usage_aria": "Used in 2 courses of your site: see where"
+    }
+}}
+<article class="tpm-card" data-region="local_tresipuntmarket_content" data-id="{{id}}">
+    <div class="tpm-card__media">
+        {{#image}}
+            <img src="{{image}}" alt="" loading="lazy">
+        {{/image}}
+        <div class="tpm-card__chips">
+            {{#language}}
+                <span class="tpm-chip tpm-chip--dark">
+                    <span class="sr-only visually-hidden">{{#str}}filterlanguage, local_tresipuntmarket{{/str}}:</span>
+                    {{language}}
+                </span>
+            {{/language}}
+            {{#duration}}
+                <span class="tpm-chip tpm-chip--light">
+                    <span class="sr-only visually-hidden">{{#str}}filterduration, local_tresipuntmarket{{/str}}:</span>
+                    {{duration}}
+                </span>
+            {{/duration}}
+        </div>
+        <span class="tpm-card__selected d-none" data-region="selected-badge">
+            {{#pix}}t/check, core{{/pix}}<span>{{#str}}in_selection, local_tresipuntmarket{{/str}}<span data-region="selected-order"></span></span>
+        </span>
+    </div>
+
+    <div class="tpm-card__body">
+        {{#category}}
+            <span class="tpm-card__category" title="{{category}}">
+                <span class="sr-only visually-hidden">{{#str}}filtercategory, local_tresipuntmarket{{/str}}:</span>
+                {{category}}
+            </span>
+        {{/category}}
+
+        <h3 class="tpm-card__title item-name">{{name}}</h3>
+
+        <div class="tpm-card__desc">{{#shortentext}} 160, {{{description}}} {{/shortentext}}</div>
+
+        {{#tags.has_tags}}
+            {{> local_tresipuntmarket/tags }}
+        {{/tags.has_tags}}
+
+        <div class="tpm-card__actions">
+            <span class="tpm-split">
+                <button type="button" class="tpm-btn tpm-btn--primary tpm-card__add" data-action="add" data-content-id="{{id}}"
+                        aria-pressed="false"
+                        aria-label="{{#str}}add_course_named, local_tresipuntmarket, {{name}}{{/str}}">
+                    <span data-region="add-label">{{#pix}}t/add, core{{/pix}}{{#str}}add_course, local_tresipuntmarket{{/str}}</span>
+                    <span data-region="added-label">{{#pix}}t/check, core{{/pix}}{{#str}}added, local_tresipuntmarket{{/str}}</span>
+                    <span data-region="full-label" class="d-none">{{#str}}limit_reached_button, local_tresipuntmarket{{/str}}</span>
+                </button>
+                <button type="button" class="tpm-btn tpm-btn--primary tpm-btn--icon d-none" data-action="remove-card"
+                        data-content-id="{{id}}"
+                        aria-label="{{#str}}remove_course_named, local_tresipuntmarket, {{name}}{{/str}}"
+                        title="{{#str}}remove_course_named, local_tresipuntmarket, {{name}}{{/str}}">
+                    {{#pix}}e/cancel, core{{/pix}}
+                </button>
+            </span>
+            {{#has_usage}}
+                <button type="button" class="tpm-btn tpm-btn--soft tpm-card__uses" data-action="usage" data-content-id="{{id}}"
+                        aria-haspopup="dialog" aria-label="{{usage_aria}}" title="{{usage_aria}}">
+                    {{#pix}}i/course, core{{/pix}}<span>{{usage_count}}</span>
+                </button>
+            {{/has_usage}}
+        </div>
+    </div>
+</article>

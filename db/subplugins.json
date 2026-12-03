@@ -1,0 +1,8 @@
+{
+    "subplugintypes": {
+        "tresipuntmarket": "provider"
+    },
+    "plugintypes": {
+        "tresipuntmarket": "local/tresipuntmarket/provider"
+    }
+}
