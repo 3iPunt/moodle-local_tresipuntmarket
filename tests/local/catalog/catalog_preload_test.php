@@ -48,6 +48,22 @@ final class catalog_preload_test extends \advanced_testcase {
     }
 
     /**
+     * Reads that one small recordset costs in this database: 1 in MySQL and MariaDB, 3 in PostgreSQL, where Moodle
+     * declares, fetches and closes a cursor for it.
+     *
+     * @return int
+     */
+    private static function reads_of_one_recordset(): int {
+        global $DB;
+        $reads = $DB->perf_get_reads();
+        // Plain SQL: with conditions, get_recordset() would also read the columns of the table the first time.
+        $records = $DB->get_recordset_sql('SELECT id FROM {config} WHERE name = ?', ['siteidentifier']);
+        iterator_to_array($records);
+        $records->close();
+        return $DB->perf_get_reads() - $reads;
+    }
+
+    /**
      * The logos of a list, read with one query, are those each catalogue reads alone.
      *
      * @return void
@@ -146,9 +162,10 @@ final class catalog_preload_test extends \advanced_testcase {
         }
 
         $catalogs = catalog_manager::get_all();
+        $onequery = self::reads_of_one_recordset();
         $reads = $DB->perf_get_reads();
         catalog::preload_tenant_ids($catalogs);
-        $this->assertSame(1, $DB->perf_get_reads() - $reads, 'One query for the tenants of the whole list');
+        $this->assertSame($onequery, $DB->perf_get_reads() - $reads, 'One query (a recordset) for the tenants of the list');
 
         $reads = $DB->perf_get_reads();
         $actual = array_map(static fn(catalog $catalog): array => $catalog->get_tenant_ids(), $catalogs);

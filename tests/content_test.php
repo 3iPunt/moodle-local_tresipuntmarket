@@ -98,6 +98,22 @@ final class content_test extends \advanced_testcase {
     }
 
     /**
+     * Reads that one small recordset costs in this database: 1 in MySQL and MariaDB, 3 in PostgreSQL, where Moodle
+     * declares, fetches and closes a cursor for it.
+     *
+     * @return int
+     */
+    private static function reads_of_one_recordset(): int {
+        global $DB;
+        $reads = $DB->perf_get_reads();
+        // Plain SQL: with conditions, get_recordset() would also read the columns of the table the first time.
+        $records = $DB->get_recordset_sql('SELECT id FROM {config} WHERE name = ?', ['siteidentifier']);
+        iterator_to_array($records);
+        $records->close();
+        return $DB->perf_get_reads() - $reads;
+    }
+
+    /**
      * Every content of a page in one query: each one with its courses, by name, and the first time it was added.
      *
      * @return void
@@ -113,10 +129,11 @@ final class content_test extends \advanced_testcase {
         $this->assertSame(1000, $usage['A'][1]->timeadded);
         $this->assertStringContainsString('/course/view.php?id=', $usage['B'][0]->view_url);
 
-        // One query, however many contents the page has.
+        // One query, however many contents the page has: a recordset, whose reads depend on the database.
+        $onequery = self::reads_of_one_recordset();
         $reads = $DB->perf_get_reads();
         content::get_usage_for($this->provider, array_values($this->contents), $system);
-        $this->assertSame(1, $DB->perf_get_reads() - $reads);
+        $this->assertSame($onequery, $DB->perf_get_reads() - $reads);
 
         // The same as each content reads on its own, and to_array() keeps its shape with the usage given.
         foreach ($this->contents as $id => $content) {
