@@ -67,7 +67,8 @@ final class catalogs_test extends \advanced_testcase {
         $this->assertStringContainsString('data-region="tpm-guide"', $html);
         $this->assertStringContainsString('<ol class="tpm-guide-steps"', $html);
         $this->assertStringContainsString(get_string('panel_guide_flow_title', 'local_tresipuntmarket'), $html);
-        $this->assertStringContainsString('#' . guide::SHARE_ANCHOR, $html);
+        // Sharing is the catalogue provider: the guide opens its Summary.
+        $this->assertStringContainsString('/local/tresipuntmarket/panel/origin.php', $html);
         $this->assertStringNotContainsString('data-action="tpm-guide-open"', $html);
         $this->assertStringNotContainsString('<template', $html);
         $this->assertStringNotContainsString('tpm-panel-empty', $html);
@@ -114,7 +115,8 @@ final class catalogs_test extends \advanced_testcase {
     }
 
     /**
-     * The check of "Share my courses" only runs when it is on, and says what is missing, the first thing first.
+     * The check of "Share my courses" is no longer in the Health of "Your catalogues" (the provider has its own), and
+     * still says what is missing, the first thing first.
      *
      * @return void
      */
@@ -128,7 +130,7 @@ final class catalogs_test extends \advanced_testcase {
         set_config('share_enabled', 1, 'local_tresipuntmarket');
         set_config('share_category', 0, 'local_tresipuntmarket');
         set_config('enablewebservices', 0);
-        $this->assertCount(1, array_filter(manager::get_general_checks(false), $isshare));
+        $this->assertEmpty(array_filter(manager::get_general_checks(false), $isshare));
 
         $check = new share();
         $this->assertSame(result::ERROR, $check->get_result()->get_status());

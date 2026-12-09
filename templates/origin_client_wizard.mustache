@@ -1,0 +1,99 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_client_wizard
+
+    Wizard "New client" (Prov-Cliente-nuevo-1, -2, Prov-Kit): the steps "Who it is", "Access" and "Kit for the
+    client" (on a phone, "Step 2 of 3" and a bar). Steps 1 and 2 are the moodleform (formhtml), one header per step:
+    origin_client_wizard shows one at a time with "Next" and "Back"; without JavaScript both show. Step 3 is the kit,
+    drawn in the response of the POST that creates the access. Context from output/origin/client_wizard.
+
+    Example context (json):
+    {
+        "step": 1,
+        "isform": true,
+        "iskit": false,
+        "steps": [
+            {"n": 1, "name": "Who it is", "current": true, "done": false, "sr": "(current step)"},
+            {"n": 2, "name": "Access", "current": false, "done": false, "sr": ""},
+            {"n": 3, "name": "Kit for the client", "current": false, "done": false, "sr": ""}
+        ],
+        "progress": "Step 1 of 3 · Who it is",
+        "percent": 33,
+        "progressjson": "[]",
+        "srdone": "(done)",
+        "srcurrent": "(current step)",
+        "formhtml": "<form><fieldset id=\"id_step1\"><legend>Who it is</legend></fieldset></form>",
+        "stepsjson": "[\"id_step1\",\"id_step2\"]",
+        "expiryjson": "[]",
+        "backurl": "https://example.org/local/tresipuntmarket/panel/origin_clients.php",
+        "createdtitle": "",
+        "kit": null
+    }
+}}
+<div class="tpm-origin tpm-origin-wizard" data-region="tpm-origin-wizard" data-step="{{step}}" data-steps="{{stepsjson}}" data-expiry="{{expiryjson}}" data-progress="{{progressjson}}" data-srdone="{{srdone}}" data-srcurrent="{{srcurrent}}">
+    <a class="tpm-origin-back" href="{{backurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}origin_tab_clients, local_tresipuntmarket{{/str}}</a>
+    <div class="tpm-origin-pagehead">
+        <h3 class="tpm-panel-h">{{#str}}origin_wizard_title, local_tresipuntmarket{{/str}}</h3>
+    </div>
+    <ol class="tpm-origin-stepper" aria-label="{{#str}}origin_wizard_steps, local_tresipuntmarket{{/str}}">
+        {{#steps}}
+        <li class="tpm-origin-stepper-item{{#current}} tpm-origin-is-current{{/current}}{{#done}} tpm-origin-is-done{{/done}}" data-step="{{n}}"{{#current}} aria-current="step"{{/current}}>
+            <span class="tpm-origin-stepper-n" aria-hidden="true"><span class="tpm-origin-stepper-num">{{n}}</span><span class="tpm-origin-stepper-check">{{#pix}}t/check, core{{/pix}}</span></span>
+            <span class="tpm-origin-stepper-name">{{name}}</span>
+            <span class="sr-only visually-hidden" data-region="tpm-origin-stepper-sr">{{sr}}</span>
+        </li>
+        {{/steps}}
+    </ol>
+    <div class="tpm-origin-progress">
+        <span data-region="tpm-origin-wizard-progress">{{progress}}</span>
+        <span class="tpm-origin-progress-track" aria-hidden="true"><span class="tpm-origin-progress-fill"></span></span>
+    </div>
+
+    {{#isform}}
+    <div class="tpm-origin-card tpm-origin-wizard-body" data-region="tpm-origin-wizard-form">
+        {{{formhtml}}}
+    </div>
+    <div class="tpm-origin-wizard-nav" data-region="tpm-origin-wizard-nav" hidden>
+        <div class="tpm-origin-actions" data-region="tpm-origin-wizard-next">
+            <button type="button" class="btn btn-primary" data-action="tpm-origin-wizard-next">{{#str}}origin_wizard_next, local_tresipuntmarket{{/str}}</button>
+            <a class="btn btn-secondary" href="{{backurl}}">{{#str}}cancel{{/str}}</a>
+        </div>
+        <button type="button" class="btn btn-secondary" data-action="tpm-origin-wizard-back">{{#str}}origin_wizard_back, local_tresipuntmarket{{/str}}</button>
+    </div>
+    {{/isform}}
+
+    {{#iskit}}
+    <div class="tpm-origin-status tpm-origin-tone-ok" role="status">
+        <span class="tpm-origin-icon-plate" aria-hidden="true">{{#pix}}i/checkedcircle, core{{/pix}}</span>
+        <div class="tpm-origin-status-text">
+            <strong class="tpm-origin-status-title">{{createdtitle}}</strong>
+            <div class="tpm-origin-status-desc">{{#str}}origin_wizard_created, local_tresipuntmarket{{/str}}</div>
+        </div>
+    </div>
+    <section class="tpm-origin-card" aria-label="{{#str}}origin_wizard_step3, local_tresipuntmarket{{/str}}">
+        {{#kit}}{{> local_tresipuntmarket/origin_kit}}{{/kit}}
+    </section>
+    {{/iskit}}
+</div>
+{{#isform}}
+{{#js}}
+require(['local_tresipuntmarket/origin_client_wizard'], function(Wizard) {
+    Wizard.init('[data-region="tpm-origin-wizard"]');
+});
+{{/js}}
+{{/isform}}

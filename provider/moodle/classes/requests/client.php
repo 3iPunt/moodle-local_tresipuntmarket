@@ -292,6 +292,10 @@ class client {
                 return new moodle_exception('error_remote_nocategory', self::COMPONENT);
             case 'origin_ltidisabled':
                 return new moodle_exception('error_remote_lti', self::COMPONENT);
+            case 'origin_clientinactive':
+                // The access of this site is suspended, expired, revoked or waiting for its LTI registration: the
+                // message of the origin says which, in its language; the connection test says it in this one.
+                return new moodle_exception('error_remote_clientinactive', self::COMPONENT, '', $message);
             default:
                 $reason = $message !== '' ? $message : (string)$error['errorcode'];
                 return new moodle_exception('error_remote', self::COMPONENT, '', $reason);

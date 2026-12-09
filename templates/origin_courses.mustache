@@ -1,0 +1,212 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_courses
+
+    Provider › Offered courses (Prov-Cursos, Prov-Movil-cursos): the courses of the shared category with their traffic
+    light (the word says what is missing, the detail unfolds under the row), their state in the offer, who sees them
+    (only active clients) and their launches. A table that turns into cards below 992px. The filters are links and a
+    GET form; the rest is one form: Offer and Withdraw of each row, and the actions on the selection. origin_courses
+    shows the bar of the selection, unfolds the detail, asks before withdrawing and opens "Prepare" in a modal.
+    Context from output/origin/courses.
+
+    Example context (json):
+    {
+        "nocategory": false,
+        "empty": false,
+        "haslist": true,
+        "intro": "The courses of «Shared courses» and its 4 subcategories.",
+        "emptytext": "",
+        "cansetup": true,
+        "chips": [
+            {"label": "All", "count": 28, "url": "https://example.org/local/tresipuntmarket/panel/origin_courses.php", "active": true},
+            {"label": "Not ready", "count": 5, "url": "https://example.org/local/tresipuntmarket/panel/origin_courses.php?filter=notready", "active": false}
+        ],
+        "search": "",
+        "filter": "",
+        "rows": [
+            {
+                "id": 7, "name": "Basic first aid", "categoryname": "Prevention", "imageurl": "",
+                "pageurl": "https://example.org/local/tresipuntmarket/origin_course.php?id=7",
+                "viewurl": "https://example.org/course/view.php?id=7",
+                "readiness": {
+                    "level": "warning", "summary": "", "needsprepare": true,
+                    "badge": {"type": "warning", "tone": "warning", "icon": "i/warning", "label": "Missing: duration, language", "large": false},
+                    "groups": [{"id": "warnings", "title": "Warn", "subtitle": "it is there, but worse",
+                        "items": [{"code": "noduration", "isblocker": false, "fails": true, "ok": false, "text": "No duration", "note": "", "hasnote": false}]}]
+                },
+                "level": "warning",
+                "statebadge": {"type": "offered", "tone": "info", "icon": "i/publish", "label": "Offered", "large": false},
+                "offerstate": "offered", "seenby": "1 of 2 clients", "nobody": false, "launches": "21",
+                "canprepare": true,
+                "prepareurl": "https://example.org/local/tresipuntmarket/panel/origin_course_prepare.php?id=7",
+                "preparejson": "{}", "canoffer": false, "canwithdraw": true,
+                "withdrawask": {"title": "Withdraw «Basic first aid»?", "question": "Nothing is lost.", "label": "Withdraw"},
+                "selectlabel": "Select Basic first aid", "detaillabel": "Detail of Basic first aid",
+                "openlabel": "Open the course Basic first aid", "preparelabel": "Prepare Basic first aid"
+            }
+        ],
+        "hasrows": true,
+        "showing": "Showing 1–8 of 28 courses",
+        "pagination": "",
+        "langsjson": "[]",
+        "pageurl": "https://example.org/local/tresipuntmarket/panel/origin_courses.php",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_courses.php",
+        "setupurl": "https://example.org/local/tresipuntmarket/panel/origin_setup.php",
+        "settingsurl": "https://example.org/local/tresipuntmarket/panel/origin_settings.php",
+        "sesskey": "abc123"
+    }
+}}
+<div class="tpm-origin tpm-origin-courses" data-region="tpm-origin-courses" data-langs="{{langsjson}}" data-actionurl="{{actionurl}}" data-sesskey="{{sesskey}}">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}origin_courses_title, local_tresipuntmarket{{/str}}</h3>
+            {{#intro}}<p class="tpm-panel-muted mb-0">{{intro}} {{#settingsurl}}<a href="{{settingsurl}}">{{#str}}origin_courses_changecategory, local_tresipuntmarket{{/str}}</a>{{/settingsurl}}</p>{{/intro}}
+        </div>
+    </div>
+
+    {{#nocategory}}
+    <section class="tpm-panel-empty tpm-origin-empty" aria-labelledby="tpm-origin-courses-nocategory">
+        <span class="tpm-origin-empty-icon" aria-hidden="true">{{#pix}}i/folder, core{{/pix}}</span>
+        <h4 class="tpm-panel-empty-title" id="tpm-origin-courses-nocategory">{{#str}}origin_courses_nocategory_title, local_tresipuntmarket{{/str}}</h4>
+        <p class="tpm-panel-muted">{{#str}}origin_courses_nocategory, local_tresipuntmarket{{/str}}</p>
+        <div class="tpm-origin-actions">
+            {{#cansetup}}<a class="btn btn-primary" href="{{setupurl}}">{{#pix}}i/settings, core{{/pix}}{{#str}}origin_setup_prepare, local_tresipuntmarket{{/str}}</a>{{/cansetup}}
+            {{#settingsurl}}<a class="btn btn-secondary" href="{{settingsurl}}">{{#str}}origin_tab_settings, local_tresipuntmarket{{/str}}</a>{{/settingsurl}}
+        </div>
+    </section>
+    {{/nocategory}}
+
+    {{#empty}}
+    <section class="tpm-panel-empty tpm-origin-empty" aria-labelledby="tpm-origin-courses-empty">
+        <span class="tpm-origin-empty-icon" aria-hidden="true">{{#pix}}i/course, core{{/pix}}</span>
+        <h4 class="tpm-panel-empty-title" id="tpm-origin-courses-empty">{{#str}}origin_courses_empty_title, local_tresipuntmarket{{/str}}</h4>
+        <p class="tpm-panel-muted">{{emptytext}}</p>
+    </section>
+    {{/empty}}
+
+    {{#haslist}}
+    <div class="tpm-panel-filters">
+        <form method="get" action="{{pageurl}}" class="tpm-panel-filter-search" role="search">
+            <label class="sr-only visually-hidden" for="tpm-origin-courses-q">{{#str}}origin_courses_search, local_tresipuntmarket{{/str}}</label>
+            {{#pix}}i/search, core{{/pix}}
+            <input type="search" class="form-control" id="tpm-origin-courses-q" name="q" value="{{search}}" placeholder="{{#str}}origin_courses_search, local_tresipuntmarket{{/str}}">
+            {{#filter}}<input type="hidden" name="filter" value="{{filter}}">{{/filter}}
+        </form>
+        <nav class="tpm-panel-filter-chips" aria-label="{{#str}}origin_courses_filter, local_tresipuntmarket{{/str}}">
+            {{#chips}}
+            <a class="tpm-panel-filter-chip tpm-origin-chip" href="{{url}}"{{#active}} aria-current="true"{{/active}}>{{label}} <span class="tpm-panel-muted">{{count}}</span></a>
+            {{/chips}}
+        </nav>
+    </div>
+
+    {{#hasrows}}
+    <form id="tpm-origin-courses-form" method="post" action="{{actionurl}}" data-region="tpm-origin-courses-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <div class="tpm-origin-batch" data-region="tpm-origin-batch" role="region" aria-label="{{#str}}origin_courses_batch, local_tresipuntmarket{{/str}}" hidden>
+            <strong data-region="tpm-origin-batch-count" aria-live="polite"></strong>
+            <button type="button" class="btn btn-primary btn-sm" data-action="tpm-origin-batch-prepare">{{#str}}origin_courses_prepare, local_tresipuntmarket{{/str}}</button>
+            <button type="submit" class="btn btn-secondary btn-sm" name="batch" value="offer">{{#str}}origin_courses_offer, local_tresipuntmarket{{/str}}</button>
+            <button type="submit" class="btn btn-secondary btn-sm" name="batch" value="withdraw" data-action="tpm-origin-ask" data-ask-title="{{#str}}origin_courses_withdraw_many_title, local_tresipuntmarket{{/str}}" data-ask-question="{{#str}}origin_courses_withdraw_question, local_tresipuntmarket{{/str}}" data-ask-label="{{#str}}origin_courses_withdraw, local_tresipuntmarket{{/str}}">{{#str}}origin_courses_withdraw, local_tresipuntmarket{{/str}}</button>
+            <button type="button" class="btn btn-link btn-sm" data-action="tpm-origin-batch-clear">{{#str}}origin_courses_clear, local_tresipuntmarket{{/str}}</button>
+        </div>
+        <div class="tpm-panel-table-wrap">
+            <table class="table tpm-panel-table tpm-panel-reflow tpm-origin-table">
+                <caption class="sr-only visually-hidden">{{#str}}origin_courses_caption, local_tresipuntmarket{{/str}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="tpm-origin-cell-select">
+                            <input type="checkbox" class="form-check-input" id="tpm-origin-courses-all" data-action="tpm-origin-select-all">
+                            <label class="sr-only visually-hidden" for="tpm-origin-courses-all">{{#str}}origin_courses_selectall, local_tresipuntmarket{{/str}}</label>
+                        </th>
+                        <th scope="col">{{#str}}origin_courses_col_course, local_tresipuntmarket{{/str}}</th>
+                        <th scope="col">{{#str}}origin_courses_col_ready, local_tresipuntmarket{{/str}}</th>
+                        <th scope="col">{{#str}}origin_courses_col_state, local_tresipuntmarket{{/str}}</th>
+                        <th scope="col">{{#str}}origin_courses_col_seenby, local_tresipuntmarket{{/str}}</th>
+                        <th scope="col" class="tpm-panel-num">{{#str}}origin_col_launches, local_tresipuntmarket{{/str}}<span class="tpm-origin-th-sub">{{#str}}origin_col_30days, local_tresipuntmarket{{/str}}</span></th>
+                        <th scope="col"><span class="sr-only visually-hidden">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr class="tpm-origin-course-row" data-region="tpm-origin-course-row" data-courseid="{{id}}" data-level="{{level}}" data-prepare="{{preparejson}}">
+                        <td class="tpm-origin-cell-select">
+                            <input type="checkbox" class="form-check-input" name="courseids[]" value="{{id}}" id="tpm-origin-course-{{id}}" data-region="tpm-origin-course-select">
+                            <label class="sr-only visually-hidden" for="tpm-origin-course-{{id}}">{{selectlabel}}</label>
+                        </td>
+                        <td class="tpm-origin-cell-main">
+                            <div class="tpm-origin-course-id">
+                                <span class="tpm-origin-thumb" aria-hidden="true">{{#imageurl}}<img src="{{imageurl}}" alt="" width="48" height="32">{{/imageurl}}</span>
+                                <div>
+                                    <a class="tpm-origin-rowtitle" href="{{pageurl}}">{{name}}</a>
+                                    <div class="tpm-panel-muted small">{{categoryname}}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="{{#str}}origin_courses_col_ready, local_tresipuntmarket{{/str}}">
+                            <div>
+                                <button type="button" class="tpm-origin-ready-toggle" aria-expanded="false" aria-controls="tpm-origin-ready-{{id}}" data-action="tpm-origin-ready-toggle" title="{{detaillabel}}">
+                                    {{#readiness.badge}}{{> local_tresipuntmarket/origin_badge}}{{/readiness.badge}}
+                                    <span class="tpm-origin-ready-chevron" aria-hidden="true">{{#pix}}t/expanded, core{{/pix}}</span>
+                                    <span class="sr-only visually-hidden">{{#str}}origin_courses_seedetail, local_tresipuntmarket{{/str}}</span>
+                                </button>
+                            </div>
+                        </td>
+                        <td data-label="{{#str}}origin_courses_col_state, local_tresipuntmarket{{/str}}"><div>{{#statebadge}}{{> local_tresipuntmarket/origin_badge}}{{/statebadge}}</div></td>
+                        <td data-label="{{#str}}origin_courses_col_seenby, local_tresipuntmarket{{/str}}"><div class="{{#nobody}}tpm-panel-muted{{/nobody}}">{{seenby}}</div></td>
+                        <td class="tpm-panel-num" data-label="{{#str}}origin_col_launches30, local_tresipuntmarket{{/str}}"><div>{{launches}}</div></td>
+                        <td class="tpm-panel-cell-actions">
+                            <div class="tpm-panel-actions">
+                                {{#canprepare}}<a class="btn btn-outline-primary btn-sm" href="{{prepareurl}}" data-action="tpm-origin-prepare" aria-label="{{preparelabel}}">{{#str}}origin_courses_prepare, local_tresipuntmarket{{/str}}</a>{{/canprepare}}
+                                {{#canoffer}}<button type="submit" class="btn btn-secondary btn-sm" name="offer" value="{{id}}">{{#str}}origin_courses_offer, local_tresipuntmarket{{/str}}</button>{{/canoffer}}
+                                {{#canwithdraw}}{{#withdrawask}}<button type="submit" class="btn btn-secondary btn-sm" name="withdraw" value="{{id}}" data-action="tpm-origin-ask" data-ask-title="{{title}}" data-ask-question="{{question}}" data-ask-label="{{label}}">{{label}}</button>{{/withdrawask}}{{/canwithdraw}}
+                                {{#viewurl}}<a class="btn btn-secondary btn-sm tpm-origin-iconbutton" href="{{viewurl}}" aria-label="{{openlabel}}" title="{{openlabel}}">{{#pix}}i/externallink, core{{/pix}}</a>{{/viewurl}}
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="tpm-origin-detail-row" id="tpm-origin-ready-{{id}}" hidden>
+                        <td class="tpm-origin-cell-select"></td>
+                        <td colspan="6">
+                            {{#readiness}}{{> local_tresipuntmarket/origin_readiness}}{{/readiness}}
+                            {{#canprepare}}
+                            <div class="tpm-origin-detail-actions">
+                                <a class="btn btn-primary btn-sm" href="{{prepareurl}}" data-action="tpm-origin-prepare" aria-label="{{preparelabel}}">{{#str}}origin_courses_prepare, local_tresipuntmarket{{/str}}</a>
+                                <span class="tpm-panel-muted small">{{#str}}origin_courses_prepare_help, local_tresipuntmarket{{/str}}</span>
+                            </div>
+                            {{/canprepare}}
+                        </td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+    </form>
+    <div class="tpm-origin-listfoot">
+        <span class="tpm-panel-muted small">{{showing}}</span>
+        {{{pagination}}}
+    </div>
+    {{/hasrows}}
+    {{^hasrows}}
+    <p class="tpm-origin-nomatch" role="status">{{#str}}origin_courses_nomatch, local_tresipuntmarket{{/str}}</p>
+    {{/hasrows}}
+    {{/haslist}}
+</div>
+{{#js}}
+require(['local_tresipuntmarket/origin_courses'], function(Courses) {
+    Courses.init('[data-region="tpm-origin-courses"]');
+});
+{{/js}}

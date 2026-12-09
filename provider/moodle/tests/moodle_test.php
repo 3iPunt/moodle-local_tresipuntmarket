@@ -16,9 +16,11 @@
 
 namespace tresipuntmarket_moodle;
 
+use core\check\result;
 use local_tresipuntmarket\content;
 use local_tresipuntmarket\deploy\deploy_options;
 use local_tresipuntmarket\local\catalog\catalog;
+use local_tresipuntmarket\local\catalog\catalog_manager;
 use local_tresipuntmarket\local\log\error_logger;
 use local_tresipuntmarket\search\duration_range;
 use local_tresipuntmarket\search\provider_cache;
@@ -42,6 +44,7 @@ require_once($CFG->dirroot . '/mod/lti/locallib.php');
  * @covers      \tresipuntmarket_moodle\moodle
  * @covers      \tresipuntmarket_moodle\course_mapper
  * @covers      \tresipuntmarket_moodle\requests\client
+ * @covers      \tresipuntmarket_moodle\check\remotestatus
  */
 final class moodle_test extends \advanced_testcase {
     /** @var string URL of the simulated remote site. */
@@ -724,5 +727,204 @@ final class moodle_test extends \advanced_testcase {
         $this->assertSame(moodle::MODE_ORIGIN, $fields['mode']['default']);
         $this->assertSame(moodle::DEFAULT_UUID_FIELD, $fields['uuidfield']['default']);
         $this->assertInstanceOf(catalog::class, $this->create_connector()->get_catalog());
+    }
+
+    /**
+     * An origin older than the catalogue provider (no "client" nor "identity"): the test passes as before, without
+     * identity nor access in the details, and only what it said is kept.
+     *
+     * @return void
+     */
+    public function test_connection_origin_without_provider_fields(): void {
+        $connector = $this->create_connector();
+        fake_client::$answers[moodle::SITE_INFO_FUNCTION] = self::site_info(moodle::ORIGIN_FUNCTIONS);
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status();
+
+        $result = $connector->test_connection();
+
+        $this->assertTrue($result->is_ok(), $result->get_message());
+        $details = $result->get_details();
+        foreach (['identityname', 'identitydescription', 'identitycolor', 'accessstate', 'accessvaliduntil'] as $name) {
+            $this->assertArrayNotHasKey($name, $details);
+        }
+        $stored = moodle::get_origin_status((int)$connector->get_catalog()->get('id'));
+        $this->assertTrue($stored['frameembedding']);
+        $this->assertArrayNotHasKey('tokenvaliduntil', $stored);
+    }
+
+    /**
+     * An origin with the catalogue provider: the identity goes in the details (a colour that is not #rrggbb does not),
+     * an access that expires soon adds a note, and what it said is kept for the Health.
+     *
+     * @return void
+     */
+    public function test_connection_identity_and_expiry(): void {
+        $connector = $this->create_connector();
+        $expires = time() + 10 * DAYSECS;
+        fake_client::$answers[moodle::SITE_INFO_FUNCTION] = self::site_info(moodle::ORIGIN_FUNCTIONS);
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status([
+            'client' => ['state' => 'active', 'tokenvaliduntil' => $expires, 'scope' => 'selection'],
+            'identity' => ['name' => 'Campus catalogue', 'description' => 'Courses for teams', 'color' => '#1a5276'],
+        ]);
+
+        $result = $connector->test_connection();
+
+        $this->assertTrue($result->is_ok(), $result->get_message());
+        $details = $result->get_details();
+        $this->assertSame('Campus catalogue', $details['identityname']);
+        $this->assertSame('Courses for teams', $details['identitydescription']);
+        $this->assertSame('#1A5276', $details['identitycolor']);
+        $this->assertSame('active', $details['accessstate']);
+        $this->assertSame($expires, $details['accessvaliduntil']);
+        $expiry = moodle::get_expiry($expires);
+        $this->assertSame(10, $expiry->days);
+        $this->assertStringContainsString(
+            get_string('connection_note_expiry', 'tresipuntmarket_moodle', $expiry),
+            $result->get_message()
+        );
+        $stored = moodle::get_origin_status((int)$connector->get_catalog()->get('id'));
+        $this->assertSame($expires, $stored['tokenvaliduntil']);
+        $this->assertStringNotContainsString($this->token, json_encode($result->to_array()));
+
+        // Far from expiring, and with a colour that is not one: no note, no colour.
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status([
+            'client' => ['state' => 'active', 'tokenvaliduntil' => time() + 200 * DAYSECS, 'scope' => 'all'],
+            'identity' => ['name' => 'Campus catalogue', 'description' => '', 'color' => 'orange'],
+        ]);
+        $result = $connector->test_connection();
+        $this->assertStringNotContainsString(
+            get_string('connection_note_expiry', 'tresipuntmarket_moodle', $expiry),
+            $result->get_message()
+        );
+        $this->assertArrayNotHasKey('identitycolor', $result->get_details());
+        $this->assertArrayNotHasKey('identitydescription', $result->get_details());
+    }
+
+    /**
+     * Deleting a catalogue forgets what its origin said in the last test, and only that catalogue's (TPM-042).
+     *
+     * @return void
+     */
+    public function test_delete_catalog_forgets_origin_status(): void {
+        $connector = $this->create_connector();
+        $other = $this->create_connector(moodle::MODE_ORIGIN, ['name' => 'Other campus']);
+        fake_client::$answers[moodle::SITE_INFO_FUNCTION] = self::site_info(moodle::ORIGIN_FUNCTIONS);
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status([
+            'client' => ['state' => 'active', 'tokenvaliduntil' => 0, 'scope' => 'all'],
+        ]);
+        $this->assertTrue($connector->test_connection()->is_ok());
+        $this->assertTrue($other->test_connection()->is_ok());
+        $catalogid = (int)$connector->get_catalog()->get('id');
+        $otherid = (int)$other->get_catalog()->get('id');
+        $this->assertNotNull(moodle::get_origin_status($catalogid));
+        $this->assertNotNull(moodle::get_origin_status($otherid));
+
+        catalog_manager::delete($connector->get_catalog());
+
+        $this->assertFalse(get_config('tresipuntmarket_moodle', 'originstatus_' . $catalogid));
+        $this->assertNull(moodle::get_origin_status($catalogid));
+        $this->assertNotNull(moodle::get_origin_status($otherid));
+    }
+
+    /**
+     * Data for test_connection_client_not_active().
+     *
+     * @return array[] State of the access and the string of the reason
+     */
+    public static function client_states_provider(): array {
+        return [
+            'pending' => ['pending', 'error_remote_client_pending'],
+            'suspended' => ['suspended', 'error_remote_client_suspended'],
+            'expired' => ['expired', 'error_remote_client_expired'],
+            'revoked' => ['revoked', 'error_remote_client_revoked'],
+        ];
+    }
+
+    /**
+     * The access of this site is not active: the test fails and says why, in this language.
+     *
+     * @dataProvider client_states_provider
+     * @param string $state State of the access
+     * @param string $stringid String of the reason
+     * @return void
+     */
+    public function test_connection_client_not_active(string $state, string $stringid): void {
+        $connector = $this->create_connector();
+        fake_client::$answers[moodle::SITE_INFO_FUNCTION] = self::site_info(moodle::ORIGIN_FUNCTIONS);
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status([
+            'courses' => 0,
+            'client' => ['state' => $state, 'tokenvaliduntil' => 0, 'scope' => 'all'],
+        ]);
+
+        $result = $connector->test_connection();
+
+        $this->assertFalse($result->is_ok());
+        $reason = get_string($stringid, 'tresipuntmarket_moodle');
+        $this->assertSame(get_string('connection_failed', 'local_tresipuntmarket', $reason), $result->get_message());
+        $this->assertSame($state, $result->get_details()['accessstate']);
+    }
+
+    /**
+     * A search refused because the access is not active is explained, and logged with the reason of the origin.
+     *
+     * @return void
+     */
+    public function test_search_of_a_client_not_active(): void {
+        global $DB;
+        $connector = $this->create_connector();
+        fake_client::$answers['local_tresipuntmarket_origin_search_courses'] = [
+            'exception' => 'moodle_exception',
+            'errorcode' => 'origin_clientinactive',
+            'message' => 'The access of this site to the catalogue is not active (Suspended).',
+        ];
+
+        try {
+            $connector->search(new search_filter());
+            $this->fail('The search should fail.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error_remote_clientinactive', $e->errorcode);
+            $this->assertStringContainsString('(Suspended)', $e->getMessage());
+        }
+        $logs = $DB->get_records(error_logger::TABLE, ['catalogid' => $connector->get_catalog()->get('id')]);
+        $this->assertCount(1, $logs);
+        $this->assertStringContainsString('(Suspended)', reset($logs)->message);
+    }
+
+    /**
+     * The Health of a Moodle catalogue with what the origin said: nothing before a test; a warning for an access that
+     * expires soon and for frames the origin does not allow while the catalogue embeds; an error once expired; fine
+     * otherwise, also with an origin that says nothing of the access.
+     *
+     * @return void
+     */
+    public function test_remote_status_check(): void {
+        $connector = $this->create_connector(moodle::MODE_ORIGIN, ['launchcontainer' => catalog::LAUNCH_EMBED]);
+        $catalog = $connector->get_catalog();
+        $checks = array_filter($connector->get_status_checks(), static fn($c) => $c instanceof check\remotestatus);
+        $this->assertCount(1, $checks);
+        $this->assertSame(result::NA, (new check\remotestatus($catalog))->get_result()->get_status());
+
+        fake_client::$answers[moodle::SITE_INFO_FUNCTION] = self::site_info(moodle::ORIGIN_FUNCTIONS);
+        $status = function (array $fields) use ($connector, $catalog): string {
+            fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status($fields);
+            $connector->test_connection();
+            return (new check\remotestatus($catalog))->get_result()->get_status();
+        };
+
+        $this->assertSame(result::OK, $status(['frameembedding' => true]));
+        $this->assertSame(result::WARNING, $status(['frameembedding' => false]));
+        $soon = ['state' => 'active', 'tokenvaliduntil' => time() + 3 * DAYSECS, 'scope' => 'all'];
+        $this->assertSame(result::WARNING, $status(['client' => $soon]));
+        $later = ['state' => 'active', 'tokenvaliduntil' => time() + 90 * DAYSECS, 'scope' => 'all'];
+        $this->assertSame(result::OK, $status(['client' => $later]));
+        $past = ['state' => 'expired', 'tokenvaliduntil' => time() - DAYSECS, 'scope' => 'all'];
+        $this->assertSame(result::ERROR, $status(['client' => $past]));
+
+        // Opened in a new window, frame embedding does not matter.
+        $window = $this->create_connector(moodle::MODE_ORIGIN, ['launchcontainer' => catalog::LAUNCH_WINDOW]);
+        fake_client::$answers['local_tresipuntmarket_origin_get_status'] = self::origin_status(['frameembedding' => false]);
+        $window->test_connection();
+        $check = new check\remotestatus($window->get_catalog());
+        $this->assertSame(result::OK, $check->get_result()->get_status());
     }
 }

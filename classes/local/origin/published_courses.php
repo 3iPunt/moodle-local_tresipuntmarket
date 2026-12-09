@@ -18,6 +18,7 @@ namespace local_tresipuntmarket\local\origin;
 
 use context_course;
 use context_coursecat;
+use context_helper;
 use context_system;
 use core_course_list_element;
 use core_text;
@@ -32,6 +33,10 @@ use stdClass;
  * published as an LTI 1.3 tool at course level with an enabled LTI enrolment instance. Activities published on their
  * own are left out on purpose. The client site launches each course with the custom parameter
  * "id=<uuid>", which is how enrol_lti finds the published resource (enrol/lti/launch.php).
+ *
+ * With the filter of a client (client_filter), only the courses of the offer that client sees count: in count(),
+ * search(), get_by_uuids(), get_course_ids() and find(). Without one, the whole offer, as a token created by hand
+ * sees it.
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -59,13 +64,19 @@ class published_courses {
     /** @var string[]|null Names of the categories of the shared tree, keyed by id, once read. */
     private ?array $categorynames = null;
 
+    /** @var client_filter|null Filter of the client that asks, null for the whole offer. */
+    private ?client_filter $filter;
+
     /**
      * Constructor.
      *
      * @param stdClass $category Shared category (share::get_category()): id, name and path
+     * @param client_filter|null $filter Filter of the client that asks (client_filter::for_user()), null for the whole
+     *                                   offer
      */
-    public function __construct(stdClass $category) {
+    public function __construct(stdClass $category, ?client_filter $filter = null) {
         $this->category = $category;
+        $this->filter = $filter;
     }
 
     /**
@@ -243,6 +254,73 @@ class published_courses {
     }
 
     /**
+     * Ids of the courses shared, each once.
+     *
+     * @return int[]
+     */
+    public function get_course_ids(): array {
+        global $DB;
+        [$where, $params] = $this->base_where();
+        return array_map('intval', $DB->get_fieldset_sql(
+            "SELECT DISTINCT c.id " . self::base_from() . " WHERE {$where}",
+            $params
+        ));
+    }
+
+    /**
+     * Shared courses whose name, short name or summary has the words of a text, light: for a search box.
+     *
+     * The same words as search(), without the filters, the image or the summary: a fixed number of queries whatever
+     * the number of courses.
+     *
+     * @param string $query Text to search; empty for every course
+     * @param int $limit Most courses returned (1 to MAX_PERPAGE)
+     * @return array total (int, every course that matches) and courses (stdClass[]: courseid, name, shortname,
+     *               categoryid and categoryname), in the order of the course list
+     */
+    public function find(string $query, int $limit): array {
+        global $DB;
+
+        $limit = max(1, min(self::MAX_PERPAGE, $limit));
+        [$basewhere, $baseparams] = $this->base_where();
+        [$querywhere, $queryparams] = self::query_where($query);
+        $from = self::base_from() . " WHERE {$basewhere} AND {$querywhere}";
+        $params = $baseparams + $queryparams;
+
+        $total = (int)$DB->count_records_sql("SELECT COUNT(DISTINCT c.id) {$from}", $params);
+        if (!$total) {
+            return ['total' => 0, 'courses' => []];
+        }
+        // A course published twice comes twice from the join: DISTINCT, and the context of the course (ctx is it)
+        // preloaded, so the names are formatted without a query per course.
+        $ctxfields = context_helper::get_preload_record_columns_sql('ctx');
+        $records = $DB->get_records_sql(
+            "SELECT DISTINCT c.id, c.category, c.fullname, c.shortname, c.sortorder, {$ctxfields} {$from}
+          ORDER BY c.sortorder ASC, c.id ASC",
+            $params,
+            0,
+            $limit
+        );
+        $names = $this->get_category_names();
+        $courses = [];
+        foreach ($records as $record) {
+            context_helper::preload_from_record($record);
+            $context = context_course::instance($record->id);
+            $courses[] = (object)[
+                'courseid' => (int)$record->id,
+                'name' => self::plain(format_string($record->fullname, true, ['context' => $context, 'escape' => false])),
+                'shortname' => self::plain(format_string($record->shortname, true, [
+                    'context' => $context,
+                    'escape' => false,
+                ])),
+                'categoryid' => (int)$record->category,
+                'categoryname' => $names[(int)$record->category] ?? '',
+            ];
+        }
+        return ['total' => $total, 'courses' => $courses];
+    }
+
+    /**
      * Columns read for each shared course.
      *
      * @return string
@@ -269,7 +347,8 @@ class published_courses {
     /**
      * Conditions every shared course meets: published at course level, open to enrolment now, visible and in the shared
      * category tree. A tool whose enrolment has not started or has ended would import fine and then turn every learner
-     * away at launch (enrol_lti says ENROLMENT_NOT_STARTED or ENROLMENT_FINISHED), so it is not offered.
+     * away at launch (enrol_lti says ENROLMENT_NOT_STARTED or ENROLMENT_FINISHED), so it is not offered. With the
+     * filter of a client, also within its scope.
      *
      * @return array [sql, params]
      */
@@ -278,13 +357,15 @@ class published_courses {
 
         // By the minute, so the same query repeats within a minute.
         $now = intdiv(time(), MINSECS) * MINSECS;
+        [$scopesql, $scopeparams] = $this->filter ? $this->filter->get_sql('c', 'cc') : ['1 = 1', []];
         return [
             "e.enrol = :enrolname AND e.status = :enrolstatus AND elt.ltiversion = :ltiversion
              AND (e.enrolstartdate = 0 OR e.enrolstartdate <= :enrolstart)
              AND (e.enrolenddate = 0 OR e.enrolenddate > :enrolend)
              AND ctx.contextlevel = :contextlevel AND ctx.instanceid = c.id AND c.visible = 1 AND c.id <> :siteid
-             AND (cc.id = :sharedcategory OR " . $DB->sql_like('cc.path', ':sharedpath') . ")",
-            [
+             AND (cc.id = :sharedcategory OR " . $DB->sql_like('cc.path', ':sharedpath') . ")
+             AND {$scopesql}",
+            $scopeparams + [
                 'enrolname' => 'lti',
                 'enrolstatus' => ENROL_INSTANCE_ENABLED,
                 'ltiversion' => self::LTI_VERSION,

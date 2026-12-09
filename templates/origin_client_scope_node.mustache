@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_client_scope_node
+
+    A category of the tree of "What it can see" (Prov-Cliente-alcance), with its courses and subcategories (this same
+    template, recursively). The box says whether the client sees it: ticked, the whole category; half ticked
+    (data-mixed, set by origin_client_scope), some of its courses on their own; unticked inside a ticked category, an
+    exclusion. Context from output/origin/client_scope.
+
+    Example context (json):
+    {
+        "id": 12,
+        "name": "Prevention",
+        "depth": 0,
+        "checked": true,
+        "mixed": false,
+        "excluded": false,
+        "note": "7 of 8",
+        "collapsed": false,
+        "togglelabel": "Courses of Prevention",
+        "hascontent": true,
+        "courses": [
+            {"id": 101, "name": "Risk prevention at the office", "checked": true, "excluded": false},
+            {"id": 102, "name": "Basic first aid", "checked": false, "excluded": true}
+        ],
+        "children": []
+    }
+}}
+<li class="tpm-origin-tree-item tpm-origin-tree-cat" data-type="category" data-id="{{id}}"{{#mixed}} data-mixed="1"{{/mixed}}>
+    <div class="tpm-origin-tree-row{{#checked}} tpm-origin-tree-on{{/checked}}">
+        {{#hascontent}}
+        <button type="button" class="tpm-origin-tree-toggle" aria-expanded="true" aria-controls="tpm-origin-scope-in-{{id}}" aria-label="{{togglelabel}}" data-action="tpm-origin-tree-toggle"{{#collapsed}} data-collapsed="1"{{/collapsed}}>{{#pix}}t/expanded, core{{/pix}}</button>
+        {{/hascontent}}
+        {{^hascontent}}<span class="tpm-origin-tree-spacer" aria-hidden="true"></span>{{/hascontent}}
+        <input type="checkbox" class="form-check-input" id="tpm-origin-scope-cat-{{id}}" name="cat[]" value="{{id}}"{{#checked}} checked{{/checked}} data-region="tpm-origin-tree-box">
+        <label class="tpm-origin-tree-label{{#excluded}} tpm-origin-tree-excluded{{/excluded}}" for="tpm-origin-scope-cat-{{id}}">{{name}}</label>
+        <span class="tpm-origin-tree-note{{#excluded}} tpm-origin-tree-note-excluded{{/excluded}}" data-region="tpm-origin-tree-note">{{note}}</span>
+    </div>
+    {{#hascontent}}
+    <ul class="tpm-origin-tree-children" id="tpm-origin-scope-in-{{id}}">
+        {{#courses}}
+        <li class="tpm-origin-tree-item tpm-origin-tree-course" data-type="course" data-id="{{id}}">
+            <div class="tpm-origin-tree-row">
+                <span class="tpm-origin-tree-spacer" aria-hidden="true"></span>
+                <input type="checkbox" class="form-check-input" id="tpm-origin-scope-course-{{id}}" name="course[]" value="{{id}}"{{#checked}} checked{{/checked}} data-region="tpm-origin-tree-box">
+                <label class="tpm-origin-tree-label{{#excluded}} tpm-origin-tree-excluded{{/excluded}}" for="tpm-origin-scope-course-{{id}}">{{name}}</label>
+                <span class="tpm-origin-tree-note tpm-origin-tree-note-excluded" data-region="tpm-origin-tree-note">{{#excluded}}{{#str}}origin_scope_note_excluded, local_tresipuntmarket{{/str}}{{/excluded}}</span>
+            </div>
+        </li>
+        {{/courses}}
+        {{#children}}{{> local_tresipuntmarket/origin_client_scope_node}}{{/children}}
+    </ul>
+    {{/hascontent}}
+</li>

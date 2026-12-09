@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_setup_result
+
+    Result of "Prepare this site" or "Review and repair" (Prov-Preparar-resultado, Prov-Reparar, Prov-Reparar-ok):
+    a banner with how it went, each step with its mark and, the one that failed, its reason and how to fix it by
+    hand. A failed step does not stop the others. Context from output/origin/setup_result.
+
+    Example context (json):
+    {
+        "mode": "prepare",
+        "tone": "warning",
+        "iswarning": true,
+        "title": "Done, with a step to fix",
+        "desc": "Done: 5 · Already in place: 1 · Could not be done: 1. You can create clients already.",
+        "steps": [
+            {"badge": {"type": "done", "tone": "ok", "icon": "i/checkedcircle", "label": "Done", "large": false},
+                "failed": false, "label": "Web services and the REST protocol turned on",
+                "detail": "Other Moodle sites can read your catalogue with their token.", "fixtext": "", "fixurl": "",
+                "fixlinklabel": "Open the page"},
+            {"badge": {"type": "failed", "tone": "error", "icon": "e/cancel_solid_circle", "label": "Failed",
+                "large": false}, "failed": true, "label": "LTI authentication not turned on",
+                "detail": "It is locked in the configuration of the server.",
+                "fixtext": "Ask whoever runs the server to unlock it, or turn it on in Authentication.",
+                "fixurl": "https://example.org/admin/settings.php?section=manageauths",
+                "fixlinklabel": "Go to Authentication"}
+        ],
+        "firstclient": true,
+        "retry": true,
+        "retryurl": "https://example.org/local/tresipuntmarket/panel/origin_setup.php",
+        "retryaction": "prepare",
+        "sesskey": "abc123",
+        "summaryurl": "https://example.org/local/tresipuntmarket/panel/origin.php",
+        "newclienturl": "https://example.org/local/tresipuntmarket/panel/origin_client_new.php"
+    }
+}}
+<div class="tpm-origin tpm-origin-setupresult" data-region="tpm-origin-setup-result">
+    <div class="tpm-origin-status tpm-origin-tone-{{tone}}" role="status">
+        <span class="tpm-origin-icon-plate" aria-hidden="true">{{#iswarning}}{{#pix}}i/warning, core{{/pix}}{{/iswarning}}{{^iswarning}}{{#pix}}i/checkedcircle, core{{/pix}}{{/iswarning}}</span>
+        <div class="tpm-origin-status-text">
+            <strong class="tpm-origin-status-title">{{title}}</strong>
+            <div class="tpm-origin-status-desc">{{desc}}</div>
+        </div>
+    </div>
+    <ul class="tpm-origin-results" aria-label="{{#str}}origin_setupresult_steps, local_tresipuntmarket{{/str}}">
+        {{#steps}}
+        <li class="tpm-origin-result{{#failed}} tpm-origin-result-failed{{/failed}}">
+            <span class="tpm-origin-result-badge">{{#badge}}{{> local_tresipuntmarket/origin_badge}}{{/badge}}</span>
+            <div class="tpm-origin-result-text">
+                <strong>{{label}}</strong>
+                {{#detail}}<div class="tpm-panel-muted small">{{detail}}</div>{{/detail}}
+                {{#fixtext}}
+                <div class="tpm-origin-result-fix small">
+                    <strong>{{#str}}origin_setupresult_howtofix, local_tresipuntmarket{{/str}}</strong> {{fixtext}}
+                    {{#fixurl}}<a href="{{fixurl}}">{{fixlinklabel}}</a>{{/fixurl}}
+                </div>
+                {{/fixtext}}
+            </div>
+        </li>
+        {{/steps}}
+    </ul>
+    <div class="tpm-origin-actions">
+        {{#firstclient}}<a class="btn btn-primary" href="{{newclienturl}}">{{#pix}}t/add, core{{/pix}}{{#str}}origin_setupresult_firstclient, local_tresipuntmarket{{/str}}</a>{{/firstclient}}
+        {{#retry}}
+        <form method="post" action="{{retryurl}}" class="tpm-origin-inline-form">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="action" value="{{retryaction}}">
+            <button type="submit" class="btn btn-secondary">{{#pix}}i/reload, core{{/pix}}{{#str}}origin_setupresult_retry, local_tresipuntmarket{{/str}}</button>
+        </form>
+        {{/retry}}
+        <a class="btn btn-secondary" href="{{summaryurl}}">{{#str}}origin_setupresult_back, local_tresipuntmarket{{/str}}</a>
+    </div>
+</div>

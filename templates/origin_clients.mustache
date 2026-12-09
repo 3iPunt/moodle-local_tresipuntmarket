@@ -1,0 +1,172 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_clients
+
+    Provider › Clients (Prov-Clientes, -vacio, Prov-Movil-clientes): other Moodle sites that see the catalogue, each
+    with its state, what it sees, its last access, its expiry (highlighted from 30 days before) and its launches. A
+    table that turns into cards below 992px. The filters are links and a GET form, so they work with the pagination
+    of the server. Renew and Revoke open their confirmation in a modal (origin_confirm); Suspend asks first and posts
+    the hidden form. Context from output/origin/clients.
+
+    Example context (json):
+    {
+        "empty": false,
+        "haslist": true,
+        "hasrows": true,
+        "rows": [
+            {
+                "id": 1, "name": "Campus Norte", "domain": "norte.example.org",
+                "recordurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1",
+                "badge": {"type": "active", "tone": "ok", "icon": "i/checkedcircle", "label": "Active", "large": false},
+                "state": "active", "sees": "Whole offer (24)", "lastaccess": "2 h ago",
+                "expiry": {"date": "12/11/27", "when": "in 343 days", "tone": "normal", "soon": false, "past": false},
+                "launches": "132",
+                "actions": [
+                    {"label": "Renew token", "icon": "i/reload", "isconfirm": true, "confirm": "{}",
+                        "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&confirm=renew"},
+                    {"label": "Suspend", "icon": "i/lock", "issubmit": true, "name": "suspend", "value": 1,
+                        "ask": {"title": "Suspend «Campus Norte»?", "question": "Nothing is deleted.", "label": "Suspend"} },
+                    {"label": "Revoke", "icon": "t/block", "isconfirm": true, "danger": true, "divider": true,
+                        "confirm": "{}",
+                        "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&confirm=revoke"}
+                ],
+                "hasactions": true,
+                "morelabel": "More actions of Campus Norte",
+                "viewlabel": "See Campus Norte"
+            }
+        ],
+        "chips": [
+            {"state": "", "label": "All", "count": 4, "url": "https://example.org/local/tresipuntmarket/panel/origin_clients.php", "active": true},
+            {"state": "pending", "label": "Waiting for LTI", "count": 1, "url": "https://example.org/local/tresipuntmarket/panel/origin_clients.php?state=pending", "active": false}
+        ],
+        "search": "",
+        "filter": "",
+        "pageurl": "https://example.org/local/tresipuntmarket/panel/origin_clients.php",
+        "newurl": "https://example.org/local/tresipuntmarket/panel/origin_client_new.php",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_clients.php",
+        "sesskey": "abc123",
+        "pagination": "",
+        "emptysteps": [{"n": 1, "text": "Create the client"}, {"n": 2, "text": "Send it the kit"}]
+    }
+}}
+<div class="tpm-origin tpm-origin-clients" data-region="tpm-origin-clients">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}origin_clients_title, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{#str}}origin_clients_intro, local_tresipuntmarket{{/str}}</p>
+        </div>
+        {{#haslist}}
+        <a class="btn btn-primary" href="{{newurl}}">{{#pix}}t/add, core{{/pix}}{{#str}}origin_clients_new, local_tresipuntmarket{{/str}}</a>
+        {{/haslist}}
+    </div>
+
+    {{#empty}}
+    <section class="tpm-panel-empty tpm-origin-empty" aria-labelledby="tpm-origin-clients-empty">
+        <span class="tpm-origin-empty-icon" aria-hidden="true">{{#pix}}i/users, core{{/pix}}</span>
+        <h4 class="tpm-panel-empty-title" id="tpm-origin-clients-empty">{{#str}}origin_summary_empty_title, local_tresipuntmarket{{/str}}</h4>
+        <p class="tpm-panel-muted">{{#str}}origin_clients_empty_desc, local_tresipuntmarket{{/str}}</p>
+        <ol class="tpm-origin-inline-steps" aria-label="{{#str}}origin_clients_empty_how, local_tresipuntmarket{{/str}}">
+            {{#emptysteps}}<li><span class="tpm-origin-step-n" aria-hidden="true">{{n}}</span>{{text}}</li>{{/emptysteps}}
+        </ol>
+        <a class="btn btn-primary" href="{{newurl}}">{{#pix}}t/add, core{{/pix}}{{#str}}origin_clients_first, local_tresipuntmarket{{/str}}</a>
+    </section>
+    {{/empty}}
+
+    {{#haslist}}
+    <div class="tpm-panel-filters">
+        <form method="get" action="{{pageurl}}" class="tpm-panel-filter-search" role="search">
+            <label class="sr-only visually-hidden" for="tpm-origin-clients-q">{{#str}}origin_clients_search, local_tresipuntmarket{{/str}}</label>
+            {{#pix}}i/search, core{{/pix}}
+            <input type="search" class="form-control" id="tpm-origin-clients-q" name="q" value="{{search}}" placeholder="{{#str}}origin_clients_search_placeholder, local_tresipuntmarket{{/str}}">
+            {{#filter}}<input type="hidden" name="state" value="{{filter}}">{{/filter}}
+        </form>
+        <nav class="tpm-panel-filter-chips" aria-label="{{#str}}origin_clients_filter, local_tresipuntmarket{{/str}}">
+            {{#chips}}
+            <a class="tpm-panel-filter-chip tpm-origin-chip" href="{{url}}"{{#active}} aria-current="true"{{/active}}>{{label}} <span class="tpm-panel-muted">{{count}}</span></a>
+            {{/chips}}
+        </nav>
+    </div>
+
+    {{#hasrows}}
+    <form id="tpm-origin-clients-actions" method="post" action="{{actionurl}}" class="d-none">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+    </form>
+    <div class="tpm-panel-table-wrap">
+        <table class="table tpm-panel-table tpm-panel-reflow tpm-origin-table">
+            <caption class="sr-only visually-hidden">{{#str}}origin_clients_caption, local_tresipuntmarket{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}origin_clients_col_client, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_clients_col_state, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_clients_col_sees, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_clients_col_lastaccess, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_clients_col_expires, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col" class="tpm-panel-num">{{#str}}origin_col_launches, local_tresipuntmarket{{/str}}<span class="tpm-origin-th-sub">{{#str}}origin_col_30days, local_tresipuntmarket{{/str}}</span></th>
+                    <th scope="col"><span class="sr-only visually-hidden">{{#str}}actions{{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr data-region="tpm-origin-client-row" data-clientid="{{id}}" data-state="{{state}}">
+                    <td class="tpm-origin-cell-main">
+                        <a class="tpm-origin-rowtitle" href="{{recordurl}}">{{name}}</a>
+                        {{#domain}}<div class="tpm-panel-muted small">{{domain}}</div>{{/domain}}
+                    </td>
+                    <td data-label="{{#str}}origin_clients_col_state, local_tresipuntmarket{{/str}}"><div>{{#badge}}{{> local_tresipuntmarket/origin_badge}}{{/badge}}</div></td>
+                    <td data-label="{{#str}}origin_clients_col_sees, local_tresipuntmarket{{/str}}"><div>{{sees}}</div></td>
+                    <td data-label="{{#str}}origin_clients_col_lastaccess, local_tresipuntmarket{{/str}}"><div>{{lastaccess}}</div></td>
+                    <td data-label="{{#str}}origin_clients_col_expires, local_tresipuntmarket{{/str}}">
+                        <div>{{expiry.date}}{{#expiry.when}}<div class="tpm-origin-when tpm-origin-when-{{expiry.tone}}">{{expiry.when}}</div>{{/expiry.when}}</div>
+                    </td>
+                    <td class="tpm-panel-num" data-label="{{#str}}origin_col_launches30, local_tresipuntmarket{{/str}}"><div>{{launches}}</div></td>
+                    <td class="tpm-panel-cell-actions">
+                        <div class="tpm-panel-actions">
+                            <a class="btn btn-secondary btn-sm" href="{{recordurl}}" aria-label="{{viewlabel}}">{{#str}}origin_clients_view_short, local_tresipuntmarket{{/str}}</a>
+                            {{#hasactions}}
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-secondary btn-sm dropdown-toggle tpm-panel-more" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{morelabel}}">
+                                    {{#pix}}i/moremenu, core{{/pix}}
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
+                                    {{#actions}}
+                                    {{#divider}}<div class="dropdown-divider"></div>{{/divider}}
+                                    {{#isconfirm}}<a class="dropdown-item{{#danger}} tpm-origin-danger{{/danger}}" href="{{url}}" data-action="tpm-origin-confirm" data-confirm="{{confirm}}">{{#pix}}{{icon}}, core{{/pix}}{{label}}</a>{{/isconfirm}}
+                                    {{#issubmit}}<button type="submit" class="dropdown-item" form="tpm-origin-clients-actions" name="{{name}}" value="{{value}}"{{#ask}} data-action="tpm-origin-ask" data-ask-title="{{title}}" data-ask-question="{{question}}" data-ask-label="{{label}}"{{/ask}}>{{#pix}}{{icon}}, core{{/pix}}{{label}}</button>{{/issubmit}}
+                                    {{/actions}}
+                                </div>
+                            </div>
+                            {{/hasactions}}
+                        </div>
+                    </td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    {{{pagination}}}
+    {{/hasrows}}
+    {{^hasrows}}
+    <p class="tpm-origin-nomatch" role="status">{{#str}}origin_clients_nomatch, local_tresipuntmarket{{/str}}</p>
+    {{/hasrows}}
+    {{/haslist}}
+</div>
+{{#js}}
+require(['local_tresipuntmarket/origin_clients'], function(Clients) {
+    Clients.init('[data-region="tpm-origin-clients"]');
+});
+{{/js}}

@@ -1,0 +1,137 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_client_scope
+
+    "What it can see" in the record of a client (Prov-Cliente-alcance): the whole offer or a selection, by categories
+    (the tree of the shared category) and loose courses, with exclusions ("all of Prevention but…"), and the summary
+    "Sees 11 of 24 courses". The boxes post what is seen (cat[] and course[]); origin_client_scope keeps the children
+    with their category and the summary, the loose courses and the exclusions up to date, and searches loose courses
+    among the courses of the offer. Context from output/origin/client_scope.
+
+    Example context (json):
+    {
+        "clientid": 2,
+        "all": false,
+        "selection": true,
+        "offercount": 24,
+        "alllabel": "Whole offer (24 courses)",
+        "categoryname": "Shared courses",
+        "nodes": [
+            {"id": 12, "name": "Prevention", "depth": 0, "checked": true, "mixed": false, "excluded": false,
+                "note": "1 of 1", "collapsed": false, "togglelabel": "Courses of Prevention", "hascontent": true,
+                "courses": [{"id": 101, "name": "Risk prevention at the office", "checked": true, "excluded": false}],
+                "children": []}
+        ],
+        "rootcourses": [],
+        "hasrootcourses": false,
+        "summary": "Sees 11 of 24 courses",
+        "summarydetail": "Categories: 1 · loose courses: 4 · exclusions: 1",
+        "percent": 46,
+        "loose": [{"id": 201, "name": "Effective communication", "parent": "Skills"}],
+        "hasloose": true,
+        "exclusions": [{"type": "course", "id": 102, "name": "Basic first aid", "parent": "Prevention"}],
+        "hasexclusions": true,
+        "coursesjson": "[]",
+        "empty": false,
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php",
+        "cancelurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=2&section=scope",
+        "sesskey": "abc123"
+    }
+}}
+<form method="post" action="{{actionurl}}" class="tpm-origin-card tpm-origin-scope" data-region="tpm-origin-scope" data-courses="{{coursesjson}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="id" value="{{clientid}}">
+    <input type="hidden" name="action" value="scope">
+    <fieldset class="tpm-origin-choice tpm-origin-choice-row">
+        <legend class="tpm-origin-card-title">{{#str}}origin_scope_title, local_tresipuntmarket{{/str}}</legend>
+        <div class="tpm-origin-option">
+            <input type="radio" class="form-check-input" name="scope" value="all" id="tpm-origin-scope-all"{{#all}} checked{{/all}}>
+            <label for="tpm-origin-scope-all">{{alllabel}}</label>
+        </div>
+        <div class="tpm-origin-option">
+            <input type="radio" class="form-check-input" name="scope" value="selection" id="tpm-origin-scope-selection"{{#selection}} checked{{/selection}}>
+            <label for="tpm-origin-scope-selection"><strong>{{#str}}origin_scope_selection, local_tresipuntmarket{{/str}}</strong></label>
+        </div>
+    </fieldset>
+
+    <div class="tpm-origin-scope-panel" data-region="tpm-origin-scope-panel"{{#all}} hidden{{/all}}>
+        <div class="tpm-origin-scope-summary">
+            <div class="tpm-origin-scope-summary-text" role="status">
+                <strong data-region="tpm-origin-scope-summary">{{summary}}</strong>
+                <span class="tpm-panel-muted small" data-region="tpm-origin-scope-detail">{{summarydetail}}</span>
+            </div>
+            <span class="tpm-origin-meter" aria-hidden="true"><span class="tpm-origin-meter-fill" data-region="tpm-origin-scope-meter" style="width: {{percent}}%"></span></span>
+            {{#empty}}<p class="tpm-origin-note tpm-origin-note-warning mb-0" data-region="tpm-origin-scope-empty">{{#pix}}i/warning, core{{/pix}}<span>{{#str}}origin_scope_empty, local_tresipuntmarket{{/str}}</span></p>{{/empty}}
+        </div>
+        <div class="tpm-origin-scope-grid">
+            <fieldset class="tpm-origin-scope-tree">
+                <legend class="tpm-origin-field-label">{{#str}}origin_scope_bycategory, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">· {{#str}}origin_scope_within, local_tresipuntmarket, {{categoryname}}{{/str}}</span></legend>
+                <ul class="tpm-origin-tree">
+                    {{#nodes}}{{> local_tresipuntmarket/origin_client_scope_node}}{{/nodes}}
+                    {{#rootcourses}}
+                    <li class="tpm-origin-tree-item tpm-origin-tree-course" data-type="course" data-id="{{id}}">
+                        <div class="tpm-origin-tree-row">
+                            <span class="tpm-origin-tree-spacer" aria-hidden="true"></span>
+                            <input type="checkbox" class="form-check-input" id="tpm-origin-scope-course-{{id}}" name="course[]" value="{{id}}"{{#checked}} checked{{/checked}} data-region="tpm-origin-tree-box">
+                            <label class="tpm-origin-tree-label" for="tpm-origin-scope-course-{{id}}">{{name}}</label>
+                            <span class="tpm-origin-tree-note" data-region="tpm-origin-tree-note"></span>
+                        </div>
+                    </li>
+                    {{/rootcourses}}
+                </ul>
+            </fieldset>
+            <div class="tpm-origin-scope-side">
+                <div class="tpm-origin-field">
+                    <label class="tpm-origin-field-label" for="tpm-origin-scope-search">{{#str}}origin_scope_loose, local_tresipuntmarket{{/str}}</label>
+                    <ul class="tpm-origin-chips" data-region="tpm-origin-scope-loose" aria-label="{{#str}}origin_scope_loose, local_tresipuntmarket{{/str}}">
+                        {{#loose}}
+                        <li class="tpm-origin-chipitem" data-id="{{id}}">{{name}} <span class="tpm-panel-muted">· {{parent}}</span>
+                            <button type="button" class="tpm-origin-chip-remove" data-action="tpm-origin-scope-uncheck" data-id="{{id}}" aria-label="{{#str}}origin_scope_remove, local_tresipuntmarket, {{name}}{{/str}}">{{#pix}}e/cancel, core{{/pix}}</button>
+                        </li>
+                        {{/loose}}
+                    </ul>
+                    <div class="tpm-origin-combo" data-region="tpm-origin-scope-combo">
+                        <input type="text" class="form-control" id="tpm-origin-scope-search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="tpm-origin-scope-options" autocomplete="off" placeholder="{{#str}}origin_scope_search, local_tresipuntmarket{{/str}}">
+                        <ul class="tpm-origin-combo-list" id="tpm-origin-scope-options" role="listbox" aria-label="{{#str}}origin_scope_loose, local_tresipuntmarket{{/str}}" hidden></ul>
+                    </div>
+                </div>
+                <div class="tpm-origin-field">
+                    <span class="tpm-origin-field-label" id="tpm-origin-scope-exclusions-label">{{#str}}origin_scope_exclusions, local_tresipuntmarket{{/str}}</span>
+                    <ul class="tpm-origin-exclusions" data-region="tpm-origin-scope-exclusions" aria-labelledby="tpm-origin-scope-exclusions-label">
+                        {{#exclusions}}
+                        <li data-type="{{type}}" data-id="{{id}}"><span>«{{name}}» {{#parent}}<span class="tpm-panel-muted">· {{parent}}</span>{{/parent}}</span>
+                            <button type="button" class="btn btn-link btn-sm" data-action="tpm-origin-scope-check" data-type="{{type}}" data-id="{{id}}">{{#str}}origin_scope_unexclude, local_tresipuntmarket{{/str}}</button>
+                        </li>
+                        {{/exclusions}}
+                    </ul>
+                    <span class="tpm-panel-muted small">{{#str}}origin_scope_exclusions_help, local_tresipuntmarket{{/str}}</span>
+                </div>
+                <p class="tpm-panel-muted small mb-0">{{#str}}origin_scope_future, local_tresipuntmarket{{/str}}</p>
+            </div>
+        </div>
+    </div>
+    <div class="tpm-origin-actions">
+        <button type="submit" class="btn btn-primary">{{#str}}savechanges{{/str}}</button>
+        <a class="btn btn-secondary" href="{{cancelurl}}">{{#str}}cancel{{/str}}</a>
+    </div>
+</form>
+{{#js}}
+require(['local_tresipuntmarket/origin_client_scope'], function(Scope) {
+    Scope.init('[data-region="tpm-origin-scope"]');
+});
+{{/js}}

@@ -153,6 +153,18 @@ abstract class provider {
     }
 
     /**
+     * Forget what this connector keeps of a catalogue that no longer exists (its own settings, for example).
+     *
+     * catalog_manager::delete() calls it once the catalogue and what the host keeps of it are deleted. By default the
+     * connector keeps nothing of its own.
+     *
+     * @param int $catalogid Id the deleted catalogue had
+     * @return void
+     */
+    public static function on_catalog_deleted(int $catalogid): void {
+    }
+
+    /**
      * Catalogue this instance serves.
      *
      * @return catalog

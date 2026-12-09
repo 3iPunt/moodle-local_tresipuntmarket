@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tresipuntmarket_moodle';  // Full component name.
-$plugin->version   = 2026120200;                // Plugin version (YYYYMMDDXX).
+$plugin->version   = 2026120400;                // Plugin version (YYYYMMDDXX).
 $plugin->requires  = 2024100705;                // Requires this Moodle version (4.5).
 $plugin->supported = [405, 503];                // Supported Moodle branches, the same as Tresipunt Market.
 $plugin->maturity  = MATURITY_STABLE;           // Development maturity.
 $plugin->release   = '2.0.0';                   // Travels with Tresipunt Market: same release.
 $plugin->dependencies = [
-    'local_tresipuntmarket' => 2026120202, // Host 2.0.0: catalogues, LTI parameters, import types and the duration range.
+    'local_tresipuntmarket' => 2026120401, // Host 2.0.0: catalogues, LTI parameters, import types and the duration range.
 ];

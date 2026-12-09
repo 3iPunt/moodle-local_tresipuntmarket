@@ -26,12 +26,21 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['catalog_desc'] = 'Cursos de otro sitio Moodle. Se conecta con un token de servicio web de ese sitio y abre cada curso desde allí, así el alumnado lo hace sin salir de este sitio.';
+$string['check_remotestatus'] = 'Acceso de este sitio al Moodle de {$a}';
+$string['check_remotestatus_expired'] = 'El acceso de este sitio al sitio remoto caducó el {$a}: pide a su administrador que lo renueve y escribe el token nuevo en el catálogo.';
+$string['check_remotestatus_expiring'] = 'El acceso de este sitio al sitio remoto caduca el {$a->date} ({$a->days} días): pide a su administrador que lo renueve y escribe el token nuevo en el catálogo.';
+$string['check_remotestatus_frames'] = 'El catálogo abre los cursos dentro de la página, pero el sitio remoto no permite incrustar en marcos: cada curso muestra un enlace para abrirlo en una ventana nueva.';
+$string['check_remotestatus_help'] = 'Según la última prueba de conexión del catálogo. Para renovar el acceso, el administrador del sitio remoto lo renueva en Proveedor de catálogo › Clientes y te da el token nuevo. Para los marcos, abre los cursos en una ventana nueva («Cómo se abren los cursos», en el catálogo) o pide al sitio remoto que permita incrustar en marcos.';
+$string['check_remotestatus_none'] = 'Aún no hay nada que comprobar: prueba la conexión del catálogo. Un sitio remoto anterior al proveedor de catálogo no lo dice.';
+$string['check_remotestatus_ok'] = 'El acceso de este sitio no caduca pronto y los cursos se abren como pide el catálogo. Última prueba: {$a}.';
+$string['check_remotestatus_problem'] = 'El acceso al Moodle remoto necesita atención';
 $string['check_remotetool'] = 'La herramienta LTI de {$a} abre su sitio Moodle';
 $string['check_remotetool_help'] = 'En el sitio remoto, publica los cursos con la inscripción LTI y registra este sitio en Administración del sitio › Extensiones › Matriculaciones › Publicar como herramienta LTI › Registro de herramientas. Después, aquí, elige en el catálogo la herramienta LTI que ha creado ese registro. La URL de la herramienta tiene que ser {$a}.';
 $string['check_remotetool_notool'] = 'El catálogo aún no tiene herramienta LTI.';
 $string['check_remotetool_ok'] = 'La herramienta LTI {$a->tool} abre {$a->url}.';
 $string['check_remotetool_other'] = 'La herramienta LTI {$a->tool} abre {$a->toolurl}, no {$a->url}: los cursos de este catálogo se abrirían en otro sitio.';
 $string['check_remotetool_problem'] = 'La herramienta LTI del catálogo no abre su sitio Moodle';
+$string['connection_note_expiry'] = 'El acceso de este sitio caduca el {$a->date} ({$a->days} días): pide al administrador del sitio remoto que lo renueve y escribe aquí el token nuevo.';
 $string['connection_note_forcelogin'] = 'El sitio remoto exige identificarse para ver cualquier cosa, así que las imágenes de los cursos no se verán ni se copiarán.';
 $string['connection_note_frames'] = 'El sitio remoto no se puede incrustar en marcos, así que cada curso se abre desde un enlace «Abrir herramienta». Activa allí «Permitir incrustar en marcos» (Administración del sitio › General › Seguridad › Seguridad HTTP).';
 $string['connection_note_invalid'] = '{$a} cursos tienen en el campo un valor que no es un UUID, así que se dejan fuera.';
@@ -55,6 +64,11 @@ $string['error_notconfigured'] = 'El catálogo no tiene URL o token. Escríbelos
 $string['error_notjson'] = 'La respuesta de {$a} no es la de los servicios web de Moodle. Revisa la URL: la dirección del sitio, sin /login ni /my.';
 $string['error_permission'] = 'Al usuario del token le falta un permiso en el sitio remoto: {$a}';
 $string['error_remote'] = 'El sitio remoto ha respondido con un error: {$a}';
+$string['error_remote_client_expired'] = 'El acceso de este sitio al sitio remoto ha caducado. Pide a su administrador que lo renueve y escribe aquí el token nuevo.';
+$string['error_remote_client_pending'] = 'El sitio remoto espera el registro LTI de este sitio. Abre la URL de registro del kit de acceso en Administración del sitio › Extensiones › Módulos de actividad › Herramienta externa › Gestionar herramientas, o pide a su administrador una nueva si ya no funciona.';
+$string['error_remote_client_revoked'] = 'El sitio remoto ha revocado el acceso de este sitio. Pide a su administrador un acceso nuevo.';
+$string['error_remote_client_suspended'] = 'El sitio remoto ha suspendido el acceso de este sitio. Pide a su administrador que lo reactive.';
+$string['error_remote_clientinactive'] = 'El sitio remoto no deja ahora a este sitio leer su catálogo: {$a}';
 $string['error_remote_lti'] = 'El sitio remoto tiene desactivada la inscripción LTI o la autenticación LTI, así que sus cursos no se pueden abrir desde aquí. Activa las dos allí, en Administración del sitio › Extensiones › Matriculaciones y › Autenticación.';
 $string['error_remote_nocategory'] = 'El sitio remoto comparte sus cursos, pero no tiene categoría elegida o ya no existe. Elígela allí, en los ajustes de Tresipunt Market › Compartir mis cursos.';
 $string['error_remote_notsharing'] = 'El sitio remoto no comparte sus cursos. Activa allí Compartir mis cursos, en los ajustes de Tresipunt Market.';

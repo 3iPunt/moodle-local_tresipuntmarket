@@ -53,6 +53,35 @@ class share {
     /** @var string Short name of that external service (db/services.php). */
     public const SERVICE_SHORTNAME = 'local_tresipuntmarket';
 
+    /** @var int First version with the tables of the catalogue provider (its step in db/upgrade.php). */
+    public const ORIGIN_VERSION = 2026120401;
+
+    /**
+     * Whether the upgrade that installs the catalogue provider has run, so its tables exist.
+     *
+     * Between deploying the code and running the upgrade they do not, and what runs on every request (the LTI gate,
+     * the navigation, the services) must go on as before. It reads the version of the plugin, which Moodle keeps in its
+     * cache of the settings: no query about the structure of the database on each request.
+     *
+     * @return bool
+     */
+    public static function is_origin_installed(): bool {
+        return (int)get_config(self::COMPONENT, 'version') >= self::ORIGIN_VERSION;
+    }
+
+    /**
+     * A name as plain text for whatever escapes it (a template, s()): formatted (filters, tags stripped) but not
+     * escaped, and without decoding the entities typed in it. "&lt;b&gt;" stays as typed, so it never turns into
+     * markup, not even where JavaScript takes the text as HTML; "A & B" and "Excel > Advanced" stay as they are.
+     *
+     * @param string $text Text as stored, not formatted
+     * @param context $context Context of the filters
+     * @return string
+     */
+    public static function format_plain(string $text, context $context): string {
+        return trim(strip_tags(format_string($text, true, ['context' => $context, 'escape' => false])));
+    }
+
     /**
      * Whether "Share my courses" is on.
      *

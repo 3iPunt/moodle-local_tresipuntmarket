@@ -27,7 +27,8 @@ use local_tresipuntmarket\local\origin\published_courses;
  * Origin service: shared courses by the UUID of their LTI tool.
  *
  * The site that imports a course asks for it again before creating it, so it uses what is shared now: a course
- * hidden, moved out of the shared category or no longer published is left out.
+ * hidden, moved out of the shared category or no longer published is left out, and so is a course out of the scope of
+ * the client of the token (origin_search_courses::get_client_filter()).
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -57,8 +58,9 @@ class origin_get_courses extends external_api {
     public static function execute(array $uuids): array {
         $params = self::validate_parameters(self::execute_parameters(), ['uuids' => $uuids]);
         $category = origin_search_courses::require_origin();
+        $filter = origin_search_courses::get_client_filter();
 
-        $courses = (new published_courses($category))->get_by_uuids($params['uuids']);
+        $courses = (new published_courses($category, $filter))->get_by_uuids($params['uuids']);
         return ['courses' => array_map(static fn($course) => (array)$course, $courses)];
     }
 

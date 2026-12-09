@@ -2,3 +2,6 @@
 cart_item.mustache
 deploy_item.mustache
 import_item.mustache
+# A node of the tree of "What it can see", rendered inside the <ul> of origin_client_scope, whose example context
+# includes one: its HTML is validated there.
+origin_client_scope_node.mustache

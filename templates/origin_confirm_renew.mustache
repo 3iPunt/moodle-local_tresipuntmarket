@@ -1,0 +1,76 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_confirm_renew
+
+    Confirmation to renew the token of a client (Prov-Confirmar-renovar): the client will have to change it in its
+    catalogue, and the current one keeps working some days (7 by default, Decision 7) or stops right now. A plain
+    form that posts to the page of the client, so the new kit is drawn in the response of that POST. In a core/modal
+    (origin_confirm) Cancel closes it; without JavaScript it goes back. Context from output/origin/confirm.
+
+    Example context (json):
+    {
+        "type": "renew",
+        "uniqid": "tpm-origin-renew-1",
+        "clientid": 1,
+        "clientname": "Campus Norte",
+        "title": "Renew the token of «Campus Norte»?",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php",
+        "cancelurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1",
+        "sesskey": "abc123",
+        "formid": "0123456789abcdef0123456789abcdef",
+        "graceoptions": [
+            {"value": 1, "label": "1 day", "selected": false},
+            {"value": 7, "label": "7 days", "selected": true},
+            {"value": 15, "label": "15 days", "selected": false},
+            {"value": 30, "label": "30 days", "selected": false}
+        ]
+    }
+}}
+<form method="post" action="{{actionurl}}" class="tpm-origin-modal tpm-origin-confirm" data-region="tpm-origin-confirm-renew">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="id" value="{{clientid}}">
+    <input type="hidden" name="action" value="renew">
+    {{#formid}}<input type="hidden" name="formid" value="{{formid}}">{{/formid}}
+    <p>{{#str}}origin_confirm_renew_intro, local_tresipuntmarket{{/str}}</p>
+    <fieldset class="tpm-origin-choice">
+        <legend class="tpm-origin-field-label">{{#str}}origin_confirm_renew_when, local_tresipuntmarket{{/str}}</legend>
+        <div class="tpm-origin-option">
+            <input type="radio" class="form-check-input" name="gracemode" value="later" id="{{uniqid}}-later" checked aria-describedby="{{uniqid}}-later-desc">
+            <div class="tpm-origin-option-body">
+                <span class="tpm-origin-option-inline">
+                    <label for="{{uniqid}}-later"><strong>{{#str}}origin_confirm_renew_later, local_tresipuntmarket{{/str}}</strong></label>
+                    <select class="custom-select form-select tpm-origin-select-inline" name="gracedays" aria-label="{{#str}}origin_confirm_renew_days_label, local_tresipuntmarket{{/str}}" data-region="tpm-origin-grace-days">
+                        {{#graceoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/graceoptions}}
+                    </select>
+                </span>
+                <span class="tpm-panel-muted small" id="{{uniqid}}-later-desc">{{#str}}origin_confirm_renew_later_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+        </div>
+        <div class="tpm-origin-option">
+            <input type="radio" class="form-check-input" name="gracemode" value="now" id="{{uniqid}}-now" aria-describedby="{{uniqid}}-now-desc">
+            <div class="tpm-origin-option-body">
+                <label for="{{uniqid}}-now"><strong>{{#str}}origin_confirm_renew_now, local_tresipuntmarket{{/str}}</strong></label>
+                <span class="tpm-panel-muted small" id="{{uniqid}}-now-desc">{{#str}}origin_confirm_renew_now_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+        </div>
+    </fieldset>
+    <div class="tpm-origin-confirm-buttons">
+        <a class="btn btn-secondary" href="{{cancelurl}}" data-action="hide">{{#str}}cancel{{/str}}</a>
+        <button type="submit" class="btn btn-primary">{{#pix}}i/reload, core{{/pix}}{{#str}}origin_confirm_renew_submit, local_tresipuntmarket{{/str}}</button>
+    </div>
+</form>

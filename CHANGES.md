@@ -2,10 +2,10 @@
 
 All notable changes to this plugin are documented here.
 
-## 2.0.0 — 2026-12-02 (`2026120202`)
+## 2.0.0 — 2026-12-04 (`2026120401`)
 
 Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
-`tresipuntmarket_moodle` 2.0.0 (`2026120200`).
+`tresipuntmarket_moodle` 2.0.0 (`2026120400`).
 
 ### Added
 
@@ -21,10 +21,10 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   log, Audit, Settings and Health, and the guide «How does Tresipunt Market
   work?».
 - **Health** — status checks with the Check API, also in Reports › System
-  status: permissions, error log cleanup, cron, Share my courses and, per active
-  catalogue, connection, LTI tool (with a map of which value goes from one site
-  to the other), recent errors and the connector's own checks. Each problem has
-  «Fix» and «How to fix it»; «Check now» tests every active catalogue.
+  status: permissions, error log cleanup, cron and, per active catalogue,
+  connection, LTI tool (with a map of which value goes from one site to the
+  other), recent errors and the connector's own checks. Each problem has «Fix»
+  and «How to fix it»; «Check now» tests every active catalogue.
 - **Usage** — courses imported per catalogue, most used contents and last
   imports, by period, with download. New table `local_tresipuntmarket_import`.
 - **Error log** — new table `local_tresipuntmarket_errorlog` (connection,
@@ -38,18 +38,105 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   not emptied from the panel.
 - **Events** — `catalog_created`, `catalog_updated`, `catalog_deleted`,
   `catalog_connection_tested`, `course_imported`, `import_failed` and
-  `errorlog_cleared`.
+  `errorlog_cleared`; for the catalogue provider, `site_prepared`,
+  `site_repaired`, `client_created`, `client_updated`, `client_scope_updated`,
+  `client_token_renewed`, `client_suspended`, `client_reactivated`,
+  `client_revoked`, `client_registration_regenerated`, `course_prepared`,
+  `course_offered` and `course_withdrawn`, all of them in the Audit and none
+  with a token.
 - **Moodle connector** (`tresipuntmarket_moodle`, in `provider/moodle/`) — other
   Moodle sites as catalogues, in two modes: *Tresipunt Market in the remote site*
   and *Only Moodle core* (UUID in a course custom field). «Test connection» says
   what to fix and where, and a Health check confirms that the LTI tool launches
   the remote site. It imports whole courses as single activity courses.
+- **Moodle connector and catalogue provider** — «Test connection» warns when
+  the token expires in less than 30 days and, when the provider has suspended,
+  revoked or let the access expire, says so in the language of this site. The
+  name, short description and colour of the provider fill in those of a new
+  catalogue when they are empty. A Health check warns when the catalogue opens
+  embedded and the provider does not allow frame embedding, and when the token
+  is about to expire. A provider older than this version says none of this,
+  and nothing changes.
 - **Share my courses** — the site as a catalogue for other sites: settings
   `share_enabled` and `share_category`, the web service «Tresipunt Market» with
   `local_tresipuntmarket_origin_get_status`, `_origin_search_courses` and
-  `_origin_get_courses`, the capability `local/tresipuntmarket:consume`, the list
-  of the service's tokens with «Revoke» (never their value), and a «Coming soon»
-  card for the course shop.
+  `_origin_get_courses`, and the capability `local/tresipuntmarket:consume`. It
+  is set up and managed from the **Catalogue provider**.
+- **Catalogue provider** — the site offers its courses to other Moodle sites
+  and manages each client without knowing about web services, roles, tokens or
+  LTI. A switch under the title of the panel goes from **Your catalogues** to
+  **Catalogue provider**, with the tabs Summary, Clients, Offered courses,
+  Settings and Health. New capability `local/tresipuntmarket:manageprovider`
+  (`RISK_CONFIG` and `RISK_PERSONAL`, no archetype). It belongs to the whole
+  site: a tenant administrator of Workplace does not get it.
+- **Prepare this site** and **Review and repair the settings** — a page lists
+  only what is missing and what changes on the whole site, and does it all on
+  confirmation: web services, REST, the service «Tresipunt Market», *Publish as
+  LTI tool*, the LTI authentication, the role «Tresipunt Market · Client site»
+  (`local/tresipuntmarket:consume` and `webservice/rest:use`, no archetype), the
+  shared category (an existing one or a new one), *Share my courses* and the
+  course custom field `tmarket_duration`. Optional: *Allow frame embedding* and
+  publishing the visible courses of the category. What is fine is left alone, a
+  step that fails does not stop the others, and each change goes to the Audit
+  and to Moodle's config changes report. It needs `moodle/site:config`.
+- **Clients with a kit and an expiry** — a list with the state of each client
+  (active, pending LTI registration, suspended, expired or revoked), what it
+  sees, last access and expiry, as cards on a phone. **New client**, in three
+  steps: who it is, its access (a new service user or an existing one; expiry
+  of 3, 6, 12 or 24 months or none, 12 by default; IP restriction) and the
+  **kit** with the site address, the token and the LTI registration URL, to
+  copy and send. The token is shown only then, and reloading the page does not
+  create the client again: Market keeps its last 4 characters. A new service
+  user has no password that can be used; choosing an existing one asks for
+  *Change site configuration*. The record of each client has its access, what it sees, its LTI
+  connection and its activity, with **Renew token** (the previous one keeps
+  working 0 to 30 days, 7 by default), **Suspend**, **Reactivate** and
+  **Revoke** (typing its name). Renewing keeps the IP restriction. Revoking
+  deletes its tokens and takes the role of the client sites from its user,
+  never a complete LTI registration, which would unenrol its learners. A
+  suspended, expired or revoked client cannot launch the courses, nor any client
+  a course it does not see. New tables
+  `local_tresipuntmarket_client` and `local_tresipuntmarket_client_scope`.
+- **What each client sees** — the whole offer, or a selection of categories
+  (with their subcategories) and courses, with exclusions inside an included
+  category. The origin services answer each client with what it sees; a token
+  created by hand, without a client, still sees the whole offer.
+- **Offered courses** — a traffic light per course with what keeps it out of
+  the catalogue (hidden, not published, publication off or out of its dates)
+  and what makes it worse (no duration, image, summary, language or
+  activities), and how many active clients see it. **Prepare**, for one course
+  or several, publishes it as LTI 1.3 with the values of the settings, makes it
+  visible and sets its duration and language; **Offer** and **Withdraw** turn
+  its publication on and off and never delete it, so the UUID is kept and what
+  the clients imported opens again. **Offer in the catalogue**, in the *More*
+  menu of the course, does the same from the course.
+- **Provider settings** — expiry of the tokens and its warning, days without
+  activity, publication of the courses (roles, learner accounts, grades and
+  enrolments), the shared category (with a warning of how many offered courses
+  and active clients a change affects) and the identity that the client sites
+  get: name, short description and colour with an AA contrast preview.
+- **Provider health** — settings of the site, the role of the clients (also
+  that every user with `:consume` has `webservice/rest:use`), frame embedding,
+  offered courses that are not ready, clients (expired or about to expire,
+  pending LTI registration, without activity, with an empty selection, tokens
+  of the service without a client) and the LTI tasks of grades and members,
+  with the cron. Also in Reports › System status.
+- **Launches of inactive clients are stopped** — the learners of a suspended,
+  expired or revoked client can no longer open its courses, with a message that
+  says why; reactivating or renewing opens them again. Nothing is deleted.
+- **Expiry warning** — before the access of a client expires, the
+  administrators (or the users chosen) get a message, once per token (daily
+  task `notify_client_expiry`, message `clientexpiry`).
+- **Web services of the provider** — for its pages,
+  `local_tresipuntmarket_origin_scope_courses` and
+  `local_tresipuntmarket_origin_category_impact` (AJAX, `:manageprovider`).
+  `local_tresipuntmarket_origin_get_status` adds `client` (state, expiry of the
+  token and scope) and `identity` (name, description and colour), both
+  optional, and counts the courses that the client of the token sees.
+- **Privacy** — the clients are declared through the Privacy API: their service
+  user, contact and who changed them last, exported without the token. When
+  the service user is deleted, the client is revoked and keeps neither the user
+  nor the contact.
 - **How the courses open**, per catalogue (`launchcontainer`): as the LTI tool
   says, new window or embedded in the course page. Applied to the activity on
   import; teachers can change it later.
@@ -110,6 +197,9 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   search by duration in seconds (`null` if the connector cannot filter by
   duration) instead of labelled options, and `search_filter` carries a
   `duration_range` (`matches_duration()`, `without_duration()`).
+- Connectors: `on_catalog_deleted()` (optional, static) forgets what the
+  connector keeps of a deleted catalogue. The Moodle connector deletes there
+  what the origin said in the last connection test.
 - Origin service `local_tresipuntmarket_origin_search_courses`: optional
   `durationmin` and `durationmax`, and `durations` in the answer. The Moodle
   connector sends them only when a duration is chosen; an origin site older
@@ -117,8 +207,9 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   and the filter is not offered.
 - Contents are identified as `<catalogid>:<contentid>`, and the content web
   services take the catalogue (`catalogid`).
-- Settings grouped in sections (Catalogue, Completion, Import, Error log, Share
-  my courses) with clearer names; *Available formats* is a list of checkboxes.
+- Settings grouped in sections (Catalogue, Completion, Import and Error log)
+  with clearer names; *Available formats* is a list of checkboxes. *Share my
+  courses* is in the Provider settings.
 - *Passing grade* is out of 100, as the imported activity is graded: 50 by
   default (it was 5), and values above 100 are rejected.
 - `version.php` declares Moodle 4.5 – 5.3 as supported (it was 4.5 – 5.1), also

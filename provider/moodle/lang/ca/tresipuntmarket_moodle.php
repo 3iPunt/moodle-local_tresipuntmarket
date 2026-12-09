@@ -26,12 +26,21 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['catalog_desc'] = 'Cursos d\'un altre lloc Moodle. Es connecta amb un token de servei web d\'aquell lloc i obre cada curs des d\'allà, així l\'alumnat el fa sense sortir d\'aquest lloc.';
+$string['check_remotestatus'] = 'Accés d\'aquest lloc al Moodle de {$a}';
+$string['check_remotestatus_expired'] = 'L\'accés d\'aquest lloc al lloc remot va caducar el {$a}: demana al seu administrador que el renovi i escriu el token nou al catàleg.';
+$string['check_remotestatus_expiring'] = 'L\'accés d\'aquest lloc al lloc remot caduca el {$a->date} ({$a->days} dies): demana al seu administrador que el renovi i escriu el token nou al catàleg.';
+$string['check_remotestatus_frames'] = 'El catàleg obre els cursos dins de la pàgina, però el lloc remot no permet incrustar en marcs: cada curs mostra un enllaç per obrir-lo en una finestra nova.';
+$string['check_remotestatus_help'] = 'Segons l\'última prova de connexió del catàleg. Per renovar l\'accés, l\'administrador del lloc remot el renova a Proveïdor de catàleg › Clients i et dona el token nou. Per als marcs, obre els cursos en una finestra nova («Com s\'obren els cursos», al catàleg) o demana al lloc remot que permeti incrustar en marcs.';
+$string['check_remotestatus_none'] = 'Encara no hi ha res a comprovar: prova la connexió del catàleg. Un lloc remot anterior al proveïdor de catàleg no ho diu.';
+$string['check_remotestatus_ok'] = 'L\'accés d\'aquest lloc no caduca aviat i els cursos s\'obren com demana el catàleg. Última prova: {$a}.';
+$string['check_remotestatus_problem'] = 'L\'accés al Moodle remot necessita atenció';
 $string['check_remotetool'] = 'L\'eina LTI de {$a} obre el seu lloc Moodle';
 $string['check_remotetool_help'] = 'Al lloc remot, publica els cursos amb la inscripció LTI i registra aquest lloc a Administració del lloc › Connectors › Inscripcions › Publica com a eina LTI › Registre d\'eines. Després, aquí, tria al catàleg l\'eina LTI que ha creat aquest registre. L\'URL de l\'eina ha de ser {$a}.';
 $string['check_remotetool_notool'] = 'El catàleg encara no té eina LTI.';
 $string['check_remotetool_ok'] = 'L\'eina LTI {$a->tool} obre {$a->url}.';
 $string['check_remotetool_other'] = 'L\'eina LTI {$a->tool} obre {$a->toolurl}, no {$a->url}: els cursos d\'aquest catàleg s\'obririen en un altre lloc.';
 $string['check_remotetool_problem'] = 'L\'eina LTI del catàleg no obre el seu lloc Moodle';
+$string['connection_note_expiry'] = 'L\'accés d\'aquest lloc caduca el {$a->date} ({$a->days} dies): demana a l\'administrador del lloc remot que el renovi i escriu-hi el token nou.';
 $string['connection_note_forcelogin'] = 'El lloc remot exigeix identificar-se per veure qualsevol cosa, així que les imatges dels cursos no es veuran ni es copiaran.';
 $string['connection_note_frames'] = 'El lloc remot no es pot incrustar en marcs, així que cada curs s\'obre des d\'un enllaç «Obre l\'eina». Activa-hi «Permet incrustar en marcs» (Administració del lloc › General › Seguretat › Seguretat HTTP).';
 $string['connection_note_invalid'] = '{$a} cursos tenen al camp un valor que no és un UUID, així que es deixen fora.';
@@ -55,6 +64,11 @@ $string['error_notconfigured'] = 'El catàleg no té URL o token. Escriu-los als
 $string['error_notjson'] = 'La resposta de {$a} no és la dels serveis web de Moodle. Revisa l\'URL: l\'adreça del lloc, sense /login ni /my.';
 $string['error_permission'] = 'A l\'usuari del token li falta un permís al lloc remot: {$a}';
 $string['error_remote'] = 'El lloc remot ha respost amb un error: {$a}';
+$string['error_remote_client_expired'] = 'L\'accés d\'aquest lloc al lloc remot ha caducat. Demana al seu administrador que el renovi i escriu-hi el token nou.';
+$string['error_remote_client_pending'] = 'El lloc remot espera el registre LTI d\'aquest lloc. Obre l\'URL de registre del kit d\'accés a Administració del lloc › Extensions › Mòduls d\'activitat › Eina externa › Gestiona les eines, o demana al seu administrador una de nova si ja no funciona.';
+$string['error_remote_client_revoked'] = 'El lloc remot ha revocat l\'accés d\'aquest lloc. Demana al seu administrador un accés nou.';
+$string['error_remote_client_suspended'] = 'El lloc remot ha suspès l\'accés d\'aquest lloc. Demana al seu administrador que el reactivi.';
+$string['error_remote_clientinactive'] = 'El lloc remot ara no deixa aquest lloc llegir el seu catàleg: {$a}';
 $string['error_remote_lti'] = 'El lloc remot té desactivada la inscripció LTI o l\'autenticació LTI, així que els seus cursos no es poden obrir des d\'aquí. Activa-les totes dues allà, a Administració del lloc › Connectors › Inscripcions i › Autenticació.';
 $string['error_remote_nocategory'] = 'El lloc remot comparteix els seus cursos, però no té cap categoria triada o ja no existeix. Tria-la allà, als ajustos de Tresipunt Market › Comparteix els meus cursos.';
 $string['error_remote_notsharing'] = 'El lloc remot no comparteix els seus cursos. Activa-hi Comparteix els meus cursos, als ajustos de Tresipunt Market.';

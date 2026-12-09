@@ -1,0 +1,171 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_summary
+
+    Provider › Summary (Prov-Resumen and its states -sin-preparar and -sin-clientes): whether the site is ready to
+    share, the figures and what needs attention. Not prepared, the state fills the page with what being a provider is
+    and "Prepare this site" (only with moodle/site:config; without it, a note). Context from output/origin/summary.
+
+    Example context (json):
+    {
+        "prepared": true,
+        "notprepared": false,
+        "noclients": false,
+        "normal": true,
+        "intro": "How what you share is going and what needs your attention.",
+        "cansetup": true,
+        "hero": [
+            {"n": 1, "first": true, "title": "Prepare this site, once", "text": "What is needed is turned on."},
+            {"n": 2, "first": false, "title": "Create a client for each Moodle", "text": "It gives you a kit."}
+        ],
+        "missingtitle": "4 things missing to share",
+        "missing": ["That other Moodle sites can read your catalogue"],
+        "hasmissing": true,
+        "status": {"title": "Ready to share", "text": "1 active client and 24 offered courses. Checked 04/12/26, 10:42."},
+        "figures": [
+            {"label": "Active clients", "value": "1", "sub": "Of 4: 1 waiting for LTI registration", "url": ""},
+            {"label": "Offered courses", "value": "24", "sub": "3 not ready",
+                "url": "https://example.org/local/tresipuntmarket/panel/origin_courses.php"}
+        ],
+        "attention": {
+            "count": 2,
+            "items": [
+                {"type": "expired", "severity": "error", "iserror": true, "severitylabel": "Error",
+                    "title": "«Instituto Oeste» cannot get in: its access expired",
+                    "detail": "Expired on 01/12/26.", "actionlabel": "Renew",
+                    "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=4", "primary": true},
+                {"type": "inactive", "severity": "info", "isinfo": true, "severitylabel": "Information",
+                    "title": "«Instituto Oeste» has had no activity for 98 days", "detail": "Last access: 28/08/26.",
+                    "actionlabel": "See client",
+                    "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=4", "primary": false}
+            ],
+            "hasmore": false,
+            "moreurl": "https://example.org/local/tresipuntmarket/panel/origin_health.php"
+        },
+        "setupurl": "https://example.org/local/tresipuntmarket/panel/origin_setup.php",
+        "repairurl": "https://example.org/local/tresipuntmarket/panel/origin_setup.php?mode=repair",
+        "newclienturl": "https://example.org/local/tresipuntmarket/panel/origin_client_new.php",
+        "coursesurl": "https://example.org/local/tresipuntmarket/panel/origin_courses.php"
+    }
+}}
+<div class="tpm-origin tpm-origin-summary" data-region="tpm-origin-summary">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}origin_summary_title, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{intro}}</p>
+        </div>
+        {{#prepared}}
+        <div class="tpm-origin-head-actions">
+            <a class="btn btn-secondary" href="{{coursesurl}}">{{#str}}origin_summary_offercourses, local_tresipuntmarket{{/str}}</a>
+            <a class="btn btn-primary" href="{{newclienturl}}">{{#pix}}t/add, core{{/pix}}{{#str}}origin_clients_new, local_tresipuntmarket{{/str}}</a>
+        </div>
+        {{/prepared}}
+    </div>
+
+    {{#notprepared}}
+    <div class="tpm-origin-hero">
+        <section class="tpm-origin-card tpm-origin-hero-what" aria-labelledby="tpm-origin-hero-title">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-hero-title">{{#str}}origin_summary_hero_title, local_tresipuntmarket{{/str}}</h4>
+            <p>{{#str}}origin_summary_hero_desc, local_tresipuntmarket{{/str}}</p>
+            <ol class="tpm-origin-steps">
+                {{#hero}}
+                <li class="tpm-origin-step{{#first}} tpm-origin-step-current{{/first}}">
+                    <span class="tpm-origin-step-n" aria-hidden="true">{{n}}</span>
+                    <span class="tpm-origin-step-text"><strong>{{title}}</strong><span class="tpm-panel-muted">{{text}}</span></span>
+                </li>
+                {{/hero}}
+            </ol>
+        </section>
+        <section class="tpm-origin-card tpm-origin-hero-missing" aria-labelledby="tpm-origin-missing-title">
+            <div class="tpm-origin-card-head">
+                <span class="tpm-origin-icon-plate tpm-origin-tone-warning" aria-hidden="true">{{#pix}}i/warning, core{{/pix}}</span>
+                <h4 class="tpm-origin-card-title" id="tpm-origin-missing-title">{{missingtitle}}</h4>
+            </div>
+            {{#hasmissing}}
+            <ul class="tpm-origin-missing">
+                {{#missing}}<li>{{.}}</li>{{/missing}}
+            </ul>
+            {{/hasmissing}}
+            {{#cansetup}}
+            <a class="btn btn-primary tpm-origin-wide" href="{{setupurl}}">{{#pix}}i/settings, core{{/pix}}{{#str}}origin_setup_prepare, local_tresipuntmarket{{/str}}</a>
+            <p class="tpm-panel-muted small mb-0">{{#str}}origin_summary_prepare_note, local_tresipuntmarket{{/str}}</p>
+            {{/cansetup}}
+            {{^cansetup}}
+            <p class="tpm-origin-note mb-0">{{#pix}}i/info, core{{/pix}}<span>{{#str}}origin_setup_nopermission, local_tresipuntmarket{{/str}}</span></p>
+            {{/cansetup}}
+        </section>
+    </div>
+    {{/notprepared}}
+
+    {{#prepared}}
+    {{#status}}
+    <section class="tpm-origin-status tpm-origin-tone-ok" aria-labelledby="tpm-origin-status-title">
+        <span class="tpm-origin-icon-plate" aria-hidden="true">{{#pix}}i/checkedcircle, core{{/pix}}</span>
+        <div class="tpm-origin-status-text">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-status-title">{{title}}</h4>
+            <div class="tpm-origin-status-desc">{{text}}</div>
+        </div>
+        {{#cansetup}}
+        <a class="btn btn-secondary" href="{{repairurl}}">{{#pix}}i/settings, core{{/pix}}{{#str}}origin_setup_repair, local_tresipuntmarket{{/str}}</a>
+        {{/cansetup}}
+    </section>
+    {{/status}}
+    <ul class="tpm-origin-figures" aria-label="{{#str}}origin_summary_figures, local_tresipuntmarket{{/str}}">
+        {{#figures}}
+        <li class="tpm-origin-figure">
+            <span class="tpm-origin-figure-label">{{label}}</span>
+            <strong class="tpm-origin-figure-value">{{value}}</strong>
+            {{#url}}<a class="tpm-origin-figure-sub" href="{{url}}">{{sub}}</a>{{/url}}
+            {{^url}}<span class="tpm-origin-figure-sub">{{sub}}</span>{{/url}}
+        </li>
+        {{/figures}}
+    </ul>
+    {{/prepared}}
+
+    {{#attention}}
+    <section class="tpm-origin-card tpm-origin-attention" aria-labelledby="tpm-origin-attention-title">
+        <h4 class="tpm-origin-card-title" id="tpm-origin-attention-title">{{#str}}origin_summary_attention, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">({{count}})</span></h4>
+        <ul class="tpm-origin-notices">
+            {{#items}}
+            <li class="tpm-origin-notice tpm-origin-notice-{{severity}}">
+                <span class="tpm-origin-icon-plate tpm-origin-tone-{{severity}}" aria-hidden="true">
+                    {{#iserror}}{{#pix}}e/cancel_solid_circle, core{{/pix}}{{/iserror}}
+                    {{#iswarning}}{{#pix}}i/warning, core{{/pix}}{{/iswarning}}
+                    {{#isinfo}}{{#pix}}i/circleinfo, core{{/pix}}{{/isinfo}}
+                </span>
+                <div class="tpm-origin-notice-text">
+                    <div class="tpm-origin-notice-title"><span class="sr-only visually-hidden">{{severitylabel}}: </span>{{title}}</div>
+                    <div class="tpm-panel-muted small">{{detail}}</div>
+                </div>
+                <a class="btn btn-sm {{#primary}}btn-primary{{/primary}}{{^primary}}btn-secondary{{/primary}}" href="{{url}}">{{actionlabel}}</a>
+            </li>
+            {{/items}}
+        </ul>
+        {{#hasmore}}<a class="tpm-origin-more" href="{{moreurl}}">{{#str}}origin_summary_attention_more, local_tresipuntmarket{{/str}}</a>{{/hasmore}}
+    </section>
+    {{/attention}}
+
+    {{#noclients}}
+    <section class="tpm-panel-empty tpm-origin-empty" aria-labelledby="tpm-origin-empty-title">
+        <span class="tpm-origin-empty-icon" aria-hidden="true">{{#pix}}i/users, core{{/pix}}</span>
+        <h4 class="tpm-panel-empty-title" id="tpm-origin-empty-title">{{#str}}origin_summary_empty_title, local_tresipuntmarket{{/str}}</h4>
+        <p class="tpm-panel-muted">{{#str}}origin_summary_empty_desc, local_tresipuntmarket{{/str}}</p>
+        <a class="btn btn-primary" href="{{newclienturl}}">{{#pix}}t/add, core{{/pix}}{{#str}}origin_clients_new, local_tresipuntmarket{{/str}}</a>
+    </section>
+    {{/noclients}}
+</div>

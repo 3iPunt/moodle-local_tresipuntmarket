@@ -30,11 +30,20 @@ use local_tresipuntmarket\local\catalog\catalog;
  *   And the following "local_tresipuntmarket > cached courses" exist:
  *     | catalog          | name         | minutes |
  *     | Corporate campus | Team meeting | 30      |
+ *   And the following "local_tresipuntmarket > clients" exist:
+ *     | name         | url                       | status    | registration |
+ *     | Campus Norte | https://norte.example.com | suspended | complete     |
+ *   And the following "local_tresipuntmarket > published courses" exist:
+ *     | fullname    | shortname | category | status   |
+ *     | Spreadsheet | sheet     | SHARED   | disabled |
  *
  * Catalogues are of the Moodle connector unless the table names another provider; ltitool is the name of a site
  * LTI tool (mod_lti > tool types); mode is origin unless it says core. Errors take the catalogue by its name and the
  * user by its username. Cached courses go to the cached catalogue of a catalogue in the core mode, so its search
- * page never calls the remote site.
+ * page never calls the remote site. Clients of the catalogue provider take their service user by its username (a new
+ * one if missing) and their status as active, suspended or revoked; their LTI registration is complete unless the
+ * table says draft or none. Published courses take their category by its idnumber, and the status of their
+ * publication as enabled (offered) or disabled (withdrawn).
  *
  * @package     local_tresipuntmarket
  * @category    test
@@ -76,7 +85,55 @@ class behat_local_tresipuntmarket_generator extends behat_generator_base {
                 'required' => ['catalog', 'name'],
                 'switchids' => ['catalog' => 'catalogid'],
             ],
+            'clients' => [
+                'singular' => 'client',
+                'datagenerator' => 'client',
+                'required' => ['name'],
+                'switchids' => ['user' => 'userid'],
+            ],
+            'published courses' => [
+                'singular' => 'published course',
+                'datagenerator' => 'published_course',
+                'required' => ['fullname', 'shortname', 'category'],
+                'switchids' => ['category' => 'category'],
+            ],
         ];
+    }
+
+    /**
+     * Turn the columns of a client of the provider into the record the plugin generator takes.
+     *
+     * @param array $data Columns of the table
+     * @return array Record for local_tresipuntmarket_generator::create_client()
+     */
+    protected function preprocess_client(array $data): array {
+        $statuses = [
+            'active' => \local_tresipuntmarket\local\origin\client::STATUS_ACTIVE,
+            'suspended' => \local_tresipuntmarket\local\origin\client::STATUS_SUSPENDED,
+            'revoked' => \local_tresipuntmarket\local\origin\client::STATUS_REVOKED,
+        ];
+        if (isset($data['status'])) {
+            $data['status'] = $statuses[$data['status']] ?? (int)$data['status'];
+        }
+        foreach (['expirymonths', 'timeexpires', 'lastaccess'] as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = (int)$data[$field];
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Turn the status of the publication of a published course into the one of enrol_lti.
+     *
+     * @param array $data Columns of the table
+     * @return array Record for local_tresipuntmarket_generator::create_published_course()
+     */
+    protected function preprocess_published_course(array $data): array {
+        if (isset($data['status'])) {
+            $data['status'] = $data['status'] === 'disabled' ? ENROL_INSTANCE_DISABLED : ENROL_INSTANCE_ENABLED;
+        }
+        return $data;
     }
 
     /**

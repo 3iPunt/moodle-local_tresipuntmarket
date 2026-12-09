@@ -46,6 +46,7 @@ class audit extends system_report {
         // The filters of the panel (report_filters) come as parameters, so the pages, the order and the download keep them.
         [$where, $params] = audit_log::get_filter_sql([
             'catalogid' => (int)$this->get_parameter('catalogid', 0, PARAM_INT),
+            'clientid' => (int)$this->get_parameter('clientid', 0, PARAM_INT),
             'user' => (string)$this->get_parameter('user', '', PARAM_NOTAGS),
             'event' => (string)$this->get_parameter('event', '', PARAM_RAW),
             'from' => (int)$this->get_parameter('from', 0, PARAM_INT),

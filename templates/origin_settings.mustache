@@ -1,0 +1,71 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_settings
+
+    Provider › Settings (Prov-Ajustes): the admin settings of the provider (settingshtml) and what that form does not
+    draw: the warning when the shared category changes with active clients (filled by origin_settings under the
+    category), the preview of the identity as the client will see it, with its contrast check (panel_color_preview),
+    and what comes next. Context from output/origin/settings.
+
+    Example context (json):
+    {
+        "settingshtml": "<form>Settings</form>",
+        "name": "Contents campus",
+        "description": "Courses on prevention, skills, languages and office tools for teams.",
+        "color": "#0b7285",
+        "logourl": "https://example.org/local/tresipuntmarket/pix/icon.svg",
+        "fieldsjson": "[]",
+        "impactjson": "[]",
+        "next": [{"text": "Packages of courses for each client"}, {"text": "Prices and invoicing"}]
+    }
+}}
+<div class="tpm-origin tpm-origin-settings" data-region="tpm-origin-settings" data-fields="{{fieldsjson}}" data-impact="{{impactjson}}">
+    <div class="tpm-panel-section-head">
+        <div class="tpm-panel-section-title">
+            <h3 class="tpm-panel-h">{{#str}}origin_settings_title, local_tresipuntmarket{{/str}}</h3>
+            <p class="tpm-panel-muted mb-0">{{#str}}origin_settings_intro, local_tresipuntmarket{{/str}}</p>
+        </div>
+    </div>
+    <div class="tpm-origin-alert tpm-origin-tone-warning tpm-origin-impact" data-region="tpm-origin-impact" role="alert" hidden>
+        {{#pix}}i/warning, core{{/pix}}
+        <span data-region="tpm-origin-impact-text"></span>
+    </div>
+    <div class="tpm-origin-settings-form">
+        {{{settingshtml}}}
+    </div>
+    <section class="tpm-origin-card tpm-origin-identity" data-region="tpm-origin-identity" aria-labelledby="tpm-origin-identity-title">
+        <h4 class="tpm-origin-card-title" id="tpm-origin-identity-title">{{#str}}origin_settings_preview, local_tresipuntmarket{{/str}}</h4>
+        <div class="tpm-origin-identity-preview" data-region="tpm-color-preview-wrap" data-color="{{color}}">
+            {{> local_tresipuntmarket/panel_color_preview}}
+        </div>
+    </section>
+    <section class="tpm-origin-next" aria-labelledby="tpm-origin-next-title">
+        <div class="tpm-origin-next-head">
+            <span class="tpm-origin-next-badge">{{#str}}origin_settings_next_badge, local_tresipuntmarket{{/str}}</span>
+            <strong id="tpm-origin-next-title">{{#str}}origin_settings_next_title, local_tresipuntmarket{{/str}}</strong>
+        </div>
+        <ul class="tpm-origin-next-list">
+            {{#next}}<li>{{text}}</li>{{/next}}
+        </ul>
+    </section>
+</div>
+{{#js}}
+require(['local_tresipuntmarket/origin_settings'], function(Settings) {
+    Settings.init('[data-region="tpm-origin-settings"]');
+});
+{{/js}}

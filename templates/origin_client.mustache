@@ -1,0 +1,224 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_client
+
+    Record of a client (Prov-Cliente-acceso, -alcance, -lti, -actividad): the name with its state and the actions
+    (Renew token, Suspend or Reactivate, Revoke), and four sections, one per page. The token only shows by its last
+    four characters: the kit cannot be seen again. Renew and Revoke open their confirmation in a modal
+    (origin_confirm) and post like the page without JavaScript. Context from output/origin/client.
+
+    Example context (json):
+    {
+        "id": 1,
+        "name": "Campus Norte",
+        "subtitle": "norte.example.org · Training · training@example.org",
+        "badge": {"type": "active", "tone": "ok", "icon": "i/checkedcircle", "label": "Active", "large": false},
+        "state": "active",
+        "revoked": false,
+        "canrenew": true,
+        "cansuspend": true,
+        "canreactivate": false,
+        "canrevoke": true,
+        "renewconfirm": "{}",
+        "revokeconfirm": "{}",
+        "renewurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&confirm=renew",
+        "revokeurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&confirm=revoke",
+        "suspendask": {"title": "Suspend «Campus Norte»?", "question": "Nothing is deleted.", "label": "Suspend"},
+        "backurl": "https://example.org/local/tresipuntmarket/panel/origin_clients.php",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php",
+        "sesskey": "abc123",
+        "sections": [
+            {"id": "access", "label": "Access", "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&section=access", "active": true},
+            {"id": "activity", "label": "Activity", "url": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1&section=activity", "active": false}
+        ],
+        "isaccess": true,
+        "isscope": false,
+        "islti": false,
+        "isactivity": false,
+        "access": {
+            "tokenhint": "••••a1b2",
+            "hastoken": true,
+            "created": "12/11/26, 10:00, by Admin User",
+            "lastaccess": "2 h ago, from 203.0.113.10",
+            "expiry": {"date": "12/11/27", "when": "in 343 days", "tone": "normal", "soon": false, "past": false},
+            "iptext": "Only accepts connections from 203.0.113.10.",
+            "usertext": "«Tresipunt Market · Campus Norte», with the role «Tresipunt Market · Client site».",
+            "usercreated": true,
+            "userurl": "https://example.org/user/profile.php?id=5",
+            "editipurl": ""
+        }
+    }
+}}
+<div class="tpm-origin tpm-origin-client" data-region="tpm-origin-client" data-clientid="{{id}}">
+    <a class="tpm-origin-back" href="{{backurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}origin_tab_clients, local_tresipuntmarket{{/str}}</a>
+    <div class="tpm-origin-recordhead">
+        <div class="tpm-origin-recordhead-text">
+            <div class="tpm-origin-recordhead-title">
+                <h3 class="tpm-panel-h">{{name}}</h3>
+                {{#badge}}{{> local_tresipuntmarket/origin_badge}}{{/badge}}
+            </div>
+            {{#subtitle}}<div class="tpm-panel-muted">{{subtitle}}</div>{{/subtitle}}
+        </div>
+        {{^revoked}}
+        <form id="tpm-origin-client-actions" method="post" action="{{actionurl}}" class="tpm-origin-head-actions">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            {{#canrenew}}<a class="btn btn-secondary" href="{{renewurl}}" data-action="tpm-origin-confirm" data-confirm="{{renewconfirm}}">{{#pix}}i/reload, core{{/pix}}{{#str}}origin_client_renew, local_tresipuntmarket{{/str}}</a>{{/canrenew}}
+            {{#cansuspend}}{{#suspendask}}<button type="submit" class="btn btn-secondary" name="suspend" value="{{id}}" data-action="tpm-origin-ask" data-ask-title="{{title}}" data-ask-question="{{question}}" data-ask-label="{{label}}">{{#pix}}i/lock, core{{/pix}}{{#str}}origin_client_suspend, local_tresipuntmarket{{/str}}</button>{{/suspendask}}{{/cansuspend}}
+            {{#canreactivate}}<button type="submit" class="btn btn-secondary" name="reactivate" value="{{id}}">{{#pix}}i/checkedcircle, core{{/pix}}{{#str}}origin_client_reactivate, local_tresipuntmarket{{/str}}</button>{{/canreactivate}}
+            {{#canrevoke}}<a class="btn btn-outline-danger tpm-origin-danger-button" href="{{revokeurl}}" data-action="tpm-origin-confirm" data-confirm="{{revokeconfirm}}">{{#pix}}t/block, core{{/pix}}{{#str}}origin_client_revoke, local_tresipuntmarket{{/str}}</a>{{/canrevoke}}
+        </form>
+        {{/revoked}}
+    </div>
+    {{#revoked}}<p class="tpm-origin-note" role="note">{{#pix}}i/info, core{{/pix}}<span>{{#str}}origin_client_revoked_note, local_tresipuntmarket{{/str}}</span></p>{{/revoked}}
+
+    <nav class="tpm-origin-subnav" aria-label="{{#str}}origin_client_sections, local_tresipuntmarket{{/str}}">
+        <ul class="nav nav-tabs tpm-panel-tabs">
+            {{#sections}}
+            <li class="nav-item"><a class="nav-link{{#active}} active{{/active}}" href="{{url}}" data-section="{{id}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a></li>
+            {{/sections}}
+        </ul>
+    </nav>
+
+    {{#isaccess}}{{#access}}
+    <div class="tpm-origin-columns">
+        <section class="tpm-origin-card" aria-labelledby="tpm-origin-client-token">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-client-token">{{#str}}origin_kit_token, local_tresipuntmarket{{/str}}</h4>
+            <dl class="tpm-origin-facts">
+                <dt>{{#str}}origin_kit_token, local_tresipuntmarket{{/str}}</dt>
+                <dd>{{#hastoken}}<code class="tpm-origin-tokenhint">{{tokenhint}}</code>{{/hastoken}}{{^hastoken}}<span class="tpm-panel-muted">{{#str}}origin_client_notoken, local_tresipuntmarket{{/str}}</span>{{/hastoken}}</dd>
+                <dt>{{#str}}origin_client_created, local_tresipuntmarket{{/str}}</dt>
+                <dd>{{created}}</dd>
+                <dt>{{#str}}origin_clients_col_lastaccess, local_tresipuntmarket{{/str}}</dt>
+                <dd>{{lastaccess}}</dd>
+                <dt>{{#str}}origin_clients_col_expires, local_tresipuntmarket{{/str}}</dt>
+                <dd>{{expiry.date}}{{#expiry.when}} <span class="tpm-origin-when tpm-origin-when-{{expiry.tone}}">({{expiry.when}})</span>{{/expiry.when}}</dd>
+            </dl>
+            <p class="tpm-origin-note mb-0">{{#pix}}i/lock, core{{/pix}}<span>{{#str}}origin_client_kitgone, local_tresipuntmarket{{/str}}
+                {{#canrenew}}<a href="{{renewurl}}" data-action="tpm-origin-confirm" data-confirm="{{renewconfirm}}">{{#str}}origin_client_kitgone_renew, local_tresipuntmarket{{/str}}</a>{{/canrenew}}</span></p>
+        </section>
+        <div class="tpm-origin-stack">
+            <section class="tpm-origin-card tpm-origin-card-row" aria-labelledby="tpm-origin-client-ip">
+                <div>
+                    <h4 class="tpm-origin-card-title" id="tpm-origin-client-ip">{{#str}}origin_client_ip, local_tresipuntmarket{{/str}}</h4>
+                    <div class="tpm-panel-muted small">{{iptext}}</div>
+                </div>
+                {{#editipurl}}<a class="btn btn-secondary btn-sm" href="{{editipurl}}">{{#str}}origin_client_change, local_tresipuntmarket{{/str}}</a>{{/editipurl}}
+            </section>
+            <section class="tpm-origin-card tpm-origin-card-row" aria-labelledby="tpm-origin-client-user">
+                <div>
+                    <h4 class="tpm-origin-card-title" id="tpm-origin-client-user">{{#str}}origin_client_user, local_tresipuntmarket{{/str}}</h4>
+                    <div class="tpm-panel-muted small">{{usertext}} {{#usercreated}}{{#str}}origin_client_user_created, local_tresipuntmarket{{/str}}{{/usercreated}}</div>
+                </div>
+                {{#userurl}}<a class="btn btn-secondary btn-sm" href="{{userurl}}">{{#str}}origin_client_user_see, local_tresipuntmarket{{/str}}</a>{{/userurl}}
+            </section>
+            <details class="tpm-origin-details">
+                <summary>{{#str}}origin_setup_technical, local_tresipuntmarket{{/str}}</summary>
+                <p>{{#str}}origin_client_tech_access, local_tresipuntmarket{{/str}}</p>
+            </details>
+        </div>
+    </div>
+    {{/access}}{{/isaccess}}
+
+    {{#isscope}}{{#scope}}{{> local_tresipuntmarket/origin_client_scope}}{{/scope}}{{/isscope}}
+
+    {{#islti}}{{#lti}}
+    <div class="tpm-origin-columns" data-region="tpm-origin-client-lti">
+        <section class="tpm-origin-card" aria-labelledby="tpm-origin-client-lti-title">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-client-lti-title">{{#str}}origin_client_section_lti, local_tresipuntmarket{{/str}}</h4>
+            {{#pending}}
+            <div class="tpm-origin-alert tpm-origin-tone-info">
+                {{#pix}}e/insert_time, core{{/pix}}
+                <span><strong>{{#str}}origin_lti_pending, local_tresipuntmarket{{/str}}</strong> {{pendingtext}}</span>
+            </div>
+            {{#copyable}}{{> local_tresipuntmarket/origin_copyable}}{{/copyable}}
+            {{^revoked}}
+            <form method="post" action="{{actionurl}}" class="tpm-origin-inline-form tpm-origin-regenerate">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                {{#regenerate}}<button type="submit" class="btn btn-secondary" name="regenerate" value="{{id}}" data-action="tpm-origin-ask" data-ask-title="{{title}}" data-ask-question="{{question}}" data-ask-label="{{label}}">{{#pix}}i/reload, core{{/pix}}{{label}}</button>{{/regenerate}}
+                <span class="tpm-panel-muted small">{{#str}}origin_lti_regenerate_help, local_tresipuntmarket{{/str}}</span>
+            </form>
+            {{/revoked}}
+            {{/pending}}
+            {{#complete}}
+            <div class="tpm-origin-alert tpm-origin-tone-ok">
+                {{#pix}}i/checkedcircle, core{{/pix}}
+                <span><strong>{{since}}</strong> {{#str}}origin_lti_active_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+            {{/complete}}
+        </section>
+        <div class="tpm-origin-stack">
+            {{#pending}}
+            <section class="tpm-origin-card" aria-labelledby="tpm-origin-client-lti-todo">
+                <h4 class="tpm-origin-card-title" id="tpm-origin-client-lti-todo">{{todotitle}}</h4>
+                <p class="mb-0">{{#str}}origin_lti_todo, local_tresipuntmarket{{/str}}</p>
+            </section>
+            {{/pending}}
+            <details class="tpm-origin-details">
+                <summary>{{#str}}origin_setup_technical, local_tresipuntmarket{{/str}}</summary>
+                <p>{{#str}}origin_lti_tech, local_tresipuntmarket{{/str}}</p>
+            </details>
+        </div>
+    </div>
+    {{/lti}}{{/islti}}
+
+    {{#isactivity}}{{#activity}}
+    <ul class="tpm-origin-figures tpm-origin-figures-3" aria-label="{{#str}}origin_client_activity_figures, local_tresipuntmarket{{/str}}">
+        {{#figures}}
+        <li class="tpm-origin-figure">
+            <span class="tpm-origin-figure-label">{{label}}</span>
+            <strong class="tpm-origin-figure-value">{{value}}</strong>
+            {{#sub}}<span class="tpm-origin-figure-sub">{{sub}}</span>{{/sub}}
+        </li>
+        {{/figures}}
+    </ul>
+    <div class="tpm-origin-columns">
+        {{#hasweeks}}
+        <figure class="tpm-origin-card tpm-origin-chart">
+            <figcaption class="tpm-origin-card-title">{{#str}}origin_client_weeks, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">· {{#str}}origin_client_weeks_last, local_tresipuntmarket{{/str}}</span></figcaption>
+            <ol class="tpm-origin-bars">
+                {{#weeks}}
+                <li class="tpm-origin-bar{{#recent}} tpm-origin-bar-recent{{/recent}}">
+                    <span class="tpm-origin-bar-value">{{count}}</span>
+                    <span class="tpm-origin-bar-track" aria-hidden="true"><span class="tpm-origin-bar-fill" style="height: {{percent}}%"></span></span>
+                    <span class="tpm-origin-bar-label"><span class="sr-only visually-hidden">{{#str}}origin_client_week_of, local_tresipuntmarket{{/str}} </span>{{label}}</span>
+                </li>
+                {{/weeks}}
+            </ol>
+        </figure>
+        {{/hasweeks}}
+        {{#nolog}}
+        <p class="tpm-origin-note">{{#pix}}i/info, core{{/pix}}<span>{{#str}}origin_client_nolog, local_tresipuntmarket{{/str}}</span></p>
+        {{/nolog}}
+        <section class="tpm-origin-card" aria-labelledby="tpm-origin-client-top">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-client-top">{{#str}}origin_client_top, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">· {{#str}}origin_col_30days, local_tresipuntmarket{{/str}}</span></h4>
+            {{#hastop}}
+            <ol class="tpm-origin-ranking">
+                {{#top}}<li><span>{{name}}</span><strong>{{count}}</strong></li>{{/top}}
+            </ol>
+            {{/hastop}}
+            {{^hastop}}<p class="tpm-panel-muted mb-0">{{#str}}origin_client_top_none, local_tresipuntmarket{{/str}}</p>{{/hastop}}
+            {{#auditurl}}<a class="tpm-origin-more" href="{{auditurl}}">{{#str}}origin_client_audit, local_tresipuntmarket{{/str}}</a>{{/auditurl}}
+        </section>
+    </div>
+    {{/activity}}{{/isactivity}}
+</div>
+{{#js}}
+require(['local_tresipuntmarket/origin_client'], function(Client) {
+    Client.init('[data-region="tpm-origin-client"]');
+});
+{{/js}}

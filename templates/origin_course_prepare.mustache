@@ -1,0 +1,148 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_course_prepare
+
+    "Prepare" one course or several (Prov-Preparar-curso, -lote), as the body of a modal or as a page: only what each
+    course lacks. One course: what will be done (publish, and "Make visible" in a box, because it may be hidden on
+    purpose), what needs a piece of data (duration in hours and minutes, and the language) and what it cannot do on
+    its own (image and summary, with the link to its settings). Several: a compact table with the duration of each
+    one, which can stay empty. A plain form that posts to the page of the courses. Context from
+    output/origin/course_prepare; origin_courses builds the same one in the browser.
+
+    Example context (json):
+    {
+        "single": true,
+        "many": false,
+        "title": "Prepare «Spreadsheets from scratch»",
+        "submitlabel": "Prepare",
+        "courses": [],
+        "course": {
+            "id": 7, "name": "Spreadsheets from scratch", "publish": true, "makevisible": true, "nothing": false,
+            "needsduration": true, "hours": 2, "minutes": 30, "duration": "", "lang": "es",
+            "missing": "No image.", "hasmissing": true,
+            "editurl": "https://example.org/course/edit.php?id=7",
+            "hourslabel": "Hours of Spreadsheets from scratch", "minuteslabel": "Minutes of Spreadsheets from scratch",
+            "langs": [
+                {"value": "", "label": "Not set", "selected": false},
+                {"value": "es", "label": "Español", "selected": true}
+            ]
+        },
+        "count": 1,
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_courses.php",
+        "sesskey": "abc123"
+    }
+}}
+<form method="post" action="{{actionurl}}" class="tpm-origin-modal tpm-origin-prepare" data-region="tpm-origin-prepare">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="prepare">
+    {{#single}}{{#course}}
+    <input type="hidden" name="courseids[]" value="{{id}}">
+    <section class="tpm-origin-prepare-section" aria-labelledby="tpm-origin-prepare-will-{{id}}">
+        <h4 class="tpm-origin-field-label" id="tpm-origin-prepare-will-{{id}}">{{#str}}origin_courseprep_will, local_tresipuntmarket{{/str}}</h4>
+        {{#publish}}
+        <p class="tpm-origin-prepare-line">{{#pix}}i/publish, core{{/pix}}<span><strong>{{#str}}origin_courseprep_publish, local_tresipuntmarket{{/str}}</strong>
+            <span class="tpm-panel-muted small d-block">{{#str}}origin_courseprep_publish_desc, local_tresipuntmarket{{/str}}</span></span></p>
+        {{/publish}}
+        {{#makevisible}}
+        <div class="tpm-origin-option">
+            <input type="checkbox" class="form-check-input" name="makevisible[{{id}}]" value="1" id="tpm-origin-prepare-visible-{{id}}" aria-describedby="tpm-origin-prepare-visible-{{id}}-desc">
+            <div class="tpm-origin-option-body">
+                <label for="tpm-origin-prepare-visible-{{id}}"><strong>{{#str}}origin_courseprep_makevisible, local_tresipuntmarket{{/str}}</strong></label>
+                <span class="tpm-panel-muted small" id="tpm-origin-prepare-visible-{{id}}-desc">{{#str}}origin_courseprep_makevisible_desc, local_tresipuntmarket{{/str}}</span>
+            </div>
+        </div>
+        {{/makevisible}}
+        {{#nothing}}<p class="tpm-panel-muted mb-0">{{#str}}origin_courseprep_nothing, local_tresipuntmarket{{/str}}</p>{{/nothing}}
+    </section>
+    <section class="tpm-origin-prepare-section" aria-labelledby="tpm-origin-prepare-data-{{id}}">
+        <h4 class="tpm-origin-field-label" id="tpm-origin-prepare-data-{{id}}">{{#str}}origin_courseprep_data, local_tresipuntmarket{{/str}}</h4>
+        <fieldset class="tpm-origin-duration">
+            <legend class="tpm-origin-sublabel">{{#str}}origin_courseprep_duration, local_tresipuntmarket{{/str}}</legend>
+            <div class="tpm-origin-duration-fields">
+                <label class="tpm-origin-unit"><input type="number" class="form-control" name="hours[{{id}}]" value="{{hours}}" min="0" step="1" inputmode="numeric" aria-label="{{#str}}origin_courseprep_hours, local_tresipuntmarket{{/str}}"><span aria-hidden="true">{{#str}}origin_courseprep_h, local_tresipuntmarket{{/str}}</span></label>
+                <label class="tpm-origin-unit"><input type="number" class="form-control" name="minutes[{{id}}]" value="{{minutes}}" min="0" max="59" step="5" inputmode="numeric" aria-label="{{#str}}origin_courseprep_minutes, local_tresipuntmarket{{/str}}"><span aria-hidden="true">{{#str}}origin_courseprep_min, local_tresipuntmarket{{/str}}</span></label>
+            </div>
+            <span class="tpm-panel-muted small">{{#str}}origin_courseprep_duration_help, local_tresipuntmarket{{/str}}</span>
+        </fieldset>
+        <div class="tpm-origin-field">
+            <label class="tpm-origin-sublabel" for="tpm-origin-prepare-lang-{{id}}">{{#str}}origin_courseprep_lang, local_tresipuntmarket{{/str}} <span class="tpm-origin-optional">{{#str}}origin_optional, local_tresipuntmarket{{/str}}</span></label>
+            <select class="custom-select form-select" id="tpm-origin-prepare-lang-{{id}}" name="lang[{{id}}]">
+                {{#langs}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/langs}}
+            </select>
+        </div>
+    </section>
+    {{#hasmissing}}
+    <section class="tpm-origin-prepare-section" aria-labelledby="tpm-origin-prepare-cannot-{{id}}">
+        <h4 class="tpm-origin-field-label" id="tpm-origin-prepare-cannot-{{id}}">{{#str}}origin_courseprep_cannot, local_tresipuntmarket{{/str}}</h4>
+        <p class="tpm-origin-prepare-line">{{#pix}}i/warning, core{{/pix}}<span>{{missing}}</span>
+            {{#editurl}}<a href="{{editurl}}">{{#str}}origin_courseprep_edit, local_tresipuntmarket{{/str}}</a>{{/editurl}}</p>
+    </section>
+    {{/hasmissing}}
+    {{/course}}{{/single}}
+
+    {{#many}}
+    <p>{{#str}}origin_courseprep_batch_intro, local_tresipuntmarket{{/str}}</p>
+    <div class="tpm-panel-table-wrap tpm-origin-prepare-table">
+        <table class="table tpm-panel-table tpm-panel-reflow">
+            <caption class="sr-only visually-hidden">{{#str}}origin_courseprep_batch_caption, local_tresipuntmarket{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}origin_courseprep_col_course, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_courseprep_col_done, local_tresipuntmarket{{/str}}</th>
+                    <th scope="col">{{#str}}origin_courseprep_col_duration, local_tresipuntmarket{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#courses}}
+                <tr>
+                    <td><strong>{{name}}</strong><input type="hidden" name="courseids[]" value="{{id}}"></td>
+                    <td data-label="{{#str}}origin_courseprep_col_done, local_tresipuntmarket{{/str}}">
+                        <div>
+                            {{#publish}}{{#str}}origin_courseprep_publish, local_tresipuntmarket{{/str}}{{/publish}}
+                            {{#nothing}}{{#str}}origin_courseprep_nothing_short, local_tresipuntmarket{{/str}}{{/nothing}}
+                            {{#makevisible}}
+                            <div class="tpm-origin-option tpm-origin-option-compact">
+                                <input type="checkbox" class="form-check-input" name="makevisible[{{id}}]" value="1" id="tpm-origin-prepare-visible-{{id}}">
+                                <label for="tpm-origin-prepare-visible-{{id}}">{{#str}}origin_courseprep_makevisible_short, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">{{#str}}origin_courseprep_hidden, local_tresipuntmarket{{/str}}</span></label>
+                            </div>
+                            {{/makevisible}}
+                            {{#hasmissing}}<div class="small"><span class="tpm-panel-muted">{{missing}}</span> {{#editurl}}<a href="{{editurl}}">{{#str}}origin_courseprep_edit, local_tresipuntmarket{{/str}}</a>{{/editurl}}</div>{{/hasmissing}}
+                        </div>
+                    </td>
+                    <td data-label="{{#str}}origin_courseprep_col_duration, local_tresipuntmarket{{/str}}">
+                        {{#needsduration}}
+                        <div class="tpm-origin-duration-fields">
+                            <label class="tpm-origin-unit"><input type="number" class="form-control" name="hours[{{id}}]" value="{{hours}}" min="0" step="1" inputmode="numeric" aria-label="{{hourslabel}}"><span aria-hidden="true">{{#str}}origin_courseprep_h, local_tresipuntmarket{{/str}}</span></label>
+                            <label class="tpm-origin-unit"><input type="number" class="form-control" name="minutes[{{id}}]" value="{{minutes}}" min="0" max="59" step="5" inputmode="numeric" aria-label="{{minuteslabel}}"><span aria-hidden="true">{{#str}}origin_courseprep_min, local_tresipuntmarket{{/str}}</span></label>
+                        </div>
+                        {{/needsduration}}
+                        {{^needsduration}}<div>{{duration}}</div>{{/needsduration}}
+                    </td>
+                </tr>
+                {{/courses}}
+            </tbody>
+        </table>
+    </div>
+    <p class="tpm-panel-muted small">{{#str}}origin_courseprep_batch_fail, local_tresipuntmarket{{/str}}</p>
+    {{/many}}
+
+    <div class="tpm-origin-confirm-buttons">
+        <a class="btn btn-secondary" href="{{actionurl}}" data-action="hide">{{#str}}cancel{{/str}}</a>
+        <button type="submit" class="btn btn-primary">{{submitlabel}}</button>
+    </div>
+</form>

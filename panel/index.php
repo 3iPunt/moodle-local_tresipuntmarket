@@ -36,6 +36,10 @@ $tab = optional_param('tab', '', PARAM_ALPHA);
 $action = optional_param('action', '', PARAM_ALPHANUMEXT);
 
 require_login(null, false);
+// Whoever only manages the catalogue provider has no catalogues to see: the panel opens on the provider.
+if (!access::find() && access::can_manage_origin()) {
+    redirect(access::get_origin_url('summary'));
+}
 $access = access::get();
 if (!in_array($tab, $access->get_tabs(), true)) {
     $tab = $access->get_default_tab();

@@ -62,6 +62,36 @@ function local_tresipuntmarket_extend_navigation_category_settings($navigation, 
 }
 
 /**
+ * Adds "Offer in the catalogue" to the menu More of a course, for whoever manages the catalogue provider and can
+ * change the course.
+ *
+ * It runs on every course page: the permission in the course goes first, so most users leave before anything about the
+ * provider is read. Nothing before the upgrade that installs the provider: has_capability() with its capability would
+ * warn on every course page. In 4.5, 5.1 and 5.3 this callback has no hook that replaces it.
+ *
+ * @param navigation_node $navigation Settings node of the course
+ * @param stdClass $course Course
+ * @param context $context Context of the course
+ */
+function local_tresipuntmarket_extend_navigation_course($navigation, $course, $context) {
+    if (
+        (int)$course->id === SITEID
+        || !has_capability('moodle/course:update', $context)
+        || !\local_tresipuntmarket\output\panel\access::can_manage_origin()
+    ) {
+        return;
+    }
+    $navigation->add(
+        get_string('origin_course_title', 'local_tresipuntmarket'),
+        new moodle_url('/local/tresipuntmarket/origin_course.php', ['id' => $course->id]),
+        navigation_node::TYPE_SETTING,
+        null,
+        'local_tresipuntmarket_offer',
+        new pix_icon('i/publish', '')
+    );
+}
+
+/**
  * Serves the files of the plugin: the logo of each catalogue.
  *
  * The logo is shown on the pages of the catalogue and in the panel, so any logged-in user can get it.

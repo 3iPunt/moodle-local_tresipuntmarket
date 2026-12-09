@@ -50,6 +50,19 @@ class audit_log extends base {
         'course_imported',
         'import_failed',
         'errorlog_cleared',
+        'site_prepared',
+        'site_repaired',
+        'client_created',
+        'client_updated',
+        'client_scope_updated',
+        'client_token_renewed',
+        'client_suspended',
+        'client_reactivated',
+        'client_revoked',
+        'client_registration_regenerated',
+        'course_prepared',
+        'course_offered',
+        'course_withdrawn',
     ];
 
     /** @var string Table of the catalogues, as events of a catalogue name it. */
@@ -57,6 +70,12 @@ class audit_log extends base {
 
     /** @var string Table of the usage rows, named by the "course imported" event. */
     private const IMPORT_TABLE = 'local_tresipuntmarket_import';
+
+    /** @var string Table of the client sites of the provider, named by their events. */
+    private const CLIENT_TABLE = 'local_tresipuntmarket_client';
+
+    /** @var string[] Names of the courses of the events of a course of the offer, read once per course. */
+    private static array $coursenames = [];
 
     /** @var string[]|null Names of the catalogues, read once per report. */
     private static ?array $catalognames = null;
@@ -146,15 +165,15 @@ class audit_log extends base {
      * The catalogue of an event is its object (events of a catalogue), the catalogue of its usage row (course
      * imported) or the one its data names (import failed).
      *
-     * @param array $filters catalogid, user (part of the name), event (class), from and to (Unix times, "to" not
-     *     included)
+     * @param array $filters catalogid, clientid (a client site of the provider), user (part of the name), event (class),
+     *     from and to (Unix times, "to" not included)
      * @param string $alias Alias of the log table
      * @return array SQL (empty if there are no filters) and its named parameters
      */
     public static function get_filter_sql(array $filters, string $alias): array {
         global $DB;
-        [$pcattable, $pcat, $pimptable, $pcat2, $pfailed, $pcatlike, $puser, $pevent, $pfrom, $pto] =
-            \core_reportbuilder\local\helpers\database::generate_param_names(10);
+        [$pcattable, $pcat, $pimptable, $pcat2, $pfailed, $pcatlike, $puser, $pevent, $pfrom, $pto, $pcltable, $pclient] =
+            \core_reportbuilder\local\helpers\database::generate_param_names(12);
         $where = [];
         $params = [];
         $catalogid = (int)($filters['catalogid'] ?? 0);
@@ -173,6 +192,12 @@ class audit_log extends base {
                 // The site log keeps "other" as JSON, and import_failed writes catalogid first: the comma closes it.
                 $pcatlike => '%"catalogid":' . $catalogid . ',%',
             ];
+        }
+        // A client by its object: its name in the events stays the same after it is deleted.
+        $clientid = (int)($filters['clientid'] ?? 0);
+        if ($clientid > 0) {
+            $where[] = "({$alias}.objecttable = :{$pcltable} AND {$alias}.objectid = :{$pclient})";
+            $params += [$pcltable => self::CLIENT_TABLE, $pclient => $clientid];
         }
         $user = trim((string)($filters['user'] ?? ''));
         if ($user !== '') {
@@ -243,7 +268,7 @@ class audit_log extends base {
         $columns[] = (new column('catalog', new lang_string('panel_report_catalog', $component), $this->get_entity_name()))
             ->add_joins($this->get_joins())
             ->set_type(column::TYPE_TEXT)
-            ->add_fields("{$alias}.eventname, {$alias}.objecttable, {$alias}.objectid, {$alias}.other")
+            ->add_fields("{$alias}.eventname, {$alias}.objecttable, {$alias}.objectid, {$alias}.other, {$alias}.courseid")
             ->set_is_sortable(false)
             ->add_callback(static function ($value, stdClass $row): string {
                 return self::get_catalog_name($row);
@@ -276,16 +301,21 @@ class audit_log extends base {
     /**
      * Name of the catalogue of an event: the current one or, if it was deleted, the one the event kept.
      *
-     * A change of settings and emptying the error log are about no catalogue.
+     * A change of settings, emptying the error log and preparing the site are about no catalogue. The events of the
+     * provider name their object instead: the client site, by the name the event kept, or the course.
      *
-     * @param stdClass $row Row with eventname, objecttable, objectid and other
+     * @param stdClass $row Row with eventname, objecttable, objectid, other and courseid
      * @return string
      */
     private static function get_catalog_name(stdClass $row): string {
         global $DB;
         $eventname = (string)($row->eventname ?? '');
-        if ($eventname === self::EVENT_CONFIG || str_ends_with($eventname, '\\errorlog_cleared')) {
+        $short = substr($eventname, strrpos($eventname, '\\') + 1);
+        if ($eventname === self::EVENT_CONFIG || in_array($short, ['errorlog_cleared', 'site_prepared', 'site_repaired'], true)) {
             return '';
+        }
+        if (in_array($short, ['course_prepared', 'course_offered', 'course_withdrawn'], true)) {
+            return self::get_course_name((int)($row->courseid ?? 0));
         }
         if (self::$catalognames === null) {
             self::$catalognames = $DB->get_records_menu(self::CATALOG_TABLE, null, '', 'id, name');
@@ -299,6 +329,25 @@ class audit_log extends base {
             return format_string($other['name']);
         }
         return $catalogid ? '#' . $catalogid : get_string('panel_report_nocatalog', 'local_tresipuntmarket');
+    }
+
+    /**
+     * Name of a course of the offer, read once per course; its id if it was deleted.
+     *
+     * @param int $courseid Course
+     * @return string
+     */
+    private static function get_course_name(int $courseid): string {
+        global $DB;
+        if (!$courseid) {
+            return '';
+        }
+        if (!array_key_exists($courseid, self::$coursenames)) {
+            $fullname = $DB->get_field('course', 'fullname', ['id' => $courseid]);
+            self::$coursenames[$courseid] = $fullname === false ? '#' . $courseid :
+                format_string($fullname, true, ['context' => \context_course::instance($courseid)]);
+        }
+        return self::$coursenames[$courseid];
     }
 
     /**
@@ -566,6 +615,30 @@ class audit_log extends base {
                     return get_string($enabled ? 'panel_audit_detail_enabled' : 'panel_audit_detail_disabled', $component);
                 }
                 return self::format_catalog_update($other);
+            case 'site_prepared':
+            case 'site_repaired':
+                $steps = is_array($other['steps'] ?? null) ? array_count_values(array_map('strval', $other['steps'])) : [];
+                return get_string('origin_audit_steps', $component, (object)[
+                    'done' => $steps['done'] ?? 0,
+                    'already' => $steps['already'] ?? 0,
+                    'failed' => $steps['failed'] ?? 0,
+                ]);
+            case 'client_token_renewed':
+                $days = (int)($other['gracedays'] ?? 0);
+                return $days ? get_string('origin_audit_grace', $component, $days) :
+                    get_string('origin_audit_grace_none', $component);
+            case 'client_scope_updated':
+                return ($other['scope'] ?? '') === 'selection' ?
+                    get_string('origin_audit_scope_selection', $component, (int)($other['rules'] ?? 0)) :
+                    get_string('origin_audit_scope_all', $component);
+            case 'course_prepared':
+                $labels = [];
+                foreach ((array)($other['actions'] ?? []) as $action) {
+                    if (is_string($action) && get_string_manager()->string_exists('origin_prepare_' . $action, $component)) {
+                        $labels[] = get_string('origin_prepare_' . $action, $component);
+                    }
+                }
+                return implode(' · ', $labels);
             default:
                 return '';
         }

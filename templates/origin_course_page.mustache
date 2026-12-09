@@ -1,0 +1,125 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_course_page
+
+    "Offer in the catalogue" in a course, from its menu More (Prov-Curso-ofrecer, -fuera): its traffic light with
+    the detail, Prepare, Offer or Withdraw, and which clients see it and why (only the active ones count). A course
+    outside the shared category says where it is and how to offer it. It is outside the panel, so the root carries
+    .tpm-panel itself. Context from output/origin/course_page.
+
+    Example context (json):
+    {
+        "outside": false,
+        "inside": true,
+        "id": 7,
+        "readiness": {
+            "level": "warning", "summary": "It is in the catalogue of your clients, but some filters leave it out.",
+            "needsprepare": true,
+            "badge": {"type": "warning", "tone": "warning", "icon": "i/warning", "label": "Missing: duration, language", "large": true},
+            "groups": [{"id": "warnings", "title": "Warn", "subtitle": "it is there, but worse",
+                "items": [{"code": "noduration", "isblocker": false, "fails": true, "ok": false, "text": "No duration", "note": "", "hasnote": false}]}]
+        },
+        "statebadge": {"type": "offered", "tone": "info", "icon": "i/publish", "label": "Offered", "large": true},
+        "canprepare": true,
+        "prepareurl": "https://example.org/local/tresipuntmarket/panel/origin_course_prepare.php?id=7",
+        "preparejson": "{}",
+        "canoffer": false,
+        "canwithdraw": true,
+        "withdrawask": {"title": "Withdraw «Basic first aid»?", "question": "Nothing is lost.", "label": "Withdraw"},
+        "offeredtext": "Offered since 20/11/26 · 21 launches in 30 days.",
+        "clients": [
+            {"name": "Campus Norte", "statelabel": "Active", "text": "Sees it: it has the whole offer.", "isyes": true,
+                "isno": false, "ispaused": false, "scopeurl": ""},
+            {"name": "Academia Sur", "statelabel": "Waiting for LTI registration", "text": "Does not see it: its selection leaves it out.",
+                "isyes": false, "isno": true, "ispaused": false,
+                "scopeurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=2&section=scope"}
+        ],
+        "hasclients": true,
+        "whosees": "1 of 2 active clients",
+        "langsjson": "[]",
+        "actionurl": "https://example.org/local/tresipuntmarket/origin_course.php",
+        "coursesurl": "https://example.org/local/tresipuntmarket/panel/origin_courses.php",
+        "sesskey": "abc123"
+    }
+}}
+<div class="tpm-panel tpm-origin tpm-origin-coursepage" data-region="tpm-origin-coursepage" data-langs="{{langsjson}}" data-actionurl="{{actionurl}}" data-sesskey="{{sesskey}}">
+    <h3 class="tpm-panel-h">{{#str}}origin_course_title, local_tresipuntmarket{{/str}}</h3>
+
+    {{#outside}}
+    <section class="tpm-origin-status tpm-origin-tone-info" aria-labelledby="tpm-origin-course-outside">
+        <span class="tpm-origin-icon-plate" aria-hidden="true">{{#pix}}i/circleinfo, core{{/pix}}</span>
+        <div class="tpm-origin-status-text">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-course-outside">{{#str}}origin_course_outside_title, local_tresipuntmarket{{/str}}</h4>
+            <p>{{outsidetext}}</p>
+            {{#editurl}}<a class="btn btn-secondary" href="{{editurl}}">{{#str}}origin_courseprep_edit, local_tresipuntmarket{{/str}}</a>{{/editurl}}
+            <p class="tpm-panel-muted small mb-0">{{#str}}origin_course_outside_who, local_tresipuntmarket{{/str}}{{#settingsurl}} <a href="{{settingsurl}}">{{#str}}origin_tab_settings, local_tresipuntmarket{{/str}}</a>{{/settingsurl}}</p>
+        </div>
+    </section>
+    {{/outside}}
+
+    {{#inside}}
+    <div class="tpm-origin-columns">
+        <section class="tpm-origin-card" aria-labelledby="tpm-origin-course-ready" data-region="tpm-origin-course-row" data-prepare="{{preparejson}}">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-course-ready">{{#str}}origin_course_isready, local_tresipuntmarket{{/str}}</h4>
+            <div class="tpm-origin-badges">
+                {{#readiness.badge}}{{> local_tresipuntmarket/origin_badge}}{{/readiness.badge}}
+                {{#statebadge}}{{> local_tresipuntmarket/origin_badge}}{{/statebadge}}
+            </div>
+            {{#readiness.summary}}<p>{{readiness.summary}}</p>{{/readiness.summary}}
+            {{#readiness}}{{> local_tresipuntmarket/origin_readiness}}{{/readiness}}
+            <form method="post" action="{{actionurl}}" class="tpm-origin-actions">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                {{#canprepare}}<a class="btn btn-primary" href="{{prepareurl}}" data-action="tpm-origin-prepare">{{#str}}origin_courses_prepare, local_tresipuntmarket{{/str}}</a>{{/canprepare}}
+                {{#canoffer}}<button type="submit" class="btn btn-secondary" name="offer" value="{{id}}">{{#str}}origin_courses_offer, local_tresipuntmarket{{/str}}</button>{{/canoffer}}
+                {{#canwithdraw}}{{#withdrawask}}<button type="submit" class="btn btn-secondary" name="withdraw" value="{{id}}" data-action="tpm-origin-ask" data-ask-title="{{title}}" data-ask-question="{{question}}" data-ask-label="{{label}}">{{label}}</button>{{/withdrawask}}{{/canwithdraw}}
+            </form>
+            <p class="tpm-panel-muted small mb-0">{{#offeredtext}}{{offeredtext}} {{/offeredtext}}{{#str}}origin_course_withdraw_note, local_tresipuntmarket{{/str}}</p>
+        </section>
+        <section class="tpm-origin-card" aria-labelledby="tpm-origin-course-who">
+            <h4 class="tpm-origin-card-title" id="tpm-origin-course-who">{{#str}}origin_course_whosees, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">· {{whosees}}</span></h4>
+            {{#hasclients}}
+            <ul class="tpm-origin-whosees">
+                {{#clients}}
+                <li>
+                    <span class="tpm-origin-whosees-icon{{#isyes}} tpm-origin-yes{{/isyes}}{{#isno}} tpm-origin-no{{/isno}}" aria-hidden="true">{{#isyes}}{{#pix}}t/check, core{{/pix}}{{/isyes}}{{#isno}}{{#pix}}e/cancel, core{{/pix}}{{/isno}}{{#ispaused}}{{#pix}}i/lock, core{{/pix}}{{/ispaused}}</span>
+                    <div class="tpm-origin-whosees-text">
+                        <strong>{{name}}</strong> <span class="tpm-panel-muted">· {{statelabel}}</span>
+                        <div class="tpm-panel-muted small">{{text}}</div>
+                    </div>
+                    {{#scopeurl}}<a class="small" href="{{scopeurl}}">{{#str}}origin_course_changescope, local_tresipuntmarket{{/str}}</a>{{/scopeurl}}
+                </li>
+                {{/clients}}
+            </ul>
+            {{/hasclients}}
+            {{^hasclients}}<p class="tpm-panel-muted">{{#str}}origin_seenby_noclients, local_tresipuntmarket{{/str}}</p>{{/hasclients}}
+            {{#coursesurl}}<a class="tpm-origin-more" href="{{coursesurl}}">{{#str}}origin_course_allcourses, local_tresipuntmarket{{/str}}</a>{{/coursesurl}}
+        </section>
+    </div>
+    <details class="tpm-origin-details">
+        <summary>{{#str}}origin_setup_technical, local_tresipuntmarket{{/str}}</summary>
+        <p>{{#str}}origin_course_tech, local_tresipuntmarket{{/str}}</p>
+    </details>
+    {{/inside}}
+</div>
+{{#inside}}
+{{#js}}
+require(['local_tresipuntmarket/origin_courses'], function(Courses) {
+    Courses.init('[data-region="tpm-origin-coursepage"]');
+});
+{{/js}}
+{{/inside}}

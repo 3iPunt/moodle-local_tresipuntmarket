@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_confirm_revoke
+
+    Confirmation to revoke the access of a client (Prov-Confirmar-revocar): what it cuts and what it keeps, and the
+    name of the client typed to confirm. A plain form that posts to the page of the client; in a core/modal
+    (origin_confirm) the button turns on only when the name matches, and the server checks it again. Cancel closes
+    the modal, or goes back without JavaScript. Context from output/origin/confirm.
+
+    Example context (json):
+    {
+        "type": "revoke",
+        "uniqid": "tpm-origin-revoke-1",
+        "clientid": 1,
+        "clientname": "Campus Norte",
+        "title": "Revoke the access of «Campus Norte»?",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php",
+        "cancelurl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1",
+        "sesskey": "abc123",
+        "typehint": "Type «Campus Norte» to confirm"
+    }
+}}
+<form method="post" action="{{actionurl}}" class="tpm-origin-modal tpm-origin-confirm" data-region="tpm-origin-confirm-revoke" data-name="{{clientname}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="id" value="{{clientid}}">
+    <input type="hidden" name="action" value="revoke">
+    <div class="tpm-origin-alert tpm-origin-tone-error" role="alert">
+        {{#pix}}e/cancel_solid_circle, core{{/pix}}
+        <span><strong>{{#str}}origin_confirm_revoke_alert_title, local_tresipuntmarket{{/str}}</strong> {{#str}}origin_confirm_revoke_alert, local_tresipuntmarket{{/str}}</span>
+    </div>
+    <p>{{#str}}origin_confirm_revoke_keep, local_tresipuntmarket{{/str}}</p>
+    <div class="tpm-origin-field">
+        <label class="tpm-origin-field-label" for="{{uniqid}}-name">{{typehint}}</label>
+        <input type="text" class="form-control" id="{{uniqid}}-name" name="confirmname" autocomplete="off" spellcheck="false" aria-describedby="{{uniqid}}-help" data-region="tpm-origin-confirm-name">
+        <span class="tpm-panel-muted small" id="{{uniqid}}-help">{{#str}}origin_confirm_revoke_help, local_tresipuntmarket{{/str}}</span>
+    </div>
+    <div class="tpm-origin-confirm-buttons">
+        <a class="btn btn-secondary" href="{{cancelurl}}" data-action="hide">{{#str}}cancel{{/str}}</a>
+        <button type="submit" class="btn btn-danger" data-region="tpm-origin-confirm-submit">{{#str}}origin_confirm_revoke_submit, local_tresipuntmarket{{/str}}</button>
+    </div>
+</form>

@@ -47,6 +47,17 @@ $ADMIN->add('local_tresipuntmarket', new admin_externalpage(
     'local/tresipuntmarket:managecatalogs'
 ));
 
+// Catalogue provider: every page of panel/origin*.php hangs from it. Only once the upgrade has installed its capability
+// and its tables: before, has_capability() with a capability that does not exist warns on every admin page.
+if (\local_tresipuntmarket\output\panel\access::is_origin_available()) {
+    $ADMIN->add('local_tresipuntmarket', new admin_externalpage(
+        'local_tresipuntmarket_origin',
+        get_string('origin_nav_origin', 'local_tresipuntmarket'),
+        new moodle_url('/local/tresipuntmarket/panel/origin.php'),
+        \local_tresipuntmarket\output\panel\access::ORIGIN_CAPABILITY
+    ));
+}
+
 // Search of the catalogues. Teachers reach it from the menu of their category.
 $ADMIN->add('local_tresipuntmarket', new admin_externalpage(
     'local_tresipuntmarket_index',
@@ -186,9 +197,18 @@ if ($hassiteconfig) {
         }
     });
 
+    $ADMIN->add('local_tresipuntmarket', $settings);
+
+    // Catalogue provider: what its assistants use, so they do not ask the same each time. Provider › Settings shows
+    // this page with these headings as sections. Nothing here changes the site: "Prepare this site" does.
+    $origin = new admin_settingpage(
+        'local_tresipuntmarket_origin_settings',
+        get_string('origin_settings', 'local_tresipuntmarket')
+    );
+
     // Share my courses: this site as a catalogue of other sites (origin). The origin web service reads share_enabled
-    // and share_category with these names; the Health tab checks what else other sites need.
-    $settings->add(new class (
+    // and share_category with these names; Provider › Health checks what else other sites need.
+    $origin->add(new class (
         'local_tresipuntmarket/shareheading',
         get_string('settings_share', 'local_tresipuntmarket'),
         get_string('settings_share_desc', 'local_tresipuntmarket')
@@ -206,7 +226,7 @@ if ($hassiteconfig) {
         }
     });
 
-    $settings->add(new admin_setting_configcheckbox(
+    $origin->add(new admin_setting_configcheckbox(
         'local_tresipuntmarket/share_enabled',
         get_string('share_enabled', 'local_tresipuntmarket'),
         get_string('share_enabled_desc', 'local_tresipuntmarket'),
@@ -215,7 +235,7 @@ if ($hassiteconfig) {
 
     // Category whose visible courses, and those of its subcategories, are offered. 0 until one is chosen.
     // A plain select, as in the design: the autocomplete of Moodle turned "None" into a chip that could not be removed.
-    $settings->add(new class (
+    $origin->add(new class (
         'local_tresipuntmarket/share_category',
         get_string('share_category', 'local_tresipuntmarket'),
         get_string('share_category_desc', 'local_tresipuntmarket'),
@@ -259,27 +279,234 @@ if ($hassiteconfig) {
         }
     });
 
-    // Access of other sites: one token per client, made in the token pages of Moodle.
-    $settings->add(new class (
-        'local_tresipuntmarket/shareaccess',
-        get_string('share_access', 'local_tresipuntmarket'),
+    $origin->add(new admin_setting_heading(
+        'local_tresipuntmarket/originaccessheading',
+        get_string('origin_settings_access', 'local_tresipuntmarket'),
         ''
-    ) extends admin_setting_description {
+    ));
+
+    // Months a new token lasts; renewing it gives the same months again.
+    $origin->add(new class (
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\client_manager::SETTING_EXPIRY,
+        get_string('origin_expiry', 'local_tresipuntmarket'),
+        get_string('origin_expiry_desc', 'local_tresipuntmarket'),
+        \local_tresipuntmarket\local\origin\client::EXPIRY_DEFAULT,
+        null
+    ) extends admin_setting_configselect {
         /**
-         * The text, the links to the tokens and the next phases, rendered only when the page is shown.
+         * The months of client::EXPIRY_MONTHS, without expiry last.
          *
-         * @param mixed $data Unused
-         * @param string $query Search query
-         * @return string HTML
+         * @return bool
          */
-        public function output_html($data, $query = '') {
-            global $OUTPUT;
-            $this->description = $OUTPUT->render(new \local_tresipuntmarket\output\panel\share_access());
-            return parent::output_html($data, $query);
+        public function load_choices() {
+            if (is_array($this->choices)) {
+                return true;
+            }
+            $this->choices = [];
+            foreach (\local_tresipuntmarket\local\origin\client::EXPIRY_MONTHS as $months) {
+                $this->choices[$months] = $months ? get_string('origin_expiry_months', 'local_tresipuntmarket', $months) :
+                    get_string('origin_expiry_never', 'local_tresipuntmarket');
+            }
+            return true;
         }
     });
 
-    $ADMIN->add('local_tresipuntmarket', $settings);
+    // Days of the warning before a token expires (task notify_client_expiry), and who gets it.
+    $origin->add(new admin_setting_configtext(
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\client_manager::SETTING_EXPIRYWARN,
+        get_string('origin_expirywarn', 'local_tresipuntmarket'),
+        get_string('origin_expirywarn_desc', 'local_tresipuntmarket'),
+        \local_tresipuntmarket\local\origin\client_manager::EXPIRYWARN_DEFAULT,
+        PARAM_INT
+    ));
+
+    $origin->add(new class (
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\client_manager::SETTING_EXPIRYNOTIFY,
+        get_string('origin_expirynotify', 'local_tresipuntmarket'),
+        get_string('origin_expirynotify_desc', 'local_tresipuntmarket'),
+        \local_tresipuntmarket\local\origin\client_manager::EXPIRYNOTIFY_DEFAULT,
+        PARAM_RAW_TRIMMED
+    ) extends admin_setting_configtext {
+        /**
+         * Accept "admins" and user ids separated by commas.
+         *
+         * @param string $data Submitted value
+         * @return bool|string True if valid, otherwise the error message
+         */
+        public function validate($data) {
+            $data = trim((string)$data);
+            if ($data !== '' && !preg_match('/^\s*(admins|\d+)\s*(,\s*(admins|\d+)\s*)*$/i', $data)) {
+                return get_string('origin_expirynotify_invalid', 'local_tresipuntmarket');
+            }
+            return true;
+        }
+    });
+
+    $origin->add(new admin_setting_configtext(
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\client_manager::SETTING_INACTIVEDAYS,
+        get_string('origin_inactivedays', 'local_tresipuntmarket'),
+        get_string('origin_inactivedays_desc', 'local_tresipuntmarket'),
+        \local_tresipuntmarket\local\origin\client_manager::INACTIVEDAYS_DEFAULT,
+        PARAM_INT
+    ));
+
+    $origin->add(new admin_setting_heading(
+        'local_tresipuntmarket/originpublishheading',
+        get_string('origin_settings_publish', 'local_tresipuntmarket'),
+        get_string('origin_settings_publish_desc', 'local_tresipuntmarket')
+    ));
+
+    // Roles of whoever opens a course: 0 is the first role of the archetype, as the form of enrol_lti proposes it.
+    $roles = [
+        \local_tresipuntmarket\local\origin\course_preparer::SETTING_ROLEINSTRUCTOR => 'editingteacher',
+        \local_tresipuntmarket\local\origin\course_preparer::SETTING_ROLELEARNER => 'student',
+    ];
+    foreach ($roles as $name => $archetype) {
+        $origin->add(new class (
+            'local_tresipuntmarket/' . $name,
+            get_string($name, 'local_tresipuntmarket'),
+            get_string($name . '_desc', 'local_tresipuntmarket'),
+            0,
+            null,
+            $archetype
+        ) extends admin_setting_configselect {
+            /** @var string Archetype of the default role. */
+            private string $archetype;
+
+            /**
+             * Constructor.
+             *
+             * @param string $name Setting
+             * @param string $visiblename Label
+             * @param string $description Description
+             * @param int $defaultsetting Default
+             * @param array|null $choices Loaded later
+             * @param string $archetype Archetype of the default role
+             */
+            public function __construct($name, $visiblename, $description, $defaultsetting, $choices, string $archetype) {
+                $this->archetype = $archetype;
+                parent::__construct($name, $visiblename, $description, $defaultsetting, $choices);
+            }
+
+            /**
+             * The default, with the name of its role, then the roles that can be given in a course.
+             *
+             * @return bool
+             */
+            public function load_choices() {
+                if (is_array($this->choices)) {
+                    return true;
+                }
+                $names = role_fix_names(get_all_roles(), null, ROLENAME_ALIAS, true);
+                $default = get_archetype_roles($this->archetype);
+                $defaultname = $default ? ($names[reset($default)->id] ?? '') : '';
+                $this->choices = [0 => get_string('origin_roledefault', 'local_tresipuntmarket', $defaultname)];
+                foreach (get_roles_for_contextlevels(CONTEXT_COURSE) as $roleid) {
+                    if (isset($names[$roleid])) {
+                        $this->choices[$roleid] = $names[$roleid];
+                    }
+                }
+                return true;
+            }
+        });
+    }
+
+    $origin->add(new admin_setting_configselect(
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\course_preparer::SETTING_PROVISIONING,
+        get_string('origin_provisioning', 'local_tresipuntmarket'),
+        get_string('origin_provisioning_desc', 'local_tresipuntmarket'),
+        \local_tresipuntmarket\local\origin\course_preparer::PROVISIONING_AUTO,
+        [
+            \local_tresipuntmarket\local\origin\course_preparer::PROVISIONING_AUTO =>
+                get_string('origin_provisioning_auto', 'local_tresipuntmarket'),
+            \local_tresipuntmarket\local\origin\course_preparer::PROVISIONING_PROMPT =>
+                get_string('origin_provisioning_prompt', 'local_tresipuntmarket'),
+        ]
+    ));
+
+    // As the form of enrol_lti proposes them: grades on, only with completion off, enrolments in step on.
+    $checkboxes = [
+        \local_tresipuntmarket\local\origin\course_preparer::SETTING_GRADESYNC => 1,
+        \local_tresipuntmarket\local\origin\course_preparer::SETTING_GRADESYNCCOMPLETION => 0,
+        \local_tresipuntmarket\local\origin\course_preparer::SETTING_MEMBERSYNC => 1,
+    ];
+    foreach ($checkboxes as $name => $default) {
+        $origin->add(new admin_setting_configcheckbox(
+            'local_tresipuntmarket/' . $name,
+            get_string($name, 'local_tresipuntmarket'),
+            get_string($name . '_desc', 'local_tresipuntmarket'),
+            $default
+        ));
+    }
+
+    $origin->add(new admin_setting_heading(
+        'local_tresipuntmarket/originidentityheading',
+        get_string('origin_settings_identity', 'local_tresipuntmarket'),
+        get_string('origin_settings_identity_desc', 'local_tresipuntmarket')
+    ));
+
+    $origin->add(new admin_setting_configtext(
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\site_setup::SETTING_NAME,
+        get_string('origin_name', 'local_tresipuntmarket'),
+        get_string('origin_name_desc', 'local_tresipuntmarket'),
+        '',
+        PARAM_TEXT
+    ));
+
+    $origin->add(new class (
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\site_setup::SETTING_DESCRIPTION,
+        get_string('origin_description', 'local_tresipuntmarket'),
+        get_string('origin_description_desc', 'local_tresipuntmarket'),
+        '',
+        PARAM_TEXT
+    ) extends admin_setting_configtext {
+        /**
+         * Accept up to site_setup::DESCRIPTION_MAX characters.
+         *
+         * @param string $data Submitted value
+         * @return bool|string True if valid, otherwise the error message
+         */
+        public function validate($data) {
+            $valid = parent::validate($data);
+            if ($valid !== true) {
+                return $valid;
+            }
+            if (core_text::strlen(trim((string)$data)) > \local_tresipuntmarket\local\origin\site_setup::DESCRIPTION_MAX) {
+                return get_string('origin_description_toolong', 'local_tresipuntmarket');
+            }
+            return true;
+        }
+    });
+
+    // The colour, with AA contrast on white, as the catalogues of the panel ask for it.
+    $origin->add(new class (
+        'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\site_setup::SETTING_COLOR,
+        get_string('origin_color', 'local_tresipuntmarket'),
+        get_string('origin_color_desc', 'local_tresipuntmarket'),
+        ''
+    ) extends admin_setting_configcolourpicker {
+        /**
+         * Save "#rrggbb" with AA contrast on white, or nothing.
+         *
+         * @param string $data Submitted value
+         * @return string Empty if saved, otherwise the error message
+         */
+        public function write_setting($data) {
+            $data = strtolower(trim((string)$data));
+            if ($data !== '') {
+                if (!preg_match('/^#[0-9a-f]{6}$/', $data)) {
+                    return get_string('validateerror', 'admin');
+                }
+                $ratio = \local_tresipuntmarket\local\catalog\catalog::get_contrast_ratio($data, '#ffffff');
+                if ($ratio < 4.5) {
+                    return get_string('origin_color_lowcontrast', 'local_tresipuntmarket', format_float($ratio, 2));
+                }
+            }
+            return $this->config_write($this->name, $data) ? '' : get_string('errorsetting', 'admin');
+        }
+    });
+
+    $ADMIN->add('local_tresipuntmarket', $origin);
 
     $ADMIN->add('local_tresipuntmarket', new admin_category(
         'tresipuntmarketplugins',

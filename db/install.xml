@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/tresipuntmarket/db" VERSION="20261127" COMMENT="XMLDB file for Moodle local/tresipuntmarket"
+<XMLDB PATH="local/tresipuntmarket/db" VERSION="20261204" COMMENT="XMLDB file for Moodle local/tresipuntmarket"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -91,6 +91,57 @@
         <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
         <INDEX NAME="type" UNIQUE="false" FIELDS="type"/>
         <INDEX NAME="catalogid-timecreated" UNIQUE="false" FIELDS="catalogid, timecreated" COMMENT="Last errors of a catalogue"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_tresipuntmarket_client" COMMENT="Client sites of the catalogue provider: one row per client, never its token">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Name of the client"/>
+        <FIELD NAME="url" TYPE="char" LENGTH="1333" NOTNULL="false" SEQUENCE="false" COMMENT="Address of its Moodle, only to recognise it"/>
+        <FIELD NAME="contact" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Contact in free text: personal data"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Service user of its token, 0 after a privacy deletion"/>
+        <FIELD NAME="usercreated" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 if the wizard created the service user"/>
+        <FIELD NAME="tokenid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="external_tokens.id of the current token, null after revoking"/>
+        <FIELD NAME="tokenhint" TYPE="char" LENGTH="4" NOTNULL="false" SEQUENCE="false" COMMENT="Last 4 characters of the token, never the token"/>
+        <FIELD NAME="expirymonths" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="12" SEQUENCE="false" COMMENT="Months a token lasts: 3, 6, 12, 24, or 0 without expiry"/>
+        <FIELD NAME="timeexpires" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Copy of the validuntil of the current token, 0 without expiry"/>
+        <FIELD NAME="iprestriction" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="IP restriction of its tokens, kept so a renewal keeps it after the core deletes an expired token"/>
+        <FIELD NAME="prevtokenid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Previous token, while the grace of a renewal lasts"/>
+        <FIELD NAME="prevtokenuntil" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Until when the previous token is valid"/>
+        <FIELD NAME="ltiregistrationid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="enrol_lti_app_registration.id: draft until the client uses its URL"/>
+        <FIELD NAME="status" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 active, 1 suspended, 2 revoked"/>
+        <FIELD NAME="scope" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="all" SEQUENCE="false" COMMENT="all (the whole offer) or selection"/>
+        <FIELD NAME="timeexpirynotified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Last expiry warning sent"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" COMMENT="Not unique: several clients can have 0"/>
+        <KEY NAME="usermodified" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="tokenid" TYPE="foreign" FIELDS="tokenid" REFTABLE="external_tokens" REFFIELDS="id"/>
+        <KEY NAME="ltiregistrationid" TYPE="foreign" FIELDS="ltiregistrationid" REFTABLE="enrol_lti_app_registration" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="status" UNIQUE="false" FIELDS="status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_tresipuntmarket_client_scope" COMMENT="What a client with the selection scope sees: categories and courses included or excluded">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="clientid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="itemtype" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="category or course"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Id of the category or the course"/>
+        <FIELD NAME="included" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" COMMENT="1 included, 0 excluded"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="clientid" TYPE="foreign" FIELDS="clientid" REFTABLE="local_tresipuntmarket_client" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="clientid-itemtype-itemid" UNIQUE="true" FIELDS="clientid, itemtype, itemid"/>
       </INDEXES>
     </TABLE>
   </TABLES>

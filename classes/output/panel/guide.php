@@ -34,7 +34,7 @@ class guide implements named_templatable, renderable {
     /** @var string Name of the provider that reads another Moodle (the "Moodle" connector). */
     public const MOODLE_PROVIDER = 'moodle';
 
-    /** @var string Anchor of the "Share my courses" section in the Settings tab. */
+    /** @var string Anchor of the "Share my courses" section in Provider › Settings. */
     public const SHARE_ANCHOR = 'local_tresipuntmarket_share';
 
     /** @var string Connector of GoodHabitz by Tresipunt (tresipuntmarket_goodhabitz). */
@@ -54,12 +54,18 @@ class guide implements named_templatable, renderable {
     }
 
     /**
-     * URL of the "Share my courses" section of the Settings tab.
+     * URL of the "Share my courses" section, in Provider › Settings: the shared category is chosen there.
+     *
+     * Before the upgrade that installs the provider, or for whoever does not manage it, the same settings in the site
+     * administration.
      *
      * @return moodle_url
      */
     public static function get_share_url(): moodle_url {
-        return new moodle_url('/local/tresipuntmarket/panel/index.php', ['tab' => 'settings'], self::SHARE_ANCHOR);
+        if (access::can_manage_origin()) {
+            return new moodle_url(access::get_origin_url('settings'), [], self::SHARE_ANCHOR);
+        }
+        return new moodle_url('/admin/settings.php', ['section' => 'local_tresipuntmarket_origin_settings'], self::SHARE_ANCHOR);
     }
 
     /**
@@ -138,9 +144,11 @@ class guide implements named_templatable, renderable {
             'hasoriginicon' => $moodle && $moodle->iconurl !== '',
             'destinationlogourl' => $output->image_url('icon', $component)->out(false),
             'createurl' => (new moodle_url('/local/tresipuntmarket/panel/catalog.php'))->out(false),
-            'shareurl' => self::get_share_url()->out(false),
-            // The Settings tab is a page of the site administration.
-            'canshare' => has_capability('moodle/site:config', context_system::instance()),
+            // Sharing is the catalogue provider: its Summary, for whoever manages it; otherwise its settings, which are
+            // a page of the site administration.
+            'shareurl' => access::can_manage_origin() ? access::get_origin_url('summary')->out(false) :
+                self::get_share_url()->out(false),
+            'canshare' => access::can_manage_origin() || has_capability('moodle/site:config', context_system::instance()),
             'bringsteps' => $steps('bring', [2 => ['panel_guide_bring2_desc', $ltitoolsurl], 4 => [$bring4, null]]),
             'sharesteps' => $steps('share'),
             'vendors' => $vendors,

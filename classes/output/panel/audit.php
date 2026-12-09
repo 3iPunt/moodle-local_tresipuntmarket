@@ -52,7 +52,8 @@ class audit implements named_templatable, renderable {
     }
 
     /**
-     * Filters of the link: catalogid, user (part of the name), event (class), from and to.
+     * Filters of the link: catalogid, clientid (a client site of the provider, from the link of its page), user (part
+     * of the name), event (class), from and to.
      *
      * @return array
      */
@@ -60,6 +61,7 @@ class audit implements named_templatable, renderable {
         $event = optional_param('event', '', PARAM_RAW_TRIMMED);
         return [
             'catalogid' => max(0, optional_param('catalogid', 0, PARAM_INT)),
+            'clientid' => max(0, optional_param('clientid', 0, PARAM_INT)),
             'user' => \core_text::substr(trim(optional_param('user', '', PARAM_NOTAGS)), 0, 100),
             'event' => array_key_exists($event, audit_log::get_event_options()) ? $event : '',
             'from' => report_filters::read_date('from'),

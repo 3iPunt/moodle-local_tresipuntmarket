@@ -26,12 +26,21 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['catalog_desc'] = 'Courses of another Moodle site. Connects with a web service token of that site and opens each course from there, so learners use it without leaving this site.';
+$string['check_remotestatus'] = 'Access of this site to the Moodle site of {$a}';
+$string['check_remotestatus_expired'] = 'The access of this site to the remote site expired on {$a}: ask its administrator to renew it and enter the new token in the catalogue.';
+$string['check_remotestatus_expiring'] = 'The access of this site to the remote site expires on {$a->date} ({$a->days} days): ask its administrator to renew it and enter the new token in the catalogue.';
+$string['check_remotestatus_frames'] = 'The catalogue opens the courses inside the page, but the remote site does not allow frame embedding: each course shows a link to open it in a new window.';
+$string['check_remotestatus_help'] = 'From the last connection test of the catalogue. To renew the access, the administrator of the remote site renews it in Catalogue provider › Clients and gives you the new token. For the frames, open the courses in a new window («How the courses open», in the catalogue) or ask the remote site to allow frame embedding.';
+$string['check_remotestatus_none'] = 'Nothing to check yet: test the connection of the catalogue. A remote site older than the catalogue provider does not say it.';
+$string['check_remotestatus_ok'] = 'The access of this site does not expire soon, and the courses open as the catalogue asks. Last test: {$a}.';
+$string['check_remotestatus_problem'] = 'The access to the remote Moodle site needs attention';
 $string['check_remotetool'] = 'LTI tool of {$a} opens its Moodle site';
 $string['check_remotetool_help'] = 'In the remote site, publish the courses with the LTI enrolment and register this site in Site administration › Plugins › Enrolments › Publish as LTI tool › Tool registration. Then, here, choose in the catalogue the LTI tool that registration created. The tool URL has to be {$a}.';
 $string['check_remotetool_notool'] = 'The catalogue has no LTI tool yet.';
 $string['check_remotetool_ok'] = 'The LTI tool {$a->tool} opens {$a->url}.';
 $string['check_remotetool_other'] = 'The LTI tool {$a->tool} opens {$a->toolurl}, not {$a->url}: the courses of this catalogue would open in another site.';
 $string['check_remotetool_problem'] = 'The LTI tool of the catalogue does not open its Moodle site';
+$string['connection_note_expiry'] = 'The access of this site expires on {$a->date} ({$a->days} days): ask the administrator of the remote site to renew it and enter the new token here.';
 $string['connection_note_forcelogin'] = 'The remote site requires login to see anything, so the course images will not show nor be copied.';
 $string['connection_note_frames'] = 'The remote site cannot be embedded in frames, so each course opens from an "Open tool" link. Enable "Allow frame embedding" there (Site administration › General › Security › HTTP security).';
 $string['connection_note_invalid'] = '{$a} courses have a value in the field that is not a UUID, so they are left out.';
@@ -55,6 +64,11 @@ $string['error_notconfigured'] = 'The catalogue has no URL or token. Enter them 
 $string['error_notjson'] = 'The answer of {$a} is not one of the web services of Moodle. Check the URL: the address of the site, without /login or /my.';
 $string['error_permission'] = 'The user of the token lacks a permission in the remote site: {$a}';
 $string['error_remote'] = 'The remote site answered with an error: {$a}';
+$string['error_remote_client_expired'] = 'The access of this site to the remote site has expired. Ask its administrator to renew it and enter the new token here.';
+$string['error_remote_client_pending'] = 'The remote site is waiting for the LTI registration of this site. Open the registration URL of the access kit in Site administration › Plugins › Activity modules › External tool › Manage tools, or ask its administrator for a new one if it no longer works.';
+$string['error_remote_client_revoked'] = 'The remote site has revoked the access of this site. Ask its administrator for a new access.';
+$string['error_remote_client_suspended'] = 'The remote site has suspended the access of this site. Ask its administrator to reactivate it.';
+$string['error_remote_clientinactive'] = 'The remote site does not let this site read its catalogue now: {$a}';
 $string['error_remote_lti'] = 'The remote site has the LTI enrolment or the LTI authentication disabled, so its courses cannot open from here. Enable both there, in Site administration › Plugins › Enrolments and › Authentication.';
 $string['error_remote_nocategory'] = 'The remote site shares its courses but has no category chosen, or it no longer exists. Choose it there, in the settings of Tresipunt Market › Share my courses.';
 $string['error_remote_notsharing'] = 'The remote site does not share its courses. Turn on Share my courses there, in the settings of Tresipunt Market.';

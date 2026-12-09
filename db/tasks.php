@@ -34,4 +34,14 @@ $tasks = [
         'month' => '*',
         'dayofweek' => '*',
     ],
+    [
+        // Catalogue provider: warns before the access of a client site expires, once per token.
+        'classname' => \local_tresipuntmarket\task\notify_client_expiry::class,
+        'blocking' => 0,
+        'minute' => 'R',
+        'hour' => '7',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
 ];

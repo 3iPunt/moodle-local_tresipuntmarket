@@ -59,4 +59,24 @@ class behat_local_tresipuntmarket extends behat_base {
             );
         }
     }
+
+    /**
+     * Leave this site prepared as a catalogue provider that shares a category, as «Prepare this site» does.
+     *
+     * The features that are not about preparing the site start from here instead of going through its page.
+     *
+     * @Given this site shares the courses of the category :idnumber as a catalogue provider
+     * @param string $idnumber Id number of the category
+     * @return void
+     */
+    public function this_site_shares_the_courses_of_the_category(string $idnumber): void {
+        global $DB;
+        $categoryid = (int)$DB->get_field('course_categories', 'id', ['idnumber' => $idnumber], MUST_EXIST);
+        $result = \local_tresipuntmarket\local\origin\site_setup::run(
+            new \local_tresipuntmarket\local\origin\setup_options($categoryid)
+        );
+        if ($result->has_failures()) {
+            throw new ExpectationException('This site could not be prepared as a catalogue provider', $this->getSession());
+        }
+    }
 }

@@ -26,6 +26,8 @@ namespace local_tresipuntmarket\privacy;
 
 use context;
 use context_system;
+use core\clock;
+use core\di;
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
@@ -33,17 +35,27 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use local_tresipuntmarket\local\origin\client;
+use local_tresipuntmarket\local\origin\client_manager;
+use local_tresipuntmarket\local\origin\lti_registration;
+use local_tresipuntmarket\local\origin\share;
 
 /**
  * Privacy provider.
  *
- * The plugin keeps who imported each course (usage), who caused each error of the error log and who last changed
- * each catalogue. Everything is site data, so it is reported in the system context. On deletion:
+ * The plugin keeps who imported each course (usage), who caused each error of the error log, who last changed each
+ * catalogue and, as a catalogue provider, the client sites: the service user of each one (a person if an existing
+ * user was chosen), its contact (free text) and who last changed it. Everything is site data, so it is reported in
+ * the system context. On deletion:
  * - the error log rows of the user are deleted: they are only useful for diagnosis;
- * - the usage rows and the catalogues keep existing (they are site statistics and configuration), without the user.
+ * - the usage rows and the catalogues keep existing (they are site statistics and configuration), without the user;
+ * - a client whose service user is deleted is revoked: without a user there is no access. Its row stays, without the
+ *   user and the contact, and so do its scope rules, which have no personal data;
+ * - the clients changed by the user keep existing, without the user.
  *
  * The connectors read external catalogues without sending user data, and the activities are standard mod_lti
- * activities, whose privacy is declared by mod_lti.
+ * activities, whose privacy is declared by mod_lti. As a provider, the plugin sends the client sites the offered
+ * courses and the identity of the site, never data of a user; the learners that arrive by LTI are enrol_lti's.
  *
  * @package     local_tresipuntmarket
  * @copyright   2025 Tresipunt (contacte@tresipunt.com)
@@ -61,6 +73,9 @@ class provider implements
 
     /** @var string Catalogue table. */
     private const TABLE_CATALOG = 'local_tresipuntmarket_catalog';
+
+    /** @var string Client site table (catalogue provider). */
+    private const TABLE_CLIENT = 'local_tresipuntmarket_client';
 
     /**
      * Personal data stored by the plugin.
@@ -91,6 +106,18 @@ class provider implements
             'usermodified' => 'privacy:metadata:catalog:usermodified',
             'timemodified' => 'privacy:metadata:catalog:timemodified',
         ], 'privacy:metadata:catalog');
+
+        $collection->add_database_table(self::TABLE_CLIENT, [
+            'name' => 'privacy:metadata:client:name',
+            'url' => 'privacy:metadata:client:url',
+            'contact' => 'privacy:metadata:client:contact',
+            'userid' => 'privacy:metadata:client:userid',
+            'status' => 'privacy:metadata:client:status',
+            'timeexpires' => 'privacy:metadata:client:timeexpires',
+            'usermodified' => 'privacy:metadata:client:usermodified',
+            'timecreated' => 'privacy:metadata:client:timecreated',
+            'timemodified' => 'privacy:metadata:client:timemodified',
+        ], 'privacy:metadata:client');
 
         return $collection;
     }
@@ -124,6 +151,12 @@ class provider implements
         $userlist->add_from_sql(
             'usermodified',
             'SELECT usermodified FROM {' . self::TABLE_CATALOG . '} WHERE usermodified > 0',
+            []
+        );
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {' . self::TABLE_CLIENT . '} WHERE userid > 0', []);
+        $userlist->add_from_sql(
+            'usermodified',
+            'SELECT usermodified FROM {' . self::TABLE_CLIENT . '} WHERE usermodified > 0',
             []
         );
     }
@@ -184,6 +217,59 @@ class provider implements
                 (object)['catalogs' => $data]
             );
         }
+
+        self::export_clients($userid, $root);
+    }
+
+    /**
+     * Export the client sites of a user: those whose service user they are (with the contact, the state and the
+     * expiry of the access) and those they changed last (only the name and when). Never the token nor its last
+     * characters.
+     *
+     * @param int $userid User id
+     * @param string $root Name of the plugin, first part of the path
+     * @return void
+     */
+    private static function export_clients(int $userid, string $root): void {
+        global $DB;
+
+        $records = $DB->get_records_select(
+            self::TABLE_CLIENT,
+            'userid = :userid OR usermodified = :usermodified',
+            ['userid' => $userid, 'usermodified' => $userid],
+            'id'
+        );
+        if (!$records) {
+            return;
+        }
+        $data = [];
+        foreach ($records as $record) {
+            $client = new client(0, $record);
+            $isserviceuser = (int)$record->userid === $userid;
+            $row = [
+                'name' => $client->get_formatted_name(),
+                'serviceuser' => transform::yesno($isserviceuser),
+                'lastchangedby' => transform::yesno((int)$record->usermodified === $userid),
+            ];
+            if ($isserviceuser) {
+                $expires = (int)$record->timeexpires;
+                $row += [
+                    'url' => $record->url,
+                    'contact' => $record->contact,
+                    'state' => get_string('origin_state_' . $client->get_state(), share::COMPONENT),
+                    'expires' => $expires
+                        ? transform::datetime($expires)
+                        : get_string('origin_expiry_never', share::COMPONENT),
+                    'timecreated' => transform::datetime($record->timecreated),
+                ];
+            }
+            $row['timemodified'] = transform::datetime($record->timemodified);
+            $data[] = $row;
+        }
+        writer::with_context(context_system::instance())->export_data(
+            [$root, get_string('privacy:path:clients', 'local_tresipuntmarket')],
+            (object)['clients' => $data]
+        );
     }
 
     /**
@@ -201,6 +287,9 @@ class provider implements
         $DB->delete_records_select(self::TABLE_ERRORLOG, 'userid > 0');
         $DB->set_field_select(self::TABLE_IMPORT, 'userid', 0, 'userid > 0');
         $DB->set_field_select(self::TABLE_CATALOG, 'usermodified', 0, 'usermodified > 0');
+        self::revoke_clients('userid > 0', []);
+        $DB->set_field_select(self::TABLE_CLIENT, 'contact', null, 'contact IS NOT NULL');
+        $DB->set_field_select(self::TABLE_CLIENT, 'usermodified', 0, 'usermodified > 0');
     }
 
     /**
@@ -230,7 +319,7 @@ class provider implements
     }
 
     /**
-     * Delete the error log rows of some users and remove them from the usage rows and the catalogues.
+     * Delete the error log rows of some users and remove them from the usage rows, the catalogues and the clients.
      *
      * @param int[] $userids User ids
      * @return void
@@ -245,6 +334,79 @@ class provider implements
         $DB->delete_records_select(self::TABLE_ERRORLOG, "userid {$insql}", $params);
         $DB->set_field_select(self::TABLE_IMPORT, 'userid', 0, "userid {$insql}", $params);
         $DB->set_field_select(self::TABLE_CATALOG, 'usermodified', 0, "usermodified {$insql}", $params);
+        self::revoke_clients("userid {$insql}", $params);
+        $DB->set_field_select(self::TABLE_CLIENT, 'usermodified', 0, "usermodified {$insql}", $params);
+    }
+
+    /**
+     * Revoke the clients whose service user loses their data, and leave them without the user and the contact.
+     *
+     * Without a user there is no access, so it is what client_manager::revoke() does, without its event (the deletion
+     * is recorded by the privacy request):
+     * - the tokens of the service "Tresipunt Market" of the user are deleted, the client's and any other one. With the
+     *   user out of the row, client_filter would take one that survived for a token without a client, which sees the
+     *   whole offer;
+     * - a draft LTI registration is deleted, so its URL stops working. A complete one is kept: deleting it would
+     *   unenrol its learners, and lti_gate stops the launches of a revoked client;
+     * - the user loses the role of the client sites, unless it is the user of another client that is not revoked.
+     *
+     * @param string $select WHERE of the clients to revoke
+     * @param array $params Its parameters
+     * @return void
+     */
+    private static function revoke_clients(string $select, array $params): void {
+        global $CFG, $DB;
+
+        $clients = $DB->get_records_select(self::TABLE_CLIENT, $select, $params, 'id');
+        if (!$clients) {
+            return;
+        }
+        require_once($CFG->dirroot . '/webservice/lib.php');
+        $webservice = new \webservice();
+
+        $tokenids = [];
+        foreach ($clients as $record) {
+            $tokenids[] = (int)$record->tokenid;
+            $tokenids[] = (int)$record->prevtokenid;
+        }
+        $service = $DB->get_record('external_services', ['shortname' => share::SERVICE_SHORTNAME], 'id');
+        if ($service) {
+            $userids = array_unique(array_map(static fn($record): int => (int)$record->userid, $clients));
+            [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+            $tokenids = array_merge($tokenids, $DB->get_fieldset_select(
+                'external_tokens',
+                'id',
+                "externalserviceid = :serviceid AND userid {$insql}",
+                ['serviceid' => $service->id] + $inparams
+            ));
+        }
+        $transaction = $DB->start_delegated_transaction();
+        foreach (array_unique(array_filter(array_map('intval', $tokenids))) as $tokenid) {
+            $webservice->delete_user_ws_token($tokenid);
+        }
+
+        $now = di::get(clock::class)->time();
+        foreach ($clients as $record) {
+            $registrationid = (int)$record->ltiregistrationid;
+            if ($registrationid && lti_registration::delete_draft($registrationid)) {
+                $record->ltiregistrationid = null;
+            }
+            $DB->update_record(self::TABLE_CLIENT, (object)[
+                'id' => $record->id,
+                'userid' => 0,
+                'contact' => null,
+                'status' => client::STATUS_REVOKED,
+                'tokenid' => null,
+                'prevtokenid' => null,
+                'prevtokenuntil' => 0,
+                'ltiregistrationid' => $record->ltiregistrationid,
+                'timemodified' => $now,
+            ]);
+        }
+        foreach (array_unique(array_map(static fn($record): int => (int)$record->userid, $clients)) as $userid) {
+            client_manager::unassign_role_if_unused($userid);
+        }
+        $transaction->allow_commit();
     }
 
     /**
@@ -258,7 +420,9 @@ class provider implements
 
         return $DB->record_exists(self::TABLE_IMPORT, ['userid' => $userid])
             || $DB->record_exists(self::TABLE_ERRORLOG, ['userid' => $userid])
-            || $DB->record_exists(self::TABLE_CATALOG, ['usermodified' => $userid]);
+            || $DB->record_exists(self::TABLE_CATALOG, ['usermodified' => $userid])
+            || $DB->record_exists(self::TABLE_CLIENT, ['userid' => $userid])
+            || $DB->record_exists(self::TABLE_CLIENT, ['usermodified' => $userid]);
     }
 
     /**

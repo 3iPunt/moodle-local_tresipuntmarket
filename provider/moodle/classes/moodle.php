@@ -16,6 +16,8 @@
 
 namespace tresipuntmarket_moodle;
 
+use core\clock;
+use core\di;
 use core_text;
 use lang_string;
 use local_tresipuntmarket\content;
@@ -79,6 +81,15 @@ class moodle extends provider {
 
     /** @var string Component of the strings. */
     private const COMPONENT = 'tresipuntmarket_moodle';
+
+    /** @var int Days before the access to the remote site expires from which the test and the Health warn. */
+    public const EXPIRY_WARN_DAYS = 30;
+
+    /** @var string Setting of this connector with what the origin said in the last test of a catalogue, plus its id. */
+    private const ORIGIN_STATUS_CONFIG = 'originstatus_';
+
+    /** @var string[] States of the access of a client site (origin_get_status), except active. */
+    private const CLIENT_STATES = ['pending', 'suspended', 'expired', 'revoked'];
 
     /**
      * Age, in seconds, a cached core catalogue must reach before an id it lacks makes it be read again.
@@ -365,6 +376,11 @@ class moodle extends provider {
      * the token and, in the remote site, "Share my courses", its category, the permission of the token user, LTI and
      * the courses shared (origin mode) or the courses with the UUID field (core mode).
      *
+     * An origin with the catalogue provider also says the state of the access of this site (a test that fails says
+     * why), when its token expires (a note within EXPIRY_WARN_DAYS) and its identity, which goes in the details
+     * (identityname, identitydescription and identitycolor) for the catalogue form. An older origin says none of them,
+     * and nothing is said. What the origin said is kept for the Health (check\remotestatus).
+     *
      * Also for an unsaved catalogue, from the catalogue form. The host logs a failure; this method does not.
      *
      * @return connection_result
@@ -402,6 +418,13 @@ class moodle extends provider {
                     'originrelease' => (string)($status['release'] ?? ''),
                     'originversion' => (int)($status['version'] ?? 0),
                 ];
+                $details += self::identity_details($status);
+                $this->remember_origin_status($status);
+                $access = is_array($status['client'] ?? null) ? $status['client'] : null;
+                if ($access) {
+                    $details['accessstate'] = (string)($access['state'] ?? '');
+                    $details['accessvaliduntil'] = (int)($access['tokenvaliduntil'] ?? 0);
+                }
                 if (empty($status['sharing'])) {
                     return self::failure(get_string('error_remote_notsharing', self::COMPONENT), $details);
                 }
@@ -411,6 +434,13 @@ class moodle extends provider {
                 if (empty($status['enrolltienabled']) || empty($status['authltienabled'])) {
                     return self::failure(get_string('error_remote_lti', self::COMPONENT), $details);
                 }
+                if ($access && ($access['state'] ?? '') !== 'active') {
+                    $state = (string)($access['state'] ?? '');
+                    $reason = in_array($state, self::CLIENT_STATES, true) ?
+                        get_string('error_remote_client_' . $state, self::COMPONENT) :
+                        get_string('error_remote_clientinactive', self::COMPONENT, s($state));
+                    return self::failure($reason, $details);
+                }
                 $a->count = (int)($status['courses'] ?? 0);
                 $message = get_string($a->count ? 'connection_ok_origin' : 'connection_ok_origin_none', self::COMPONENT, $a);
                 if (!empty($status['forcelogin'])) {
@@ -419,6 +449,10 @@ class moodle extends provider {
                 if (array_key_exists('frameembedding', $status) && empty($status['frameembedding'])) {
                     // Then enrol_lti answers a launch with an "Open tool" link instead of the course.
                     $notes[] = get_string('connection_note_frames', self::COMPONENT);
+                }
+                $expiry = $access ? self::get_expiry((int)($access['tokenvaliduntil'] ?? 0)) : null;
+                if ($expiry) {
+                    $notes[] = get_string('connection_note_expiry', self::COMPONENT, $expiry);
                 }
                 $details['courses'] = $a->count;
                 // The portal shows how many courses the catalogue has without asking again.
@@ -454,7 +488,101 @@ class moodle extends provider {
      * @return \core\check\check[]
      */
     public function get_status_checks(): array {
-        return [new check\remotetool($this->catalog)];
+        return [new check\remotetool($this->catalog), new check\remotestatus($this->catalog)];
+    }
+
+    /**
+     * What the origin of a catalogue said in its last connection test, if it said it.
+     *
+     * @param int $catalogid Catalogue
+     * @return array|null time (of the test), and, only if the origin said them, frameembedding (bool) and
+     *                    tokenvaliduntil (int, 0 if the token does not expire); null before a test of an origin
+     */
+    public static function get_origin_status(int $catalogid): ?array {
+        if ($catalogid <= 0) {
+            return null;
+        }
+        $stored = json_decode((string)get_config(self::COMPONENT, self::ORIGIN_STATUS_CONFIG . $catalogid), true);
+        return is_array($stored) && isset($stored['time']) ? $stored : null;
+    }
+
+    /**
+     * Forget what the origin of a deleted catalogue said in its last connection test.
+     *
+     * @param int $catalogid Id the deleted catalogue had
+     * @return void
+     */
+    public static function on_catalog_deleted(int $catalogid): void {
+        unset_config(self::ORIGIN_STATUS_CONFIG . $catalogid, self::COMPONENT);
+    }
+
+    /**
+     * When the access to the remote site expires, if it is within EXPIRY_WARN_DAYS.
+     *
+     * @param int $validuntil Expiry of the token, 0 if it does not expire
+     * @return \stdClass|null date (formatted) and days (from today, 0 if already past); null if it does not expire
+     *                        soon
+     */
+    public static function get_expiry(int $validuntil): ?\stdClass {
+        $now = di::get(clock::class)->time();
+        if ($validuntil <= 0 || $validuntil > $now + self::EXPIRY_WARN_DAYS * DAYSECS) {
+            return null;
+        }
+        return (object)[
+            'date' => userdate($validuntil, get_string('strftimedate', 'core_langconfig')),
+            'days' => (int)max(0, ceil(($validuntil - $now) / DAYSECS)),
+        ];
+    }
+
+    /**
+     * Keep what the origin said about frame embedding and the expiry of the token, for the Health. Only for a saved
+     * catalogue, only what the origin said (an older origin says neither), and written only when it changes.
+     *
+     * @param array $status Answer of local_tresipuntmarket_origin_get_status
+     * @return void
+     */
+    private function remember_origin_status(array $status): void {
+        $catalogid = (int)$this->catalog->get('id');
+        if ($catalogid <= 0) {
+            return;
+        }
+        $keep = [];
+        if (array_key_exists('frameembedding', $status)) {
+            $keep['frameembedding'] = !empty($status['frameembedding']);
+        }
+        if (is_array($status['client'] ?? null) && array_key_exists('tokenvaliduntil', $status['client'])) {
+            $keep['tokenvaliduntil'] = (int)$status['client']['tokenvaliduntil'];
+        }
+        $previous = self::get_origin_status($catalogid);
+        if ($previous !== null && array_diff_key($previous, ['time' => 0]) === $keep) {
+            return;
+        }
+        $keep['time'] = di::get(clock::class)->time();
+        set_config(self::ORIGIN_STATUS_CONFIG . $catalogid, json_encode($keep), self::COMPONENT);
+    }
+
+    /**
+     * Identity of the origin, as details of the test: the catalogue form fills its empty fields with it.
+     *
+     * @param array $status Answer of local_tresipuntmarket_origin_get_status
+     * @return array identityname, identitydescription and identitycolor, only those the origin said
+     */
+    private static function identity_details(array $status): array {
+        $identity = is_array($status['identity'] ?? null) ? $status['identity'] : [];
+        $details = [];
+        $name = trim(clean_param((string)($identity['name'] ?? ''), PARAM_TEXT));
+        if ($name !== '') {
+            $details['identityname'] = core_text::substr($name, 0, 255);
+        }
+        $description = trim(clean_param((string)($identity['description'] ?? ''), PARAM_TEXT));
+        if ($description !== '') {
+            $details['identitydescription'] = $description;
+        }
+        $color = (string)($identity['color'] ?? '');
+        if (preg_match('/^#[0-9a-f]{6}$/i', $color)) {
+            $details['identitycolor'] = strtoupper($color);
+        }
+        return $details;
     }
 
     /**
@@ -689,7 +817,7 @@ class moodle extends provider {
      */
     private function is_core_catalog_old(): bool {
         $time = (new provider_cache($this))->get_time();
-        return $time !== null && $time + self::CORE_REREAD_AFTER <= \core\di::get(\core\clock::class)->time();
+        return $time !== null && $time + self::CORE_REREAD_AFTER <= di::get(clock::class)->time();
     }
 
     /**

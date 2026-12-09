@@ -9,12 +9,16 @@
 
 /* 2.0 · Catalogue, import, deploy and portal (line C). */
 
-/* Pages of the plugin: full width and no card around the main region. */
+/*
+ * Pages of the plugin: full width and no card around the main region. Some themes cap the width of #topofscroll with
+ * !important (the theme's CSS comes after the plugins'), which left the catalogue in a narrow column: hence the one
+ * !important here, as core does where a theme rule has to give way.
+ */
 #page-local-tresipuntmarket-index #page #topofscroll,
 #page-local-tresipuntmarket-catalog #page #topofscroll,
 #page-local-tresipuntmarket-import #page #topofscroll,
 #page-local-tresipuntmarket-deploy #page #topofscroll {
-    max-width: none;
+    max-width: none !important; /* stylelint-disable-line declaration-no-important */
 }
 
 #page-local-tresipuntmarket-index #page #region-main,
@@ -5248,170 +5252,12 @@
 }
 
 /*
- * Settings: "Share my courses" (V2-Ajustes). The access of other sites is the description of a setting, so it shows
- * in the site administration too: it is not scoped to the panel. The anchor leaves room for the fixed navigation bar.
+ * Settings: "Share my courses" (V2-Ajustes). Its settings show in the site administration too: they are not scoped to
+ * the panel. The anchor leaves room for the fixed navigation bar.
  */
 .tpm-share-anchor {
     display: block;
     scroll-margin-top: 5rem;
-}
-
-.tpm-share-access {
-    display: flex;
-    flex-direction: column;
-    gap: .625rem;
-    max-width: 48rem;
-    margin-bottom: 1.5rem;
-    font-size: .875rem;
-}
-
-.tpm-share-access .tpm-share-access-text {
-    margin: 0;
-    color: var(--bs-gray-900, #1d2125);
-}
-
-.tpm-share-access .tpm-share-access-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .625rem;
-}
-
-.tpm-share-access .tpm-share-tokens {
-    padding: .75rem .875rem;
-    border: 1px solid var(--bs-gray-300, #dee2e6);
-    border-radius: 8px;
-}
-
-.tpm-share-access .tpm-share-tokens-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-    margin-bottom: .5rem;
-}
-
-.tpm-share-access .tpm-share-tokens-title {
-    color: var(--bs-gray-900, #1d2125);
-    font-weight: 600;
-}
-
-.tpm-share-access .tpm-share-tokens-table {
-    margin-bottom: .5rem;
-    font-size: .8125rem;
-}
-
-.tpm-share-access .tpm-share-tokens-table th {
-    color: var(--bs-gray-700, #495057);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.tpm-share-access .tpm-share-tokens-table td {
-    vertical-align: middle;
-}
-
-.tpm-share-access .tpm-share-tokens-created {
-    display: block;
-    color: var(--bs-gray-600, #6a737b);
-    font-size: .75rem;
-}
-
-.tpm-share-access .tpm-share-tokens-actions {
-    text-align: right;
-    white-space: nowrap;
-}
-
-.tpm-share-access .tpm-share-tokens-empty {
-    margin: 0 0 .5rem;
-    color: var(--bs-gray-600, #6a737b);
-}
-
-.tpm-share-access .tpm-share-tokens-all {
-    font-size: .8125rem;
-}
-
-.tpm-share-access .tpm-share-access-next {
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
-    padding: .875rem 1rem 1rem;
-    border: 1px solid rgba(248, 64, 21, .22);
-    border-radius: 10px;
-    background-color: rgba(248, 64, 21, .05);
-    color: var(--bs-gray-800, #343a40);
-    font-size: .8125rem;
-}
-
-.tpm-share-access .tpm-share-access-next-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem;
-}
-
-.tpm-share-access .tpm-share-access-next-badge {
-    padding: 2px 10px;
-    border: 1px solid rgba(248, 64, 21, .35);
-    border-radius: 999px;
-    background-color: var(--bs-white, #fff);
-    color: #b12706;
-    font-size: .6875rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-}
-
-.tpm-share-access .tpm-share-access-next-title {
-    color: var(--bs-gray-900, #1d2125);
-    font-size: .9375rem;
-}
-
-.tpm-share-access .tpm-share-access-next-intro {
-    margin: 0;
-}
-
-/* Square bullets in the orange of the logo, as the documents of Tresipunt. */
-.tpm-share-access .tpm-share-access-next-list {
-    display: flex;
-    flex-direction: column;
-    gap: .375rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.tpm-share-access .tpm-share-access-next-list li {
-    position: relative;
-    padding-left: 1rem;
-}
-
-.tpm-share-access .tpm-share-access-next-list li::before {
-    position: absolute;
-    top: .45em;
-    left: 0;
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    background-color: #f84015;
-    content: "";
-}
-
-.tpm-share-access .tpm-share-access-next-list strong {
-    color: var(--bs-gray-900, #1d2125);
-}
-
-/* Dark mode of Boost 5.3: the lighter orange on the dark surface. */
-[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-badge {
-    background-color: transparent;
-    color: #fd8a6b;
-}
-
-[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next,
-[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-title,
-[data-bs-theme="dark"][data-colourmode] .tpm-share-access .tpm-share-access-next-list strong {
-    color: inherit;
 }
 
 .tpm-share-warning {
@@ -5579,13 +5425,17 @@
     color: #fff;
 }
 
+/*
+ * The text colour of the secondary buttons goes with !important: some themes (Fresk) give .btn-secondary a white
+ * text with !important for their own dark background, and on the light background of the panel it could not be read.
+ */
 .tpm-panel .btn.btn-secondary,
 .tpm-panel .btn.btn-secondary:focus,
 .tpm-panel .btn.btn-outline-secondary,
 .tpm-panel .btn.btn-outline-secondary:focus {
     border-color: var(--tpm-panel-field-border);
     background-color: var(--tpm-panel-surface);
-    color: var(--tpm-panel-text);
+    color: var(--tpm-panel-text) !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .tpm-panel .btn.btn-secondary:hover,
@@ -5595,7 +5445,7 @@
 .tpm-panel .btn.btn-outline-secondary[aria-expanded="true"] {
     border-color: var(--tpm-panel-field-border);
     background-color: var(--tpm-panel-neutral-bg);
-    color: var(--tpm-panel-text);
+    color: var(--tpm-panel-text) !important; /* stylelint-disable-line declaration-no-important */
 }
 
 .tpm-panel .btn.btn-link,
@@ -5970,5 +5820,2061 @@
 
     .tpm-panel .tpm-panel-filter-search {
         max-width: none;
+    }
+}
+
+/* Catalogue provider */
+
+/*
+ * Catalogue provider (phase 9 of GOODHAB-25, canvas «2.1 · Proveedor de catálogo»): its pages, the switch of role in
+ * the header of the panel and the forms that core/modal opens. Scoped to .tpm-panel (the pages of the panel and the
+ * page of a course, whose root carries it) or to .tpm-origin-modal (the forms of the modals, which hang from the body:
+ * they carry a copy of the tokens of the panel). Mobile first: one column, and the rows of the canvas from 768px.
+ * (Container queries would fit better, but the stylelint of Moodle does not know them yet, as in the panel.)
+ *
+ * Text and fills of buttons and links take #da3208, the shade of the orange of the logo that the canvas of the
+ * provider uses: it reaches AA on white (4.9:1, #f84015 stays at 3.5:1). In dark mode the links take #fd8a6b.
+ */
+.tpm-panel,
+.tpm-origin-modal {
+    --tpm-origin-accent: #da3208;
+    --tpm-origin-accent-hover: #b12706;
+    --tpm-origin-ok-border: var(--bs-success-border-subtle, #b9d1b7);
+    --tpm-origin-warning-border: var(--bs-warning-border-subtle, #efd3a8);
+    --tpm-origin-error-border: var(--bs-danger-border-subtle, #e8b4ad);
+    --tpm-origin-info-border: var(--bs-info-border-subtle, #a8d4db);
+    --tpm-origin-neutral-border: var(--bs-gray-400, #ced4da);
+    --tpm-origin-brand-bg: #fff1ed;
+    --tpm-origin-brand-text: #b12706;
+    --tpm-origin-error-tint: #fdf3f2;
+}
+
+.tpm-origin-modal {
+    --tpm-panel-border: var(--bs-gray-300, #dee2e6);
+    --tpm-panel-muted: var(--bs-gray-700, #495057);
+    --tpm-panel-surface: var(--bs-white, #fff);
+    --tpm-panel-subtle: var(--bs-gray-100, #f8f9fa);
+    --tpm-panel-text: var(--bs-gray-900, #1d2125);
+    --tpm-panel-ok: var(--bs-success, var(--success, #357a32));
+    --tpm-panel-ok-bg: var(--bs-success-bg-subtle, #d7e4d6);
+    --tpm-panel-ok-text: var(--bs-success-text-emphasis, #1c401a);
+    --tpm-panel-warning-bg: var(--bs-warning-bg-subtle, #fcefdc);
+    --tpm-panel-warning-text: var(--bs-warning-text-emphasis, #6b4a12);
+    --tpm-panel-error: var(--bs-danger, var(--danger, #ca3120));
+    --tpm-panel-error-bg: var(--bs-danger-bg-subtle, #f4d6d2);
+    --tpm-panel-error-text: var(--bs-danger-text-emphasis, #6a1a13);
+    --tpm-panel-info-bg: var(--bs-info-bg-subtle, #e7f1fa);
+    --tpm-panel-info-text: var(--bs-info-text-emphasis, #0a4c87);
+    --tpm-panel-neutral-bg: var(--bs-gray-200, #e9ecef);
+    --tpm-panel-field-border: var(--bs-gray-500, #8f959e);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin,
+.tpm-panel .tpm-origin-roles,
+.tpm-origin-modal {
+    --tpm-panel-action: var(--tpm-origin-accent);
+    --tpm-panel-action-hover: var(--tpm-origin-accent-hover);
+    --tpm-panel-link: var(--tpm-origin-accent);
+    --tpm-panel-link-hover: var(--tpm-origin-accent-hover);
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-panel,
+[data-bs-theme="dark"][data-colourmode] .tpm-origin-modal {
+    --tpm-origin-brand-bg: #3a1a10;
+    --tpm-origin-brand-text: #fd8a6b;
+    --tpm-origin-error-tint: #2c0b0e;
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-panel .tpm-origin,
+[data-bs-theme="dark"][data-colourmode] .tpm-panel .tpm-origin-roles,
+[data-bs-theme="dark"][data-colourmode] .tpm-origin-modal {
+    --tpm-panel-link: #fd8a6b;
+    --tpm-panel-link-hover: #fda88c;
+}
+
+/* Whatever the JS hides with the attribute hidden stays hidden, also where a rule below sets display. */
+.tpm-panel .tpm-origin [hidden],
+.tpm-origin-modal [hidden] {
+    display: none;
+}
+
+/* Provider: switch of role under the title of the panel (Prov-Cabecera, navigation A). */
+.tpm-panel .tpm-origin-roles {
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-origin-roles-list {
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-roles-item {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-role {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .625rem;
+    min-width: 0;
+    min-height: 52px;
+    padding: .5rem .625rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-text);
+    text-decoration: none;
+}
+
+.tpm-panel .tpm-origin-role:hover {
+    border-color: var(--tpm-panel-field-border);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-role:focus-visible {
+    outline: 2px solid var(--tpm-panel-link);
+    outline-offset: 2px;
+}
+
+.tpm-panel .tpm-origin-role.tpm-origin-role-active {
+    border: 2px solid var(--tpm-origin-accent);
+    background-color: var(--tpm-origin-brand-bg);
+}
+
+.tpm-panel .tpm-origin-role-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-role-active .tpm-origin-role-icon {
+    background-color: var(--tpm-origin-accent);
+    color: #fff;
+}
+
+.tpm-panel .tpm-origin-role .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-role-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-role-name {
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.tpm-panel .tpm-origin-role-active .tpm-origin-role-name {
+    font-weight: 700;
+}
+
+/* On a phone only the names: the line under each one comes back from 576px. */
+.tpm-panel .tpm-origin-role-desc,
+.tpm-panel .tpm-origin-role-mark {
+    display: none;
+}
+
+.tpm-panel .tpm-origin-role-desc {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-origin-role-mark {
+    flex: none;
+    color: var(--tpm-origin-accent);
+}
+
+[data-bs-theme="dark"][data-colourmode] .tpm-panel .tpm-origin-role-mark {
+    color: var(--tpm-origin-brand-text);
+}
+
+/* Provider: state label (Prov-Badge). The word says the state; icon and colour only add to it. */
+.tpm-panel .tpm-origin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    max-width: 100%;
+    min-height: 26px;
+    padding: .125rem .625rem;
+    border: 1px solid var(--tpm-origin-neutral-border);
+    border-radius: 999px;
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.tpm-panel .tpm-origin-badge .icon {
+    flex: none;
+    margin: 0;
+    font-size: .875em;
+}
+
+.tpm-panel .tpm-origin-badge.tpm-origin-badge-large {
+    min-height: 32px;
+    padding: .25rem .75rem;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-badge-ok {
+    border-color: var(--tpm-origin-ok-border);
+    background-color: var(--tpm-panel-ok-bg);
+    color: var(--tpm-panel-ok-text);
+}
+
+.tpm-panel .tpm-origin-badge-warning {
+    border-color: var(--tpm-origin-warning-border);
+    background-color: var(--tpm-panel-warning-bg);
+    color: var(--tpm-panel-warning-text);
+}
+
+.tpm-panel .tpm-origin-badge-error {
+    border-color: var(--tpm-origin-error-border);
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-origin-badge-info {
+    border-color: var(--tpm-origin-info-border);
+    background-color: var(--tpm-panel-info-bg);
+    color: var(--tpm-panel-info-text);
+}
+
+.tpm-panel .tpm-origin-badge-outline {
+    border-color: var(--tpm-panel-field-border);
+    background-color: transparent;
+    color: var(--tpm-panel-muted);
+}
+
+/* Provider: layout shared by its pages. */
+.tpm-panel .tpm-origin {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):not(.tpm-origin-rowtitle) {
+    color: var(--tpm-panel-link);
+}
+
+.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
+    color: var(--tpm-panel-link-hover);
+}
+
+.tpm-panel .tpm-origin .tpm-panel-section-head {
+    margin-bottom: 0;
+}
+
+.tpm-panel .tpm-origin-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    align-self: flex-start;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-back .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-pagehead {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.tpm-panel .tpm-origin-h-sub {
+    font-size: .9375rem;
+    font-weight: 400;
+}
+
+.tpm-panel .tpm-origin-card {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-card-title {
+    margin: 0 0 .75rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tpm-panel .tpm-origin-card-head {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    margin-bottom: .75rem;
+}
+
+.tpm-panel .tpm-origin-card-head .tpm-origin-card-title {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-panel .tpm-origin-card-row .tpm-origin-card-title {
+    margin-bottom: .25rem;
+}
+
+.tpm-panel .tpm-origin-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-head-actions,
+.tpm-panel .tpm-origin-actions,
+.tpm-origin-modal .tpm-origin-confirm-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-head-actions .btn,
+.tpm-panel .tpm-origin-actions .btn,
+.tpm-panel .tpm-origin-inline-form,
+.tpm-origin-modal .tpm-origin-confirm-buttons .btn {
+    width: 100%;
+}
+
+/* On a phone the confirm button goes first: Cancel comes before it in the form, so Enter never lands on it. */
+.tpm-origin-modal .tpm-origin-confirm-buttons {
+    flex-direction: column-reverse;
+    margin-top: .25rem;
+}
+
+.tpm-panel .tpm-origin-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-wide {
+    width: 100%;
+}
+
+.tpm-panel .tpm-origin-more {
+    display: inline-block;
+    margin-top: .75rem;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-danger {
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-origin-iconbutton {
+    width: 36px;
+    padding: 0;
+}
+
+/* Provider: states in colour (ok, warning, error, info) for banners, alerts and the icons in a plate. */
+.tpm-panel .tpm-origin-tone-ok,
+.tpm-origin-modal .tpm-origin-tone-ok {
+    border-color: var(--tpm-origin-ok-border);
+    background-color: var(--tpm-panel-ok-bg);
+    color: var(--tpm-panel-ok-text);
+}
+
+.tpm-panel .tpm-origin-tone-warning,
+.tpm-origin-modal .tpm-origin-tone-warning {
+    border-color: var(--tpm-origin-warning-border);
+    background-color: var(--tpm-panel-warning-bg);
+    color: var(--tpm-panel-warning-text);
+}
+
+.tpm-panel .tpm-origin-tone-error,
+.tpm-origin-modal .tpm-origin-tone-error {
+    border-color: var(--tpm-origin-error-border);
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+}
+
+.tpm-panel .tpm-origin-tone-info,
+.tpm-origin-modal .tpm-origin-tone-info {
+    border-color: var(--tpm-origin-info-border);
+    background-color: var(--tpm-panel-info-bg);
+    color: var(--tpm-panel-info-text);
+}
+
+.tpm-panel .tpm-origin-icon-plate {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.tpm-panel .tpm-origin-icon-plate .icon,
+.tpm-panel .tpm-origin-alert .icon,
+.tpm-origin-modal .tpm-origin-alert .icon,
+.tpm-panel .tpm-origin-note .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    padding: 1rem;
+    border: 1px solid;
+    border-radius: 12px;
+}
+
+.tpm-panel .tpm-origin-status .tpm-origin-icon-plate {
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-status-text {
+    flex: 999 1 240px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-status-text .tpm-origin-card-title {
+    margin-bottom: .125rem;
+}
+
+.tpm-panel .tpm-origin-status-title {
+    font-size: 1.0625rem;
+}
+
+.tpm-panel .tpm-origin-status-desc {
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-status .btn {
+    width: 100%;
+}
+
+.tpm-panel .tpm-origin-alert,
+.tpm-origin-modal .tpm-origin-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    padding: .75rem 1rem;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-note {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: .625rem .75rem;
+    border-radius: 8px;
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-note.tpm-origin-note-warning {
+    border: 1px solid var(--tpm-origin-warning-border);
+    background-color: var(--tpm-panel-warning-bg);
+    color: var(--tpm-panel-warning-text);
+}
+
+.tpm-panel .tpm-origin-details {
+    padding: .75rem 1rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: var(--tpm-panel-surface);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-details summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-origin-details ul,
+.tpm-panel .tpm-origin-details p {
+    margin: .5rem 0 0;
+    color: var(--tpm-panel-muted);
+}
+
+/* Provider: fields, options and fieldsets of its own forms (confirmations, "Prepare", "What it can see"). */
+.tpm-panel .tpm-origin legend,
+.tpm-origin-modal legend {
+    float: none;
+    width: auto;
+    margin-bottom: .5rem;
+    padding: 0;
+    font-size: 1rem;
+}
+
+.tpm-panel .tpm-origin-field,
+.tpm-origin-modal .tpm-origin-field {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+}
+
+.tpm-panel .tpm-origin-field-label,
+.tpm-origin-modal .tpm-origin-field-label {
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-sublabel,
+.tpm-origin-modal .tpm-origin-sublabel {
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-optional,
+.tpm-origin-modal .tpm-origin-optional {
+    color: var(--tpm-panel-muted);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.tpm-panel .tpm-origin-choice,
+.tpm-origin-modal .tpm-origin-choice {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tpm-panel .tpm-origin-option,
+.tpm-origin-modal .tpm-origin-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: .625rem;
+    padding: .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-option .form-check-input,
+.tpm-origin-modal .tpm-origin-option .form-check-input,
+.tpm-panel .tpm-origin-tree .form-check-input,
+.tpm-panel .tpm-origin-cell-select .form-check-input {
+    position: static;
+    float: none;
+    flex: none;
+    margin: .25rem 0 0;
+}
+
+.tpm-panel .tpm-origin-option label,
+.tpm-origin-modal .tpm-origin-option label {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-option-body,
+.tpm-origin-modal .tpm-origin-option-body {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+}
+
+.tpm-origin-modal .tpm-origin-option-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-origin-modal .tpm-origin-select-inline {
+    width: auto;
+    min-height: 36px;
+}
+
+.tpm-origin-modal .tpm-origin-option.tpm-origin-option-compact {
+    margin-top: .375rem;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+.tpm-origin-modal p {
+    margin: 0;
+}
+
+/* Provider: steps in a numbered list (Summary, Prepare, the kit and the empty list of clients). */
+.tpm-panel .tpm-origin-steps {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-steps-lined {
+    gap: 0;
+}
+
+.tpm-panel .tpm-origin-steps-lined .tpm-origin-step {
+    padding: .75rem 0;
+}
+
+.tpm-panel .tpm-origin-steps-lined .tpm-origin-step + .tpm-origin-step {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-origin-step {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.tpm-panel .tpm-origin-step-n {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--tpm-panel-text);
+    color: var(--tpm-panel-surface);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-step-current .tpm-origin-step-n {
+    background-color: var(--tpm-origin-accent);
+    color: #fff;
+}
+
+.tpm-panel .tpm-origin-step-text {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-step-text .tpm-panel-muted {
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-inline-steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-inline-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .875rem;
+}
+
+/* Provider › Summary (Prov-Resumen). */
+.tpm-panel .tpm-origin-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-hero-what p {
+    margin: 0 0 1rem;
+}
+
+.tpm-panel .tpm-origin-hero-missing {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    border-color: var(--tpm-origin-warning-border);
+}
+
+.tpm-panel .tpm-origin-missing {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.tpm-panel .tpm-origin-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-figures.tpm-origin-figures-3 {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tpm-panel .tpm-origin-figure {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-figure-label {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-figure-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.tpm-panel .tpm-origin-figure-sub {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-origin-notices {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .625rem .875rem;
+    padding: .875rem 0;
+}
+
+.tpm-panel .tpm-origin-notice + .tpm-origin-notice {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-origin-notice-text {
+    flex: 999 1 220px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-notice-title {
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--tpm-origin-brand-bg);
+    color: var(--tpm-origin-brand-text);
+    font-size: 1.5rem;
+}
+
+.tpm-panel .tpm-origin-empty-icon .icon {
+    margin: 0;
+}
+
+/* Provider: "Prepare this site" and "Review and repair", and their result (Prov-Preparar, Prov-Reparar). */
+.tpm-panel .tpm-origin-fine {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    margin: .75rem 0 0;
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-fine .icon {
+    margin: .125rem 0 0;
+    color: var(--tpm-panel-ok);
+}
+
+.tpm-panel .tpm-origin-changes,
+.tpm-panel .tpm-origin-results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .625rem .875rem;
+    padding: .75rem 0;
+}
+
+.tpm-panel .tpm-origin-change + .tpm-origin-change {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-origin-change-text {
+    flex: 999 1 220px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-change-fix {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .25rem .625rem;
+    border-radius: 999px;
+    background-color: var(--tpm-origin-brand-bg);
+    color: var(--tpm-origin-brand-text);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-change-fix .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-results {
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-surface);
+    overflow: hidden;
+}
+
+.tpm-panel .tpm-origin-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem .875rem;
+    padding: .875rem 1rem;
+}
+
+.tpm-panel .tpm-origin-result + .tpm-origin-result {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-origin-result.tpm-origin-result-failed {
+    background-color: var(--tpm-origin-error-tint);
+}
+
+.tpm-panel .tpm-origin-result-badge {
+    flex: none;
+    min-width: 7.5rem;
+}
+
+.tpm-panel .tpm-origin-result-text {
+    flex: 999 1 240px;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-result-fix {
+    margin-top: .375rem;
+}
+
+/* Provider › Clients and Offered courses: the tables (cards below 992px, tpm-panel-reflow) and their filters. */
+.tpm-panel .tpm-origin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    text-decoration: none;
+}
+
+.tpm-panel .tpm-origin-chip:hover {
+    border-color: var(--tpm-panel-field-border);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-chip[aria-current="true"] {
+    border-color: var(--tpm-panel-text);
+    background-color: var(--tpm-panel-text);
+    color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-chip[aria-current="true"] .tpm-panel-muted {
+    color: inherit;
+}
+
+.tpm-panel .tpm-origin-rowtitle {
+    color: var(--tpm-panel-text);
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-th-sub {
+    display: block;
+    color: var(--tpm-panel-muted);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.tpm-panel .tpm-origin-when {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-origin-when.tpm-origin-when-warning {
+    color: var(--tpm-panel-warning-text);
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-when.tpm-origin-when-error {
+    color: var(--tpm-panel-error-text);
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-nomatch {
+    margin: 0;
+    padding: 1.5rem;
+    border: 2px dashed var(--tpm-panel-border);
+    border-radius: 12px;
+    color: var(--tpm-panel-muted);
+    text-align: center;
+}
+
+.tpm-panel .tpm-origin-listfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.tpm-panel .tpm-origin-listfoot .pagination {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-cell-select {
+    width: 2.75rem;
+}
+
+.tpm-panel .tpm-origin-course-id {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-thumb {
+    display: block;
+    flex: none;
+    width: 48px;
+    height: 32px;
+    border-radius: 6px;
+    background-color: var(--tpm-panel-neutral-bg);
+    overflow: hidden;
+}
+
+.tpm-panel .tpm-origin-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tpm-panel .tpm-origin-ready-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    max-width: 100%;
+    padding: .125rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--tpm-panel-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-origin-ready-toggle:focus-visible,
+.tpm-panel .tpm-origin-tree-toggle:focus-visible,
+.tpm-panel .tpm-origin-chip-remove:focus-visible {
+    outline: 2px solid var(--tpm-panel-link);
+    outline-offset: 2px;
+}
+
+.tpm-panel .tpm-origin-ready-chevron .icon {
+    margin: 0;
+    transition: transform .2s ease;
+}
+
+.tpm-panel .tpm-origin-ready-toggle[aria-expanded="true"] .tpm-origin-ready-chevron .icon {
+    transform: rotate(180deg);
+}
+
+.tpm-panel .tpm-origin-table .tpm-origin-detail-row > td {
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-origin-table .tpm-origin-row-selected > td {
+    background-color: var(--tpm-origin-brand-bg);
+}
+
+.tpm-panel .tpm-origin-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .875rem;
+    margin-top: .875rem;
+}
+
+.tpm-panel .tpm-origin-batch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+    padding: .625rem .875rem;
+    border: 1px solid var(--tpm-origin-accent);
+    border-radius: 10px;
+    background-color: var(--tpm-origin-brand-bg);
+}
+
+.tpm-panel .tpm-origin-batch strong {
+    margin-right: auto;
+}
+
+/* Provider: what the traffic light looks at (the row unfolded, the page of a course). */
+.tpm-panel .tpm-origin-readiness {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-readiness-title {
+    margin-bottom: .375rem;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-readiness-list {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-readiness-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-readiness-icon {
+    flex: none;
+    width: 1.25rem;
+    color: var(--tpm-panel-ok);
+    text-align: center;
+}
+
+.tpm-panel .tpm-origin-readiness-icon .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-readiness-blocks .tpm-origin-readiness-icon {
+    color: var(--tpm-panel-error);
+}
+
+.tpm-panel .tpm-origin-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+.tpm-panel .tpm-origin-whosees {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-whosees li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem .75rem;
+    padding: .75rem 0;
+}
+
+.tpm-panel .tpm-origin-whosees li + li {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-panel .tpm-origin-whosees-icon {
+    flex: none;
+    width: 1.25rem;
+    color: var(--tpm-panel-muted);
+    text-align: center;
+}
+
+.tpm-panel .tpm-origin-whosees-icon .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-whosees-icon.tpm-origin-yes {
+    color: var(--tpm-panel-ok);
+}
+
+.tpm-panel .tpm-origin-whosees-icon.tpm-origin-no {
+    color: var(--tpm-panel-error);
+}
+
+.tpm-panel .tpm-origin-whosees-text {
+    flex: 999 1 200px;
+    min-width: 0;
+}
+
+/* Provider: the kit for the client and its fields with "Copy" (Prov-Kit-bloque, Prov-Copiable). */
+.tpm-panel .tpm-origin-kit {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.tpm-panel .tpm-origin-kit-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-copyable {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-copyable-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-copyable-label {
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-copyable-once {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .125rem .5rem;
+    border-radius: 999px;
+    background-color: var(--tpm-origin-brand-bg);
+    color: var(--tpm-origin-brand-text);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-copyable-once .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-copyable-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-copyable-value {
+    display: flex;
+    flex: 999 1 260px;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: .625rem .75rem;
+    border: 1px solid var(--tpm-panel-field-border);
+    border-radius: 6px;
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-text);
+    font-size: .875rem;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+.tpm-panel .tpm-origin-copyable-secret .tpm-origin-copyable-value {
+    border: 2px solid var(--tpm-origin-accent);
+    background-color: var(--tpm-origin-brand-bg);
+}
+
+.tpm-panel .tpm-origin-copy {
+    flex: 1 1 100%;
+    min-height: 44px;
+}
+
+.tpm-panel .tpm-origin-copy-done {
+    display: none;
+}
+
+.tpm-panel .tpm-origin-copy.tpm-origin-copied .tpm-origin-copy-idle {
+    display: none;
+}
+
+.tpm-panel .tpm-origin-copy.tpm-origin-copied .tpm-origin-copy-done {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-copy-idle {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .btn.btn-outline-primary.tpm-origin-copied,
+.tpm-panel .btn.btn-outline-primary.tpm-origin-copied:hover {
+    border-color: var(--tpm-panel-ok-text);
+    background-color: var(--tpm-panel-ok-bg);
+    color: var(--tpm-panel-ok-text);
+}
+
+.tpm-panel .tpm-origin-copyable-help {
+    color: var(--tpm-panel-muted);
+    font-size: .8125rem;
+}
+
+/* Provider: wizard "New client" (Prov-Cliente-nuevo-1, -2): the steps; on a phone, "Step 2 of 3" and a bar. */
+.tpm-panel .tpm-origin-stepper {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-stepper-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-bottom: .625rem;
+    border-bottom: 3px solid var(--tpm-panel-border);
+    color: var(--tpm-panel-muted);
+}
+
+.tpm-panel .tpm-origin-stepper-item.tpm-origin-is-current {
+    border-bottom-color: var(--tpm-origin-accent);
+    color: var(--tpm-panel-text);
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-stepper-item.tpm-origin-is-done {
+    border-bottom-color: var(--tpm-panel-ok);
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-stepper-n {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--tpm-panel-border);
+    border-radius: 50%;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-is-current .tpm-origin-stepper-n {
+    border-color: var(--tpm-origin-accent);
+    background-color: var(--tpm-origin-accent);
+    color: #fff;
+}
+
+.tpm-panel .tpm-origin-is-done .tpm-origin-stepper-n {
+    border-color: var(--tpm-panel-ok);
+    background-color: var(--tpm-panel-ok);
+    color: #fff;
+}
+
+.tpm-panel .tpm-origin-stepper-check,
+.tpm-panel .tpm-origin-is-done .tpm-origin-stepper-num {
+    display: none;
+}
+
+.tpm-panel .tpm-origin-is-done .tpm-origin-stepper-check {
+    display: inline;
+}
+
+.tpm-panel .tpm-origin-stepper-check .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-progress {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-progress-track,
+.tpm-panel .tpm-origin-meter {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--tpm-panel-neutral-bg);
+    overflow: hidden;
+}
+
+.tpm-panel .tpm-origin-progress-fill,
+.tpm-panel .tpm-origin-meter-fill {
+    display: block;
+    width: 33.33%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--tpm-origin-accent);
+}
+
+.tpm-panel .tpm-origin-wizard[data-step="2"] .tpm-origin-progress-fill {
+    width: 66.67%;
+}
+
+.tpm-panel .tpm-origin-wizard[data-step="3"] .tpm-origin-progress-fill {
+    width: 100%;
+}
+
+/* Provider: record of a client (Prov-Cliente-acceso, -lti, -actividad). */
+.tpm-panel .tpm-origin-recordhead {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-recordhead-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+}
+
+.tpm-panel .tpm-origin-recordhead-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tpm-panel .tpm-origin-subnav .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+
+.tpm-panel .tpm-origin-subnav .nav-link {
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-origin-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .5rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.tpm-panel .tpm-origin-facts dt {
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tpm-panel .tpm-origin-tokenhint {
+    padding: .125rem .375rem;
+    border-radius: 4px;
+    background-color: var(--tpm-panel-subtle);
+    color: var(--tpm-panel-text);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+}
+
+.tpm-panel .tpm-origin-regenerate {
+    margin-top: 1rem;
+}
+
+.tpm-panel .tpm-origin-client-lti .tpm-origin-alert {
+    margin-bottom: 1rem;
+}
+
+.tpm-panel .tpm-origin-chart {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-bars {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    align-items: end;
+    gap: .375rem;
+    height: 12rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    height: 100%;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-bar-value {
+    font-size: .75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tpm-panel .tpm-origin-bar-track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 36px;
+}
+
+.tpm-panel .tpm-origin-bar-fill {
+    display: block;
+    width: 100%;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background-color: var(--tpm-panel-field-border);
+}
+
+.tpm-panel .tpm-origin-bar-recent .tpm-origin-bar-fill {
+    background-color: var(--tpm-origin-accent);
+}
+
+.tpm-panel .tpm-origin-bar-label {
+    color: var(--tpm-panel-muted);
+    font-size: .6875rem;
+    white-space: nowrap;
+}
+
+.tpm-panel .tpm-origin-ranking {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-ranking li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .5rem 0;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-ranking li + li {
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+/* Provider: "What it can see" (Prov-Cliente-alcance), the tree of the shared category and the loose courses. */
+.tpm-panel .tpm-origin-scope {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-scope-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-scope-summary {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-origin-scope-summary-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+}
+
+.tpm-panel .tpm-origin-scope-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tpm-panel .tpm-origin-scope-tree {
+    min-width: 0;
+    margin: 0;
+    padding: .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+}
+
+.tpm-panel .tpm-origin-scope-tree legend {
+    padding: 0 .25rem;
+    font-size: .9375rem;
+}
+
+.tpm-panel .tpm-origin-scope-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.tpm-panel .tpm-origin-tree,
+.tpm-panel .tpm-origin-tree-children {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-tree-children {
+    padding-left: 1.5rem;
+}
+
+.tpm-panel .tpm-origin-tree-row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+    padding: .25rem .375rem;
+    border-radius: 6px;
+}
+
+.tpm-panel .tpm-origin-tree-row.tpm-origin-tree-on {
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-origin-tree .form-check-input {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-tree-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-tree-toggle .icon {
+    margin: 0;
+    transition: transform .2s ease;
+}
+
+.tpm-panel .tpm-origin-tree-toggle[aria-expanded="false"] .icon {
+    transform: rotate(-90deg);
+}
+
+.tpm-panel .tpm-origin-tree-spacer {
+    flex: none;
+    width: 28px;
+}
+
+.tpm-panel .tpm-origin-tree-course .tpm-origin-tree-spacer {
+    width: 0;
+}
+
+.tpm-panel .tpm-origin-tree-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tpm-panel .tpm-origin-tree-cat > .tpm-origin-tree-row .tpm-origin-tree-label {
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-tree-label.tpm-origin-tree-excluded {
+    color: var(--tpm-panel-muted);
+    text-decoration: line-through;
+}
+
+.tpm-panel .tpm-origin-tree-note {
+    flex: none;
+    color: var(--tpm-panel-muted);
+    font-size: .75rem;
+}
+
+.tpm-panel .tpm-origin-tree-note.tpm-origin-tree-note-excluded {
+    color: var(--tpm-panel-error-text);
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-chips,
+.tpm-panel .tpm-origin-exclusions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-exclusions {
+    flex-direction: column;
+}
+
+.tpm-panel .tpm-origin-exclusions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .5rem;
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-chipitem {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    padding: .25rem .25rem .25rem .625rem;
+    border-radius: 999px;
+    background-color: var(--tpm-panel-neutral-bg);
+    font-size: .8125rem;
+}
+
+.tpm-panel .tpm-origin-chip-remove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--tpm-panel-text);
+}
+
+.tpm-panel .tpm-origin-chip-remove:hover {
+    background-color: var(--tpm-panel-surface);
+}
+
+.tpm-panel .tpm-origin-chip-remove .icon {
+    margin: 0;
+}
+
+.tpm-panel .tpm-origin-combo {
+    position: relative;
+}
+
+.tpm-panel .tpm-origin-combo-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 10;
+    max-height: 15rem;
+    margin: .25rem 0 0;
+    padding: .25rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 8px;
+    background-color: var(--tpm-panel-surface);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+    list-style: none;
+    overflow-y: auto;
+}
+
+.tpm-panel .tpm-origin-combo-list [role="option"] {
+    padding: .5rem .625rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.tpm-panel .tpm-origin-combo-list [role="option"]:hover {
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-origin-combo-list [role="option"][aria-selected="true"] {
+    background-color: var(--tpm-origin-brand-bg);
+    color: var(--tpm-origin-brand-text);
+}
+
+.tpm-panel .tpm-origin-combo-empty {
+    padding: .5rem .625rem;
+    color: var(--tpm-panel-muted);
+}
+
+/* Provider: "Prepare" one course or several, in a modal (Prov-Preparar-curso, -lote). */
+.tpm-origin-modal .tpm-origin-prepare-section {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+}
+
+.tpm-origin-modal .tpm-origin-prepare-section + .tpm-origin-prepare-section {
+    padding-top: 1rem;
+    border-top: 1px solid var(--tpm-panel-border);
+}
+
+.tpm-origin-modal .tpm-origin-prepare-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem .625rem;
+}
+
+.tpm-origin-modal .tpm-origin-prepare-line .icon {
+    margin: .125rem 0 0;
+}
+
+.tpm-origin-modal .tpm-origin-duration {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tpm-origin-modal .tpm-origin-duration-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.tpm-origin-modal .tpm-origin-unit {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin: 0;
+}
+
+.tpm-origin-modal .tpm-origin-unit .form-control {
+    width: 5.5rem;
+}
+
+.tpm-origin-modal .tpm-origin-prepare-table {
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.tpm-origin-modal .tpm-origin-prepare-table .table {
+    margin: 0;
+    font-size: .875rem;
+}
+
+.tpm-origin-modal .tpm-origin-prepare-table th {
+    background-color: var(--tpm-panel-subtle);
+    font-weight: 600;
+    text-transform: none;
+}
+
+/* Provider: buttons of the modals, as in the panel (Fresk forces the text of .btn-secondary). */
+.tpm-origin-modal .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 40px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.tpm-origin-modal .btn .icon {
+    margin: 0;
+}
+
+.tpm-origin-modal .btn.btn-primary,
+.tpm-origin-modal .btn.btn-primary:focus {
+    border-color: var(--tpm-origin-accent);
+    background-color: var(--tpm-origin-accent);
+    color: #fff;
+}
+
+.tpm-origin-modal .btn.btn-primary:hover,
+.tpm-origin-modal .btn.btn-primary:not(:disabled):not(.disabled):active {
+    border-color: var(--tpm-origin-accent-hover);
+    background-color: var(--tpm-origin-accent-hover);
+    color: #fff;
+}
+
+.tpm-origin-modal .btn.btn-secondary,
+.tpm-origin-modal .btn.btn-secondary:focus {
+    border-color: var(--tpm-panel-field-border);
+    background-color: var(--tpm-panel-surface);
+    color: var(--tpm-panel-text) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.tpm-origin-modal .btn.btn-secondary:hover,
+.tpm-origin-modal .btn.btn-secondary:not(:disabled):not(.disabled):active {
+    border-color: var(--tpm-panel-field-border);
+    background-color: var(--tpm-panel-neutral-bg);
+    color: var(--tpm-panel-text) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* Provider › Health (Prov-Salud): the site at a glance. */
+.tpm-panel .tpm-origin-site.tpm-origin-site-fails {
+    border-color: var(--tpm-origin-error-border);
+}
+
+.tpm-panel .tpm-origin-siteparts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .875rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tpm-panel .tpm-origin-sitepart {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 36px;
+    padding: 0 .75rem;
+    border: 1px solid var(--tpm-panel-border);
+    border-radius: 999px;
+    background-color: var(--tpm-panel-surface);
+    font-size: .875rem;
+}
+
+.tpm-panel .tpm-origin-sitepart .icon {
+    margin: 0;
+    color: var(--tpm-panel-ok);
+}
+
+.tpm-panel .tpm-origin-sitepart.tpm-origin-sitepart-fails {
+    border-color: var(--tpm-origin-error-border);
+    background-color: var(--tpm-panel-error-bg);
+    color: var(--tpm-panel-error-text);
+    font-weight: 600;
+}
+
+.tpm-panel .tpm-origin-sitepart.tpm-origin-sitepart-fails .icon {
+    color: inherit;
+}
+
+.tpm-panel .tpm-origin-health-group .tpm-panel-checks {
+    margin-bottom: 0;
+}
+
+/* Provider › Settings (Prov-Ajustes): the preview of the identity and what comes next. */
+.tpm-panel .tpm-origin-identity-preview {
+    max-width: 40rem;
+}
+
+.tpm-panel .tpm-origin-impact {
+    margin: .25rem 0 1rem;
+}
+
+.tpm-panel .tpm-origin-next {
+    padding: 1rem;
+    border: 1px dashed var(--tpm-panel-field-border);
+    border-radius: 12px;
+    background-color: var(--tpm-panel-subtle);
+}
+
+.tpm-panel .tpm-origin-next-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tpm-panel .tpm-origin-next-badge {
+    padding: .125rem .5rem;
+    border-radius: 999px;
+    background-color: var(--tpm-origin-brand-bg);
+    color: var(--tpm-origin-brand-text);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tpm-panel .tpm-origin-next-list {
+    margin: .5rem 0 0;
+    padding-left: 1.25rem;
+    color: var(--tpm-panel-muted);
+    font-size: .875rem;
+}
+
+/* Provider: from 576px the line under each role and the buttons of "Copy" next to their value. */
+@media (min-width: 576px) {
+    .tpm-panel .tpm-origin-role-desc {
+        display: block;
+    }
+
+    .tpm-panel .tpm-origin-copy {
+        flex: 0 0 auto;
+    }
+
+    .tpm-panel .tpm-origin-figures.tpm-origin-figures-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Provider: from 768px, the rows of the canvas. */
+@media (min-width: 768px) {
+    .tpm-panel .tpm-origin-roles-item {
+        flex: 0 1 auto;
+    }
+
+    .tpm-panel .tpm-origin-role {
+        min-height: 64px;
+        padding: .625rem .875rem;
+    }
+
+    .tpm-panel .tpm-origin-role-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .tpm-panel .tpm-origin-role-mark {
+        display: inline-flex;
+    }
+
+    .tpm-panel .tpm-origin-card {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .tpm-panel .tpm-origin-status {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .tpm-panel .tpm-origin-status .btn {
+        width: auto;
+    }
+
+    .tpm-panel .tpm-origin-head-actions,
+    .tpm-panel .tpm-origin-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .tpm-origin-modal .tpm-origin-confirm-buttons {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+
+    .tpm-panel .tpm-origin-head-actions .btn,
+    .tpm-panel .tpm-origin-actions .btn,
+    .tpm-panel .tpm-origin-inline-form,
+    .tpm-origin-modal .tpm-origin-confirm-buttons .btn {
+        width: auto;
+    }
+
+    .tpm-panel .tpm-origin-columns {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .tpm-panel .tpm-origin-hero {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .tpm-panel .tpm-origin-figures {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tpm-panel .tpm-origin-readiness {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tpm-panel .tpm-origin-recordhead {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    .tpm-panel .tpm-origin-recordhead-text {
+        flex: 999 1 320px;
+    }
+
+    .tpm-panel .tpm-origin-stepper {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .tpm-panel .tpm-origin-stepper-item {
+        flex: 1 1 0;
+    }
+
+    .tpm-panel .tpm-origin-progress {
+        display: none;
+    }
+
+    .tpm-panel .tpm-origin-choice-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .tpm-panel .tpm-origin-choice-row .tpm-origin-option {
+        flex: 1 1 240px;
+    }
+
+    .tpm-panel .tpm-origin-scope-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        align-items: start;
     }
 }

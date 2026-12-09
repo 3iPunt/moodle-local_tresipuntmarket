@@ -22,6 +22,9 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use local_tresipuntmarket\local\origin\client;
+use local_tresipuntmarket\local\origin\client_filter;
+use local_tresipuntmarket\local\origin\client_manager;
 use local_tresipuntmarket\local\origin\published_courses;
 use local_tresipuntmarket\local\origin\share;
 use local_tresipuntmarket\search\duration_range;
@@ -33,7 +36,9 @@ use stdClass;
  * Read only. Another site with Tresipunt Market calls it with the token of a user that has
  * local/tresipuntmarket:consume, to show these courses in its catalogue and launch them with "id=<uuid>". It answers
  * only when "Share my courses" is on, and only with the visible courses of the shared category and its subcategories
- * published as LTI 1.3 tools (published_courses).
+ * published as LTI 1.3 tools (published_courses). The user of a client of the provider sees only its scope, and a
+ * client that is not active gets origin_clientinactive (client_filter); a token of a user of no client, created by
+ * hand, sees the whole offer as before.
  *
  * The duration parameters and "durations" came after the first version of this service, and an older site rejects
  * parameters it does not know: a client site sends them only when a duration was chosen, which its page offers only
@@ -93,8 +98,9 @@ class origin_search_courses extends external_api {
             compact('query', 'lang', 'categoryid', 'durationmin', 'durationmax', 'page', 'perpage')
         );
         $category = self::require_origin();
+        $filter = self::get_client_filter();
 
-        $result = (new published_courses($category))->search(
+        $result = (new published_courses($category, $filter))->search(
             $params['query'],
             $params['lang'],
             $params['categoryid'],
@@ -186,5 +192,43 @@ class origin_search_courses extends external_api {
         $context = context_system::instance();
         self::validate_context($context);
         return share::require_access($context);
+    }
+
+    /**
+     * The client of the user of the token, whatever its state.
+     *
+     * @return client|null Null if the user is the service user of no client, or the site has not been upgraded yet
+     */
+    public static function get_client(): ?client {
+        global $USER;
+        if (!self::has_clients()) {
+            return null;
+        }
+        return client_manager::get_by_userid((int)$USER->id);
+    }
+
+    /**
+     * Filter of the client of the user of the token.
+     *
+     * @return client_filter|null Null for the whole offer: a user of no client (a token created by hand), or a site
+     *                            not upgraded yet
+     * @throws \moodle_exception origin_clientinactive, with the state, if its client is not active
+     */
+    public static function get_client_filter(): ?client_filter {
+        global $USER;
+        if (!self::has_clients()) {
+            return null;
+        }
+        return client_filter::for_user((int)$USER->id);
+    }
+
+    /**
+     * Whether the table of the clients exists. Between deploying the code and running the upgrade it does not, and the
+     * services keep answering as before the provider existed.
+     *
+     * @return bool
+     */
+    private static function has_clients(): bool {
+        return share::is_origin_installed();
     }
 }

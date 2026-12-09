@@ -50,4 +50,12 @@ $capabilities = [
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes' => [],
     ],
+    'local/tresipuntmarket:manageprovider' => [
+        // Catalogue provider: creates the service users, tokens and LTI registrations of the client sites, and sees
+        // their contact. What changes the whole site ("Prepare this site") asks for moodle/site:config as well.
+        'riskbitmask' => RISK_CONFIG | RISK_PERSONAL,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [],
+    ],
 ];

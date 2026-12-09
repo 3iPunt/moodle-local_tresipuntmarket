@@ -17,6 +17,7 @@
 namespace local_tresipuntmarket\output\panel;
 
 use context_system;
+use local_tresipuntmarket\local\origin\share;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -124,5 +125,27 @@ final class access_test extends \advanced_testcase {
         $this->assertTrue($this->can_open('local_tresipuntmarket_index'));
         $this->assertInstanceOf(\admin_settingpage::class, admin_get_root(true, false)->locate('local_tresipuntmarket_settings'));
         $this->assertSame(access::TABS[access::MODE_SITE], access::get()->get_tabs());
+    }
+
+    /**
+     * The provider is there from the version whose upgrade creates its tables: before it, nothing of it is offered,
+     * and the answer comes from the version, without asking the database about its tables.
+     *
+     * @return void
+     */
+    public function test_origin_available_by_version(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $remembered = new \ReflectionProperty(access::class, 'originavailable');
+        $remembered->setValue(null, false);
+
+        set_config('version', share::ORIGIN_VERSION - 1, share::COMPONENT);
+        $this->assertFalse(access::is_origin_available());
+        $this->assertFalse(access::can_manage_origin());
+
+        set_config('version', share::ORIGIN_VERSION, share::COMPONENT);
+        $this->assertTrue(access::is_origin_available());
+        $this->assertTrue(access::can_manage_origin());
+        $remembered->setValue(null, false);
     }
 }

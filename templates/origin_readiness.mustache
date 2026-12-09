@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_readiness
+
+    What the traffic light of a course looks at (Prov-Cursos, Prov-Curso-ofrecer): what blocks it (it is not in the
+    catalogue) and what warns (it is there, but worse), each line with an icon and, for screen readers, "Fine" or
+    "Missing" before the text, so it never depends on the colour. Context from output/origin/helper::readiness().
+
+    Example context (json):
+    {
+        "level": "warning",
+        "summary": "It is in the catalogue of your clients, but some filters leave it out.",
+        "needsprepare": true,
+        "groups": [
+            {"id": "blockers", "title": "Block", "subtitle": "if it fails, it is not in the catalogue",
+                "items": [{"code": "notvisible", "isblocker": true, "fails": false, "ok": true, "text": "Visible", "note": "", "hasnote": false}]},
+            {"id": "warnings", "title": "Warn", "subtitle": "it is there, but worse",
+                "items": [{"code": "noduration", "isblocker": false, "fails": true, "ok": false, "text": "No duration",
+                    "note": "not shown when filtering by duration", "hasnote": true}]}
+        ]
+    }
+}}
+<div class="tpm-origin-readiness">
+    {{#groups}}
+    <div class="tpm-origin-readiness-group">
+        <div class="tpm-origin-readiness-title"><strong>{{title}}</strong> <span class="tpm-panel-muted">· {{subtitle}}</span></div>
+        <ul class="tpm-origin-readiness-list">
+            {{#items}}
+            <li class="tpm-origin-readiness-item{{#fails}} tpm-origin-readiness-fails{{#isblocker}} tpm-origin-readiness-blocks{{/isblocker}}{{/fails}}">
+                <span class="tpm-origin-readiness-icon" aria-hidden="true">{{#ok}}{{#pix}}t/check, core{{/pix}}{{/ok}}{{#fails}}{{#isblocker}}{{#pix}}e/cancel_solid_circle, core{{/pix}}{{/isblocker}}{{^isblocker}}{{#pix}}i/warning, core{{/pix}}{{/isblocker}}{{/fails}}</span>
+                <span><span class="sr-only visually-hidden">{{#ok}}{{#str}}origin_ready_sr_ok, local_tresipuntmarket{{/str}}{{/ok}}{{#fails}}{{#str}}origin_ready_sr_fails, local_tresipuntmarket{{/str}}{{/fails}} </span>{{text}}{{#hasnote}}<span class="tpm-panel-muted"> · {{note}}</span>{{/hasnote}}</span>
+            </li>
+            {{/items}}
+        </ul>
+    </div>
+    {{/groups}}
+</div>

@@ -1,0 +1,154 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_setup
+
+    "Prepare this site" and "Review and repair the settings", on their own page (Prov-Preparar, Prov-Reparar): only
+    what is missing or has changed, with its reason in plain words; what stays as it is; the technical names folded;
+    and the warning that settings of the whole site change. The category and the optional boxes are the moodleform
+    (formhtml); without it, the page posts its own form. Context from output/origin/setup.
+
+    Example context (json):
+    {
+        "prepare": true,
+        "repair": false,
+        "title": "Prepare this site",
+        "intro": "Leaves this Moodle ready to offer courses to other Moodle sites.",
+        "cansetup": true,
+        "todo": [
+            {"n": 1, "id": "rest", "label": "Turn on web services and the REST protocol",
+                "reason": "So that other Moodle sites read your catalogue.", "fix": "It will be set as it was"},
+            {"n": 2, "id": "role", "label": "Create the role «Tresipunt Market · Client site»",
+                "reason": "The user of each client gets it: it only lets read the catalogue.", "fix": "It will be set as it was"}
+        ],
+        "count": 2,
+        "hastodo": true,
+        "nothing": false,
+        "fine": ["The service «Tresipunt Market»"],
+        "finecount": 1,
+        "hasfine": true,
+        "finetext": "Already fine and left alone: the service «Tresipunt Market».",
+        "technical": ["Web services and the REST protocol (webservice_rest)."],
+        "hastechnical": true,
+        "formhtml": "",
+        "ownform": true,
+        "submitlabel": "Prepare",
+        "action": "prepare",
+        "actionurl": "https://example.org/local/tresipuntmarket/panel/origin_setup.php",
+        "cancelurl": "https://example.org/local/tresipuntmarket/panel/origin.php",
+        "sesskey": "abc123"
+    }
+}}
+<div class="tpm-origin tpm-origin-setup" data-region="tpm-origin-setup">
+    <a class="tpm-origin-back" href="{{cancelurl}}">{{#pix}}t/left, core{{/pix}}{{#str}}origin_tab_summary, local_tresipuntmarket{{/str}}</a>
+    <div class="tpm-origin-pagehead">
+        <h3 class="tpm-panel-h">{{title}}</h3>
+        <p class="tpm-panel-muted mb-0">{{intro}}</p>
+    </div>
+
+    {{#prepare}}
+    {{#hastodo}}
+    <section class="tpm-origin-card" aria-labelledby="tpm-origin-setup-todo">
+        <h4 class="tpm-origin-card-title" id="tpm-origin-setup-todo">{{#str}}origin_setup_todo, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">({{count}})</span></h4>
+        <ol class="tpm-origin-steps tpm-origin-steps-lined">
+            {{#todo}}
+            <li class="tpm-origin-step" data-step="{{id}}">
+                <span class="tpm-origin-step-n" aria-hidden="true">{{n}}</span>
+                <span class="tpm-origin-step-text"><strong>{{label}}</strong><span class="tpm-panel-muted">{{reason}}</span></span>
+            </li>
+            {{/todo}}
+        </ol>
+        {{#hasfine}}<p class="tpm-origin-fine">{{#pix}}i/checkedcircle, core{{/pix}}<span>{{finetext}}</span></p>{{/hasfine}}
+    </section>
+    {{/hastodo}}
+    {{^hastodo}}
+    {{#hasfine}}<p class="tpm-origin-fine">{{#pix}}i/checkedcircle, core{{/pix}}<span>{{finetext}}</span></p>{{/hasfine}}
+    {{/hastodo}}
+    {{/prepare}}
+
+    {{#repair}}
+    {{#hastodo}}
+    <section class="tpm-origin-card" aria-labelledby="tpm-origin-setup-changed">
+        <h4 class="tpm-origin-card-title" id="tpm-origin-setup-changed">{{#str}}origin_setup_changed, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">({{count}})</span></h4>
+        <ul class="tpm-origin-changes">
+            {{#todo}}
+            <li class="tpm-origin-change" data-step="{{id}}">
+                <span class="tpm-origin-icon-plate tpm-origin-tone-error" aria-hidden="true">{{#pix}}e/cancel_solid_circle, core{{/pix}}</span>
+                <div class="tpm-origin-change-text">
+                    <strong>{{label}}</strong>
+                    <div class="tpm-panel-muted small">{{reason}}</div>
+                </div>
+                <span class="tpm-origin-change-fix">{{#pix}}i/reload, core{{/pix}}{{fix}}</span>
+            </li>
+            {{/todo}}
+        </ul>
+    </section>
+    {{/hastodo}}
+    {{#hasfine}}
+    <section class="tpm-origin-card" aria-labelledby="tpm-origin-setup-fine">
+        <h4 class="tpm-origin-card-title" id="tpm-origin-setup-fine">{{#str}}origin_setup_stillfine, local_tresipuntmarket{{/str}} <span class="tpm-panel-muted">({{finecount}})</span></h4>
+        <ul class="tpm-panel-chips">
+            {{#fine}}<li class="tpm-panel-chip"><span class="tpm-panel-state-ok" aria-hidden="true">{{#pix}}i/checkedcircle, core{{/pix}}</span>{{.}}</li>{{/fine}}
+        </ul>
+    </section>
+    {{/hasfine}}
+    {{#nothing}}
+    <div class="tpm-origin-status tpm-origin-tone-ok" role="status">
+        <span class="tpm-origin-icon-plate" aria-hidden="true">{{#pix}}i/checkedcircle, core{{/pix}}</span>
+        <div class="tpm-origin-status-text"><strong>{{#str}}origin_setup_nothing, local_tresipuntmarket{{/str}}</strong></div>
+    </div>
+    {{/nothing}}
+    {{/repair}}
+
+    {{#hastechnical}}
+    <details class="tpm-origin-details">
+        <summary>{{#str}}origin_setup_technical, local_tresipuntmarket{{/str}}</summary>
+        <ul>
+            {{#technical}}<li>{{.}}</li>{{/technical}}
+        </ul>
+    </details>
+    {{/hastechnical}}
+
+    {{#cansetup}}
+    {{^nothing}}
+    <div class="tpm-origin-note tpm-origin-note-warning" role="note">
+        {{#pix}}i/warning, core{{/pix}}
+        <span><strong>{{#str}}origin_setup_sitewide_title, local_tresipuntmarket{{/str}}</strong>
+            {{#prepare}}{{#str}}origin_setup_sitewide_prepare, local_tresipuntmarket{{/str}}{{/prepare}}{{#repair}}{{#str}}origin_setup_sitewide_repair, local_tresipuntmarket{{/str}}{{/repair}}</span>
+    </div>
+    {{/nothing}}
+    {{/cansetup}}
+
+    {{#formhtml}}<div class="tpm-origin-form">{{{formhtml}}}</div>{{/formhtml}}
+
+    {{#ownform}}
+    <form method="post" action="{{actionurl}}" class="tpm-origin-actions" data-region="tpm-origin-setup-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="{{action}}">
+        <button type="submit" class="btn btn-primary">{{submitlabel}}</button>
+        <a class="btn btn-secondary" href="{{cancelurl}}">{{#str}}cancel{{/str}}</a>
+    </form>
+    {{/ownform}}
+
+    {{^cansetup}}
+    <p class="tpm-origin-note" role="note">{{#pix}}i/info, core{{/pix}}<span>{{#str}}origin_setup_nopermission, local_tresipuntmarket{{/str}}</span></p>
+    {{/cansetup}}
+
+    {{#nothing}}
+    <div class="tpm-origin-actions"><a class="btn btn-secondary" href="{{cancelurl}}">{{#str}}origin_setupresult_back, local_tresipuntmarket{{/str}}</a></div>
+    {{/nothing}}
+</div>

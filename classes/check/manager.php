@@ -18,10 +18,12 @@ namespace local_tresipuntmarket\check;
 
 use core\check\check;
 use local_tresipuntmarket\local\catalog\catalog;
+use local_tresipuntmarket\local\origin\share;
 use local_tresipuntmarket\output\panel\catalog_source;
 
 /**
- * Checks of tresipuntmarket: general ones and, for each active catalogue, its own and its provider's.
+ * Checks of tresipuntmarket: general ones, for each active catalogue its own and its provider's, and those of the
+ * catalogue provider (Provider › Health).
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -29,7 +31,8 @@ use local_tresipuntmarket\output\panel\catalog_source;
  */
 class manager {
     /**
-     * Checks for Reports > System status: all of them except the cron, which Moodle already lists.
+     * Checks for Reports > System status: all of them except the cron, which Moodle already lists, and those of the
+     * catalogue provider only while "Share my courses" is on.
      *
      * A failing catalogue or provider must not break the report, so its errors are only sent to debugging.
      *
@@ -37,6 +40,9 @@ class manager {
      */
     public static function get_status_checks(): array {
         $checks = self::get_general_checks(false);
+        if (share::is_enabled()) {
+            $checks = array_merge($checks, self::get_origin_checks(false));
+        }
         foreach (catalog_source::get_all() as $catalog) {
             if ($catalog->get('enabled')) {
                 $checks = array_merge($checks, self::get_catalog_checks($catalog));
@@ -46,21 +52,35 @@ class manager {
     }
 
     /**
-     * General checks, with those of "Share my courses" when it is on.
+     * General checks of "Your catalogues". Those of the site as a catalogue for other sites are the checks of the
+     * provider (get_origin_checks()), in its own Health.
      *
      * @param bool $withcron Include the cron check of Moodle (only in the panel: the status report has it already)
      * @return check[]
      */
     public static function get_general_checks(bool $withcron = true): array {
         $checks = [new \local_tresipuntmarket\check\general\capabilities(), new \local_tresipuntmarket\check\general\cleanup()];
-        // The origin side only matters once the site shares its courses.
-        if (\local_tresipuntmarket\check\general\share::is_enabled()) {
-            $checks[] = new \local_tresipuntmarket\check\general\share();
-        }
         if ($withcron && class_exists('\tool_task\check\cronrunning')) {
             $checks[] = new \tool_task\check\cronrunning();
         }
         return $checks;
+    }
+
+    /**
+     * Checks of the catalogue provider, in the order of the groups of Provider › Health (origin\origin_check::GROUPS).
+     *
+     * @param bool $withcron Check the cron in the tasks (only in the panel: the status report has it already)
+     * @return \local_tresipuntmarket\check\origin\origin_check[]
+     */
+    public static function get_origin_checks(bool $withcron = true): array {
+        return [
+            new \local_tresipuntmarket\check\origin\site(),
+            new \local_tresipuntmarket\check\origin\role(),
+            new \local_tresipuntmarket\check\origin\frames(),
+            new \local_tresipuntmarket\check\origin\offer(),
+            new \local_tresipuntmarket\check\origin\clients(),
+            new \local_tresipuntmarket\check\origin\tasks($withcron),
+        ];
     }
 
     /**

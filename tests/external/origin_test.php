@@ -17,7 +17,10 @@
 namespace local_tresipuntmarket\external;
 
 use core_external\external_api;
+use local_tresipuntmarket\local\origin\client;
+use local_tresipuntmarket\local\origin\client_filter;
 use local_tresipuntmarket\local\origin\share;
+use local_tresipuntmarket\local\origin\site_setup;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -26,7 +29,8 @@ global $CFG;
 require_once($CFG->dirroot . '/course/lib.php');
 
 /**
- * Tests of the origin services ("Share my courses"): permission, setting, shared category and published courses.
+ * Tests of the origin services ("Share my courses"): permission, setting, shared category and published courses, and,
+ * with the catalogue provider, the scope and the state of the client of the token, and the identity of the provider.
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -36,6 +40,7 @@ require_once($CFG->dirroot . '/course/lib.php');
  * @covers      \local_tresipuntmarket\external\origin_get_status
  * @covers      \local_tresipuntmarket\local\origin\published_courses
  * @covers      \local_tresipuntmarket\local\origin\share
+ * @covers      \local_tresipuntmarket\local\origin\client_filter
  */
 final class origin_test extends \advanced_testcase {
     /** @var stdClass[] Courses of the fixture, by key. */
@@ -401,6 +406,191 @@ final class origin_test extends \advanced_testcase {
         $status = origin_get_status::execute();
         $this->assertFalse($status['authltienabled']);
         $this->assertSame(0, $status['courses']);
+    }
+
+    /**
+     * A client of the provider whose service user is the user of the fixture.
+     *
+     * @param stdClass $user Service user (create_origin())
+     * @param array $record Other fields (generator create_client())
+     * @return client
+     */
+    private function create_client(stdClass $user, array $record = []): client {
+        /** @var \local_tresipuntmarket_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('local_tresipuntmarket');
+        return $generator->create_client($record + ['userid' => $user->id]);
+    }
+
+    /**
+     * Status, with its returns cleaned as the web service does.
+     *
+     * @return array
+     */
+    private function get_status(): array {
+        return external_api::clean_returnvalue(origin_get_status::execute_returns(), origin_get_status::execute());
+    }
+
+    /**
+     * A token of a user of no client (created by hand) sees the whole offer, and the status has no "client".
+     *
+     * @return void
+     */
+    public function test_token_without_client_sees_everything(): void {
+        $this->create_origin();
+        // Another client, of another user, does not change what this token sees.
+        $other = $this->getDataGenerator()->create_user();
+        $this->create_client($other, ['scope' => client::SCOPE_SELECTION]);
+
+        $this->assertSame(2, $this->search()['total']);
+        $this->assertCount(1, origin_get_courses::execute([$this->uuids['english']])['courses']);
+        $status = $this->get_status();
+        $this->assertSame(2, $status['courses']);
+        $this->assertArrayNotHasKey('client', $status);
+    }
+
+    /**
+     * An active client with a selection sees only its scope: in the search, by UUID (the others are left out) and in
+     * the courses of the status, which also says its access.
+     *
+     * @return void
+     */
+    public function test_client_sees_its_scope(): void {
+        $user = $this->create_origin();
+        $expires = time() + 20 * DAYSECS;
+        $this->create_client($user, [
+            'scope' => client::SCOPE_SELECTION,
+            'timeexpires' => $expires,
+            'rules' => [[
+                'itemtype' => client_filter::ITEM_CATEGORY,
+                'itemid' => $this->categories['sub']->id,
+                'included' => client_filter::INCLUDED,
+            ]],
+        ]);
+
+        $result = $this->search();
+        $this->assertSame(1, $result['total']);
+        $this->assertSame([$this->uuids['english']], self::uuids_of($result['courses']));
+        $this->assertSame([], origin_get_courses::execute([$this->uuids['leadership']])['courses']);
+        $this->assertCount(1, origin_get_courses::execute([$this->uuids['english'], $this->uuids['leadership']])['courses']);
+
+        $status = $this->get_status();
+        $this->assertSame(1, $status['courses']);
+        $this->assertSame(['state' => client::STATE_ACTIVE, 'tokenvaliduntil' => $expires,
+            'scope' => client::SCOPE_SELECTION], $status['client']);
+    }
+
+    /**
+     * Data for test_inactive_client().
+     *
+     * @return array[] Fields of the client and the state it is in
+     */
+    public static function inactive_clients_provider(): array {
+        return [
+            'suspended' => [['status' => client::STATUS_SUSPENDED], client::STATE_SUSPENDED],
+            'revoked' => [['status' => client::STATUS_REVOKED], client::STATE_REVOKED],
+            'expired' => [['timeexpires' => 1000], client::STATE_EXPIRED],
+            'pending LTI registration' => [['registration' => 'draft'], client::STATE_PENDING],
+        ];
+    }
+
+    /**
+     * A client that is not active reads nothing (origin_clientinactive, with its state), and the status still answers
+     * with its state and no course, so the client site can say why.
+     *
+     * @dataProvider inactive_clients_provider
+     * @param array $record Fields of the client
+     * @param string $state State it is in
+     * @return void
+     */
+    public function test_inactive_client(array $record, string $state): void {
+        $user = $this->create_origin();
+        $this->create_client($user, $record);
+
+        $this->assert_refused('origin_clientinactive', fn() => origin_search_courses::execute());
+        $this->assert_refused('origin_clientinactive', fn() => origin_get_courses::execute([$this->uuids['leadership']]));
+
+        $status = $this->get_status();
+        $this->assertSame($state, $status['client']['state']);
+        $this->assertSame(0, $status['courses']);
+        $this->assertTrue($status['sharing']);
+    }
+
+    /**
+     * During the grace of "Renew", a call with the previous token says the expiry of that token; with the new one, the
+     * expiry of the new one.
+     *
+     * @return void
+     */
+    public function test_token_valid_until_in_the_grace_of_renew(): void {
+        global $DB;
+        $user = $this->create_origin();
+        $expires = time() + 365 * DAYSECS;
+        $client = $this->create_client($user, ['timeexpires' => $expires]);
+        $grace = time() + 7 * DAYSECS;
+        $previous = random_string(32);
+        $previd = $DB->insert_record('external_tokens', (object)[
+            'token' => $previous,
+            'tokentype' => EXTERNAL_TOKEN_PERMANENT,
+            'userid' => $user->id,
+            'externalserviceid' => site_setup::get_service()->id,
+            'contextid' => \context_system::instance()->id,
+            'creatorid' => get_admin()->id,
+            'validuntil' => $grace,
+            'timecreated' => time(),
+        ]);
+        $client->set('prevtokenid', $previd);
+        $client->set('prevtokenuntil', $grace);
+        $client->update();
+        $current = $DB->get_field('external_tokens', 'token', ['id' => $client->get('tokenid')]);
+
+        try {
+            $_POST['wstoken'] = $previous;
+            $this->assertSame($grace, $this->get_status()['client']['tokenvaliduntil']);
+            $_POST['wstoken'] = $current;
+            $this->assertSame($expires, $this->get_status()['client']['tokenvaliduntil']);
+        } finally {
+            unset($_POST['wstoken']);
+        }
+        $this->assertSame($expires, $this->get_status()['client']['tokenvaliduntil']);
+    }
+
+    /**
+     * The identity of the provider goes in the status; without a name, the name of the site.
+     *
+     * @return void
+     */
+    public function test_identity(): void {
+        global $SITE;
+        $this->create_origin();
+
+        $sitename = format_string($SITE->fullname);
+        $this->assertSame(['name' => $sitename, 'description' => '', 'color' => ''], $this->get_status()['identity']);
+
+        set_config(site_setup::SETTING_NAME, 'Campus catalogue', share::COMPONENT);
+        set_config(site_setup::SETTING_DESCRIPTION, 'Courses for teams', share::COMPONENT);
+        set_config(site_setup::SETTING_COLOR, '#1A5276', share::COMPONENT);
+        $expected = ['name' => 'Campus catalogue', 'description' => 'Courses for teams', 'color' => '#1a5276'];
+        $this->assertSame($expected, $this->get_status()['identity']);
+    }
+
+    /**
+     * A client site older than the catalogue provider validates the status with its own returns, without "client" nor
+     * "identity": the new fields are optional and an answer without them is still valid.
+     *
+     * @return void
+     */
+    public function test_status_without_the_new_fields(): void {
+        $user = $this->create_origin();
+        $this->create_client($user);
+
+        $status = origin_get_status::execute();
+        $this->assertArrayHasKey('client', $status);
+        $this->assertArrayHasKey('identity', $status);
+        unset($status['client'], $status['identity']);
+        $clean = external_api::clean_returnvalue(origin_get_status::execute_returns(), $status);
+        $this->assertArrayNotHasKey('client', $clean);
+        $this->assertArrayNotHasKey('identity', $clean);
+        $this->assertSame(2, $clean['courses']);
     }
 
     /**

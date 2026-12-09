@@ -99,6 +99,27 @@ $functions = [
                 'capabilities' => 'local/tresipuntmarket:consume',
         ],
 
+        // Catalogue provider: the pages of the provider ask them; they are not in the service of the client sites.
+        'local_tresipuntmarket_origin_category_impact' => [
+                'classname' => \local_tresipuntmarket\external\origin_category_impact::class,
+                'description' => 'Provider > Settings > What changing the shared category would do to the offer and the clients',
+                'type' => 'read',
+                'ajax' => true,
+                'readonlysession' => true,
+                'loginrequired' => true,
+                'capabilities' => 'local/tresipuntmarket:manageprovider, moodle/site:config',
+        ],
+
+        'local_tresipuntmarket_origin_scope_courses' => [
+                'classname' => \local_tresipuntmarket\external\origin_scope_courses::class,
+                'description' => 'Provider > Client > Search the courses of the offer for what a client can see',
+                'type' => 'read',
+                'ajax' => true,
+                'readonlysession' => true,
+                'loginrequired' => true,
+                'capabilities' => 'local/tresipuntmarket:manageprovider',
+        ],
+
 ];
 
 $services = [

@@ -31,8 +31,12 @@ use stdClass;
  * Check: with "Share my courses" on, other sites can read this one as a catalogue.
  *
  * They need web services with REST, the origin service enabled, LTI publishing (enrol_lti and auth_lti), the shared
- * category with some course published as an LTI 1.3 tool, and a user with local/tresipuntmarket:consume for their
- * token. "Fix" goes to the first thing missing; the help lists each one with its own link.
+ * category with some course published as an LTI 1.3 tool, and a user with local/tresipuntmarket:consume and
+ * webservice/rest:use for their token. Without frame embedding, it warns: the client sites open each course from a
+ * link. "Fix" goes to the first thing missing; the help lists each one with its own link.
+ *
+ * Since the catalogue provider, the Health of "Your catalogues" no longer lists it: the checks of the provider
+ * (check\origin, in Provider › Health) take its place and use its static methods.
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -41,6 +45,9 @@ use stdClass;
 class share extends base {
     /** @var string Capability of the user of each client site. */
     public const CAPABILITY = 'local/tresipuntmarket:consume';
+
+    /** @var string Capability the web service asks of the user of a REST token before running any function. */
+    public const REST_CAPABILITY = 'webservice/rest:use';
 
     /** @var string Prefix of the functions of the origin service. */
     private const FUNCTION_PREFIX = 'local_tresipuntmarket_origin_';
@@ -103,6 +110,34 @@ class share extends base {
     }
 
     /**
+     * Users with the capability of the client sites in the system context, and how many of them can also use REST.
+     *
+     * The same queries however many users there are (the roles of each capability, then one count): the second
+     * capability goes in a LEFT JOIN, so one count gives both.
+     *
+     * @return stdClass With total and withrest (int)
+     */
+    public static function count_consumers(): stdClass {
+        global $DB;
+        $system = context_system::instance();
+        $consume = get_with_capability_join($system, self::CAPABILITY, 'u.id');
+        if ($consume->cannotmatchanyrows) {
+            return (object)['total' => 0, 'withrest' => 0];
+        }
+        // Users with webservice/rest:use, each once (SELECT DISTINCT), so the join does not repeat anyone.
+        [$restsql, $restparams] = get_with_capability_sql($system, self::REST_CAPABILITY);
+        $counts = $DB->get_record_sql(
+            "SELECT COUNT(u.id) AS total, COUNT(r.id) AS withrest
+               FROM {user} u
+                    {$consume->joins}
+          LEFT JOIN ({$restsql}) r ON r.id = u.id
+              WHERE {$consume->wheres}",
+            array_merge($consume->params, $restparams)
+        );
+        return (object)['total' => (int)$counts->total, 'withrest' => (int)$counts->withrest];
+    }
+
+    /**
      * What is missing for other sites to use this one, in the order to fix it.
      *
      * @return array[]
@@ -149,14 +184,31 @@ class share extends base {
         $system = context_system::instance();
         if (!get_capability_info(self::CAPABILITY) || !get_roles_with_capability(self::CAPABILITY, CAP_ALLOW, $system)) {
             $add('norole', false, new moodle_url('/admin/roles/manage.php'), 'panel_fix_roles', self::CAPABILITY);
-        } else if (!get_users_by_capability($system, self::CAPABILITY, 'u.id', '', 0, 1)) {
-            $url = new moodle_url('/admin/roles/assign.php', ['contextid' => $system->id]);
-            $add('nouser', false, $url, 'panel_fix_assignroles', self::CAPABILITY);
+        } else {
+            $users = self::count_consumers();
+            if (!$users->total) {
+                $url = new moodle_url('/admin/roles/assign.php', ['contextid' => $system->id]);
+                $add('nouser', false, $url, 'panel_fix_assignroles', self::CAPABILITY);
+            } else if (!$users->withrest) {
+                // The web service refuses their tokens (accessexception) before reaching the origin functions.
+                $add('restuse', true, new moodle_url('/admin/roles/manage.php'), 'panel_fix_roles', self::CAPABILITY);
+            } else if ($users->withrest < $users->total) {
+                $add('restuse_some', false, new moodle_url('/admin/roles/manage.php'), 'panel_fix_roles', (object)[
+                    'capability' => self::CAPABILITY,
+                    'count' => $users->total - $users->withrest,
+                    'total' => $users->total,
+                ]);
+            }
         }
         $restricted = $service && $service->restrictedusers;
         if ($restricted && !$DB->record_exists('external_services_users', ['externalserviceid' => $service->id])) {
             $url = new moodle_url('/admin/webservice/service_users.php', ['id' => $service->id]);
             $add('authorised', false, $url, 'panel_fix_authorise', format_string($service->name));
+        }
+        if (empty($CFG->allowframembedding)) {
+            // Then enrol_lti answers each launch with an "Open tool" link instead of showing the course in the frame.
+            $url = new moodle_url('/admin/settings.php', ['section' => 'httpsecurity'], 'admin-allowframembedding');
+            $add('framembedding', false, $url, 'panel_fix_enable');
         }
         $this->problems = $problems;
         return $problems;

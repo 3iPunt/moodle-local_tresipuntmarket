@@ -189,5 +189,56 @@ function xmldb_local_tresipuntmarket_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026120201, 'local', 'tresipuntmarket');
     }
 
+    if ($oldversion < 2026120401) {
+        // Catalogue provider: the client sites of this one and what each one sees. Nothing is created on the site (role,
+        // settings, web services): "Prepare this site" does it when the administrator asks.
+        $table = new xmldb_table('local_tresipuntmarket_client');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('name', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('url', XMLDB_TYPE_CHAR, '1333', null, null, null, null);
+        $table->add_field('contact', XMLDB_TYPE_CHAR, '255', null, null, null, null);
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('usercreated', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('tokenid', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('tokenhint', XMLDB_TYPE_CHAR, '4', null, null, null, null);
+        $table->add_field('expirymonths', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '12');
+        $table->add_field('timeexpires', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('iprestriction', XMLDB_TYPE_CHAR, '255', null, null, null, null);
+        $table->add_field('prevtokenid', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('prevtokenuntil', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('ltiregistrationid', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('status', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('scope', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'all');
+        $table->add_field('timeexpirynotified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('usermodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('userid', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+        $table->add_key('usermodified', XMLDB_KEY_FOREIGN, ['usermodified'], 'user', ['id']);
+        $table->add_key('tokenid', XMLDB_KEY_FOREIGN, ['tokenid'], 'external_tokens', ['id']);
+        $table->add_key('ltiregistrationid', XMLDB_KEY_FOREIGN, ['ltiregistrationid'], 'enrol_lti_app_registration', ['id']);
+        $table->add_index('status', XMLDB_INDEX_NOTUNIQUE, ['status']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        $table = new xmldb_table('local_tresipuntmarket_client_scope');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('clientid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('itemtype', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('itemid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('included', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('clientid', XMLDB_KEY_FOREIGN, ['clientid'], 'local_tresipuntmarket_client', ['id']);
+        $table->add_index('clientid-itemtype-itemid', XMLDB_INDEX_UNIQUE, ['clientid', 'itemtype', 'itemid']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2026120401, 'local', 'tresipuntmarket');
+    }
+
     return true;
 }

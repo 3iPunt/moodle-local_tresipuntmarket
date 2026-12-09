@@ -17,8 +17,10 @@
 {{!
     @template local_tresipuntmarket/panel_header
 
-    Header of the management panel: title and tabs (Panel-Cabecera). The title is the wordmark of the canvas,
-    built from the name of the plugin; screen readers get the name as it is written.
+    Header of the management panel: title, the switch between "Your catalogues" and "Catalogue provider" when the
+    user has both roles (navigation A, Prov-Cabecera: origin_role_switch) and the tabs of the role (Panel-Cabecera).
+    The title is the wordmark of the canvas, built from the name of the plugin; screen readers get the name as it is
+    written.
 
     Example context (json):
     {
@@ -28,6 +30,16 @@
         "subtitle": "Management panel",
         "tenantname": "",
         "brandurl": "https://example.com/local/tresipuntmarket/pix/tresipunt_logo.png",
+        "roleswitch": {
+            "roles": [
+                {"id": "destination", "name": "Your catalogues", "desc": "You bring courses from others",
+                    "url": "https://example.com/local/tresipuntmarket/panel/index.php", "icon": "t/download",
+                    "active": true},
+                {"id": "origin", "name": "Catalogue provider", "desc": "You share your courses with other Moodle sites",
+                    "url": "https://example.com/local/tresipuntmarket/panel/origin.php", "icon": "i/publish",
+                    "active": false}
+            ]
+        },
         "tabs": [
             {"id": "catalogs", "label": "Catalogues", "url": "https://example.com/panel?tab=catalogs", "active": true,
                 "hascount": true, "count": 3},
@@ -50,6 +62,7 @@
         {{#tenantname}}<span class="tpm-panel-tenant">{{tenantname}}</span>{{/tenantname}}
         <span class="tpm-panel-brand"><img src="{{brandurl}}" alt="Tresipunt" height="36"></span>
     </div>
+    {{#roleswitch}}{{> local_tresipuntmarket/origin_role_switch}}{{/roleswitch}}
     <nav aria-label="{{#str}}panel_tabs, local_tresipuntmarket{{/str}}">
         <ul class="nav nav-tabs tpm-panel-tabs">
             {{#tabs}}

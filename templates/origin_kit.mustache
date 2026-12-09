@@ -1,0 +1,84 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_tresipuntmarket/origin_kit
+
+    Kit for the client (Prov-Kit-bloque): the warning that the token is only shown now, the three fields with "Copy",
+    what the client has to do and "Copy everything" (data and instructions, in plain text). It is drawn only in the
+    response of the POST that creates the token (the wizard or "Renew"); reloading does not show it again. Context
+    from output/origin/kit.
+
+    Example context (json):
+    {
+        "uniqid": "tpm-origin-kit-x1",
+        "clientname": "Campus Norte",
+        "renew": false,
+        "alert": "Copy it and send it through a safe channel; if it gets lost, renew it.",
+        "datatitle": "Data for «Campus Norte»",
+        "fields": [
+            {"id": "tpm-origin-kit-x1-site", "label": "Address of this site", "value": "https://contenidos.example.org",
+                "help": "", "secret": false, "copylabel": "Copy: Address of this site",
+                "copiedmessage": "Address of this site copied to the clipboard"},
+            {"id": "tpm-origin-kit-x1-token", "label": "Token", "value": "example00made00up000000000000a1b2",
+                "help": "From now on, the record of the client only shows ••••a1b2.", "secret": true,
+                "copylabel": "Copy: Token", "copiedmessage": "Token copied to the clipboard"}
+        ],
+        "todotitle": "What «Campus Norte» has to do",
+        "steps": [
+            {"n": 1, "title": "Create the LTI tool", "text": "In its Moodle, paste the registration URL."},
+            {"n": 2, "title": "Create the catalogue", "text": "With the address of this site and the token."}
+        ],
+        "copyall": "Tresipunt Market: data for «Campus Norte»",
+        "clienturl": "https://example.org/local/tresipuntmarket/panel/origin_client.php?id=1"
+    }
+}}
+<div class="tpm-origin-kit" data-region="tpm-origin-kit" id="{{uniqid}}">
+    <div class="tpm-origin-alert tpm-origin-tone-warning" role="alert">
+        {{#pix}}i/lock, core{{/pix}}
+        <span><strong>{{#str}}origin_kit_onlynow_title, local_tresipuntmarket{{/str}}</strong> {{alert}}</span>
+    </div>
+    <section class="tpm-origin-kit-section" aria-labelledby="{{uniqid}}-data">
+        <h4 class="tpm-origin-card-title" id="{{uniqid}}-data">{{datatitle}}</h4>
+        <div class="tpm-origin-kit-fields">
+            {{#fields}}{{> local_tresipuntmarket/origin_copyable}}{{/fields}}
+        </div>
+    </section>
+    <section class="tpm-origin-kit-section" aria-labelledby="{{uniqid}}-todo">
+        <h4 class="tpm-origin-card-title" id="{{uniqid}}-todo">{{todotitle}}</h4>
+        <ol class="tpm-origin-steps">
+            {{#steps}}
+            <li class="tpm-origin-step">
+                <span class="tpm-origin-step-n" aria-hidden="true">{{n}}</span>
+                <span class="tpm-origin-step-text"><strong>{{title}}</strong><span class="tpm-panel-muted">{{text}}</span></span>
+            </li>
+            {{/steps}}
+        </ol>
+    </section>
+    <div class="tpm-origin-actions tpm-origin-kit-actions">
+        <textarea id="{{uniqid}}-all" class="tpm-origin-copyall-text" hidden readonly>{{copyall}}</textarea>
+        <button type="button" class="btn btn-outline-primary tpm-origin-copy tpm-origin-copyall" data-action="copytoclipboard" data-clipboard-target="#{{uniqid}}-all" data-clipboard-success-message="{{#str}}origin_kit_copiedall_message, local_tresipuntmarket{{/str}}">
+            <span class="tpm-origin-copy-idle">{{#pix}}t/copy, core{{/pix}}{{#str}}origin_kit_copyall, local_tresipuntmarket{{/str}}</span>
+            <span class="tpm-origin-copy-done">{{#pix}}t/check, core{{/pix}}{{#str}}origin_kit_copiedall, local_tresipuntmarket{{/str}}</span>
+        </button>
+        {{#clienturl}}<a class="btn btn-secondary" href="{{clienturl}}">{{#str}}origin_kit_gotoclient, local_tresipuntmarket{{/str}}</a>{{/clienturl}}
+    </div>
+</div>
+{{#js}}
+require(['local_tresipuntmarket/origin_kit'], function(Kit) {
+    Kit.init('#{{uniqid}}');
+});
+{{/js}}

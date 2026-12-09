@@ -25,9 +25,9 @@ per a altres llocs:
   cursos i els importa: cadascun es converteix en un curs normal de Moodle amb
   una activitat LTI 1.3 que obre el contingut allà on és. No es copia res al
   lloc.
-- **Origen.** Amb **Comparteix els meus cursos**, el lloc ofereix una categoria
-  dels seus propis cursos a altres llocs Moodle que tenen Tresipunt Market,
-  cadascun amb el seu propi token.
+- **Origen.** Com a **Proveïdor de catàleg**, el lloc ofereix una categoria dels
+  seus propis cursos a altres llocs Moodle que tenen Tresipunt Market, i
+  gestiona cada lloc client: el seu accés, el que veu i la seva activitat.
 
 Els catàlegs els aporten els **connectors**, subplugins del tipus
 `tresipuntmarket`. El plugin inclou el **connector Moodle**
@@ -64,9 +64,10 @@ Moodle ni el tema.
   curs.
 - **Compleció, si la vols** — seguiment de compleció als cursos creats i
   compleció de l'activitat per qualificació quan l'eina LTI retorna les notes.
-- **Comparteix els meus cursos** — el lloc fa de catàleg per a altres llocs
-  Moodle: una categoria de cursos publicats com a eina LTI, amb un token de
-  servei web per lloc client.
+- **Proveïdor de catàleg** — el lloc fa de catàleg per a altres llocs Moodle
+  sense que ningú configuri a mà serveis web, rols, tokens ni LTI: prepara el
+  lloc, crea cada client amb un kit per enviar-li, decideix què veu cadascun i
+  quins cursos s'ofereixen, i avisa abans que caduqui un accés.
 - **Tauler de gestió** — pestanyes Catàlegs, Ús i estadístiques, Registre
   d'errors, Auditoria, Configuració i Salut (vegeu *Tauler de gestió* més avall).
 - **Moodle Workplace** — catàlegs oberts a tots els tenants o només a alguns,
@@ -77,11 +78,13 @@ Moodle ni el tema.
 
 ### Un lloc central de continguts que dona servei a diversos campus
 
-Una organització crea els seus cursos un sol cop en un lloc de continguts, els
-publica com a eines LTI i activa *Comparteix els meus cursos*. Cada campus afegeix
-aquest lloc com a catàleg Moodle, hi cerca i importa els cursos que necessita.
-L'alumnat obre el contingut al lloc de continguts mitjançant LTI 1.3, així que es
-manté al dia en un sol lloc.
+Una organització crea els seus cursos un sol cop en un lloc de continguts, el
+prepara com a *Proveïdor de catàleg* i crea un client per campus. Cada campus
+afegeix aquest lloc com a catàleg Moodle amb el seu kit, hi cerca i importa els
+cursos que necessita. L'alumnat obre el contingut al lloc de continguts
+mitjançant LTI 1.3, així que es manté al dia en un sol lloc. Un campus pot veure
+només algunes categories, i el que deixa de pagar se suspèn sense tocar els
+altres.
 
 ### Socis que comparteixen els seus catàlegs
 
@@ -137,14 +140,18 @@ filtres i pagina allà.
 - **Comprovacions.** El plugin i cada connector declaren les seves
   comprovacions amb la Check API de Moodle: surten a la pestanya Salut i a
   **Informes › Estat del sistema**.
-- **Dades.** Quatre taules: `local_tresipuntmarket_catalog` (catàlegs, amb les
+- **Dades.** Sis taules: `local_tresipuntmarket_catalog` (catàlegs, amb les
   claus i els tokens xifrats amb l'API de xifratge de Moodle),
   `local_tresipuntmarket_cat_tenant` (tenants de Workplace d'un catàleg),
-  `local_tresipuntmarket_import` (cursos creats des d'un catàleg, per a l'ús) i
-  `local_tresipuntmarket_errorlog` (registre d'errors). La tasca programada
+  `local_tresipuntmarket_import` (cursos creats des d'un catàleg, per a l'ús),
+  `local_tresipuntmarket_errorlog` (registre d'errors),
+  `local_tresipuntmarket_client` (llocs client del proveïdor: mai el seu token,
+  només els seus 4 últims caràcters) i `local_tresipuntmarket_client_scope` (el
+  que veu un client amb una selecció). La tasca programada
   `\local_tresipuntmarket\task\cleanup_errorlog` esborra cada nit els errors
-  antics. L'auditoria llegeix el registre estàndard de Moodle i no té taula
-  pròpia.
+  antics, i `\local_tresipuntmarket\task\notify_client_expiry` avisa cada matí
+  dels accessos a punt de caducar. L'auditoria llegeix el registre estàndard de
+  Moodle i no té taula pròpia.
 - **Els cursos són teus.** Són cursos normals de Moodle: canviar-los el nom,
   amagar-los o esborrar-los després queda a les teves mans. Desactivar o esborrar
   el catàleg no els toca.
@@ -156,7 +163,8 @@ filtres i pagina allà.
 | `local/tresipuntmarket:view` | Obrir els catàlegs i cercar-hi | Cap rol (a Workplace, *administrador del tenant*) |
 | `local/tresipuntmarket:manage` | Importar: crear cursos des d'un catàleg. A més, demana `moodle/course:create`, `moodle/course:manageactivities` i `mod/lti:addinstance` a la categoria de destinació | Cap rol (a Workplace, *administrador del tenant*) |
 | `local/tresipuntmarket:managecatalogs` | El tauler de gestió: catàlegs (adreces i claus), errors, auditoria i salut. `RISK_CONFIG` | Cap rol |
-| `local/tresipuntmarket:consume` | Per a l'usuari del token d'un lloc client: llegir els cursos que comparteix aquest lloc | Cap rol |
+| `local/tresipuntmarket:manageprovider` | El proveïdor de catàleg: els clients (els seus usuaris de servei, tokens, registres LTI i contacte), el que veuen i els cursos oferts. `RISK_CONFIG` i `RISK_PERSONAL`. *Preparar aquest lloc* i Proveïdor › Configuració demanen a més `moodle/site:config`; preparar, oferir o retirar un curs, els permisos de *Publica com a eina LTI* en aquest curs | Cap rol (mai l'administrador del tenant de Workplace) |
+| `local/tresipuntmarket:consume` | Per a l'usuari del token d'un lloc client: llegir els cursos que comparteix aquest lloc. El dona, amb `webservice/rest:use`, el rol «Tresipunt Market · Lloc client» que crea *Preparar aquest lloc* | Cap rol |
 
 Sense canviar res, només els administradors del lloc fan servir Tresipunt
 Market; la pestanya Salut ho indica.
@@ -178,9 +186,9 @@ Moodle**) amb aquests camps de connexió:
 Dos modes, a triar per a cada catàleg:
 
 - **Tresipunt Market al lloc remot (recomanat)** — el lloc remot té aquest
-  plugin amb *Comparteix els meus cursos* activat, i el token és del seu servei
-  web «Tresipunt Market». El lloc remot cerca i pagina els seus cursos
-  compartits.
+  plugin com a *Proveïdor de catàleg*, i el token és el del kit que va enviar
+  (un token del seu servei web «Tresipunt Market»). El lloc remot cerca i
+  pagina els cursos que veu aquest client.
 - **Només el nucli de Moodle** — el lloc remot no instal·la res. El connector en
   llegeix els cursos amb `core_course_get_courses_by_field` (el servei del token
   també necessita `core_webservice_get_site_info`), els desa a la memòria cau i
@@ -215,7 +223,12 @@ En els dos modes:
   En el mode origen, el filtre de durada necessita Tresipunt Market 2.0.0 al
   lloc remot: amb un d'anterior no s'ofereix.
 - **Prova la connexió** diu quants cursos veu el catàleg o, si alguna cosa falla,
-  què cal arreglar i a quin lloc.
+  què cal arreglar i a quin lloc. Contra un proveïdor de catàleg, a més, avisa
+  si el token caduca en menys de 30 dies i diu per què l'accés no està actiu
+  (suspès, caducat o revocat). El nom, la descripció curta i el color del
+  proveïdor omplen els del catàleg nou si són buits, i una comprovació de Salut
+  avisa si el catàleg s'obre incrustat i el proveïdor no permet la incrustació
+  en marcs, o si el token és a punt de caducar.
 - L'eina LTI 1.3 es configura un cop per parella de llocs, a les pantalles LTI
   del mateix Moodle: al lloc remot, *Publica com a eina LTI › Registre d'eines*;
   en aquest lloc, l'eina de *Gestiona les eines* de l'Eina externa, que es tria
@@ -226,34 +239,124 @@ En els dos modes:
   l'URL), els certificats HTTPS es verifiquen i s'aplica la llista de hosts
   bloquejats de cURL del lloc.
 
-### Comparteix els meus cursos (origen)
+### Proveïdor de catàleg (origen)
 
 El paper d'origen forma part del mateix `local_tresipuntmarket`: qualsevol lloc
-amb el plugin pot compartir els seus cursos. El connector Moodle només cal al
-lloc que importa.
+amb el plugin pot oferir els seus cursos. El connector Moodle només cal al lloc
+que importa. Sota el títol del tauler, **Els teus catàlegs** i **Proveïdor de
+catàleg** canvien d'un paper a l'altre; qui només té `:manageprovider` entra
+directament al proveïdor.
 
-1. **Tauler › Configuració › Comparteix els meus cursos**: activa **Oferir cursos
-   a altres Moodles** i tria la **Categoria que es comparteix**.
-2. Publica cada curs amb *Publica com a eina LTI* (LTI 1.3, el curs sencer).
-   S'ofereix un curs quan és visible, és a la categoria compartida o en una de
-   les seves subcategories, i la seva inscripció LTI està activada i dins de les
-   seves dates d'inscripció. Les activitats publicades soles no s'ofereixen.
-3. Per a cada lloc client, un usuari amb un rol que permeti
-   `local/tresipuntmarket:consume` al context del sistema, i un token del servei
-   web **«Tresipunt Market»** per a aquest usuari (**Crea un token**). Amb un
-   token per client, pots treure l'accés a un sense tocar els altres.
-4. Envia al client l'adreça del lloc, el seu token i les dades LTI. El client
-   crea un catàleg Moodle en mode *Tresipunt Market al lloc remot*.
+| Pestanya | Pàgina | Què mostra |
+|---|---|---|
+| **Resum** | `panel/origin.php` | Clients actius (els pendents, a part), cursos oferts, alumnes que han arribat i llançaments, i *Requereix atenció*: accessos caducats o a punt de caducar, connexions LTI sense completar, clients sense activitat o amb la selecció buida, i cursos oferts que no estan a punt |
+| **Clients** | `panel/origin_clients.php` | Cada client amb el seu estat, el que veu, el darrer accés i la caducitat, i **Client nou** |
+| **Cursos oferts** | `panel/origin_courses.php` | Els cursos de la categoria compartida amb el seu semàfor, i **Preparar**, **Oferir** i **Retirar**, d'un en un o diversos alhora |
+| **Configuració** | `panel/origin_settings.php` | *Configuració del proveïdor* (vegeu *Configuració*) |
+| **Salut** | `panel/origin_health.php` | El que impedeix o empitjora que els clients vegin i obrin els cursos, amb el seu arranjament |
+
+Per començar:
+
+1. **Preparar aquest lloc**, des del Resum (demana `moodle/site:config`). Una
+   pàgina enumera només el que falta i el que canvia a tot el lloc: serveis
+   web, REST, el servei «Tresipunt Market», *Publica com a eina LTI*
+   (`enrol_lti`), l'autenticació LTI (`auth_lti`), el rol «Tresipunt Market ·
+   Lloc client» (sense arquetip, al context del sistema, amb
+   `local/tresipuntmarket:consume` i `webservice/rest:use`), la categoria
+   compartida (una que existeixi o una de nova) amb *Comparteix els meus
+   cursos* activat, i el camp personalitzat de curs `tmarket_duration` (minuts).
+   Opcionals: *Permet la incrustació dins el marc*, per als clients que obren
+   els cursos incrustats, i publicar els cursos visibles de la categoria. En
+   confirmar ho fa tot, no toca el que ja està bé, continua encara que falli un
+   pas (amb un enllaç per fer-lo a mà) i deixa cada canvi a l'auditoria i a
+   l'informe de canvis de configuració de Moodle. Després, **Revisar i reparar
+   la configuració** troba el que ha canviat des d'aleshores i ho torna a
+   deixar bé.
+2. **Cursos oferts.** Cada curs té un semàfor: el que el deixa fora del catàleg
+   (ocult, sense publicar, publicació desactivada o fora de dates) i el que
+   l'empitjora (sense durada, imatge, resum, idioma o activitats). **Preparar**
+   el publica com a LTI 1.3 (el curs sencer) amb els valors de la
+   configuració, el fa visible i hi posa durada i idioma; **Oferir** i
+   **Retirar** activen i desactiven la seva publicació. *El veuen* compta els
+   clients actius que el veuen. Al curs, **Més › Oferir al catàleg**
+   (`origin_course.php`) fa el mateix.
+3. **Client nou**, en tres passos: qui és (nom, adreça del seu Moodle i
+   contacte), el seu accés (un usuari de servei nou o un que ja existeixi, mai
+   un administrador; caducitat de 3, 6, 12 o 24 mesos o sense caducitat, 12 per
+   defecte; restricció d'IP; tota l'oferta o una selecció) i el **kit**:
+   l'adreça d'aquest lloc, el token i l'URL de registre LTI, amb **Copiar** i
+   **Copiar-ho tot (dades i instruccions)**. El token només es mostra
+   aleshores: Market en desa els 4 últims caràcters, mai el token. Envia'l per
+   un canal segur.
+4. **El client** enganxa l'URL de registre a **Eina externa › Gestiona les
+   eines** del seu Moodle (l'eina LTI es configura sola; l'URL serveix un cop)
+   i després crea un catàleg al seu Tresipunt Market (**Catàleg nou › Moodle**,
+   mode *Tresipunt Market al lloc remot*) amb l'adreça, el token i aquesta
+   eina, i prova la connexió. Fins que es registra, el client surt com a
+   *Pendent del registre LTI* i no pot llegir el catàleg; després, com a
+   *Actiu*.
+
+La fitxa d'un client (`panel/origin_client.php`) té quatre seccions:
+
+- **Accés** — estat, token (`••••a1b2`), caducitat i restricció d'IP, amb
+  **Renovar el token** (l'anterior continua valent 0, 1, 7, 15 o 30 dies; 7 per
+  defecte), **Suspendre**, **Reactivar** i **Revocar** (escrivint-ne el nom).
+- **Què pot veure** — tota l'oferta, o categories (amb les seves
+  subcategories) i cursos, amb exclusions dins d'una categoria inclosa. Una
+  selecció sense regles no veu res, i Salut ho avisa.
+- **Connexió LTI** — si el seu registre és complet i, mentre no ho sigui, una
+  URL de registre nova.
+- **Activitat** — darrer accés, alumnes que han arribat (en total i als últims
+  30 dies) i llançaments per setmana i per curs.
+
+Què fa cada acció:
+
+- Un client suspès, caducat o revocat deixa de llegir el catàleg (els serveis
+  d'origen responen `origin_clientinactive`, i el seu *Prova la connexió* diu
+  per què) i el seu alumnat deixa d'obrir els cursos: el plugin talla els seus
+  llançaments a `/enrol/lti/login.php` i `launch.php`, amb un missatge. No
+  s'esborra res: reactivar o renovar els torna a obrir.
+- Revocar esborra els seus tokens i, si el registre LTI no és complet, el
+  registre. Un de complet es conserva, perquè esborrar-lo desinscriuria el seu
+  alumnat. Un client revocat no es reactiva: crea'n un de nou.
+- Retirar un curs desactiva la seva publicació LTI i mai no l'esborra: l'UUID
+  es conserva, així que el que els clients ja havien importat es torna a obrir
+  quan el curs s'ofereix de nou. El que veu un client també val per als
+  llançaments: un curs que deixa de veure deixa d'obrir-se per a ell, encara
+  que l'hagués importat abans.
+- Els *Llançaments* surten de les visualitzacions de curs del registre estàndard
+  de Moodle, perquè Moodle no registra els llançaments LTI: sense el registre
+  estàndard, surten com a «—».
+- Abans que caduqui un token, els administradors (o els usuaris que es triïn a
+  la configuració) reben un avís, un cop per token.
+
+**A mà, sense el proveïdor.** Un lloc client es pot continuar configurant com
+en versions anteriors:
+
+1. Activa *Comparteix els meus cursos*, tria la categoria que es comparteix
+   (Proveïdor › Configuració) i publica cada curs amb *Publica com a eina LTI*
+   (LTI 1.3, el curs sencer). S'ofereix un curs quan és visible, és a la
+   categoria compartida o en una de les seves subcategories, i la seva
+   inscripció LTI està activada i dins de les seves dates d'inscripció. Les
+   activitats publicades soles no s'ofereixen.
+2. Per a cada lloc client, un usuari i un token del servei web **«Tresipunt
+   Market»** per a aquest usuari (**Crea un token**). Assigna a l'usuari, al
+   context del sistema, un rol sense arquetip (perquè les actualitzacions no li
+   afegeixin permisos) que permeti `local/tresipuntmarket:consume` i
+   `webservice/rest:use`. Sense el segon, el servei web rebutja el token
+   (`accessexception`). Activar el servei web per a mòbils dona
+   `webservice/rest:use` a tots els usuaris autenticats, però se'ls pot treure
+   al seu rol: amb el permís al rol del client, el token no en depèn. A l'usuari
+   no se l'inscriu a cap curs: el token només consulta el catàleg.
+3. Envia al client l'adreça del lloc, el seu token i les dades LTI.
+
+Un token creat a mà no és de cap client: veu tota l'oferta, i Salut l'enumera
+com a token sense client.
 
 El servei web «Tresipunt Market» (nom curt `local_tresipuntmarket`) s'instal·la
-activat, amb `core_webservice_get_site_info` i les tres funcions d'origen, que
-només responen si *Comparteix els meus cursos* està activat i l'usuari té
-`:consume`. Amb *Comparteix els meus cursos* activat, Salut comprova tota la
-resta: serveis web, REST, el servei, la inscripció i l'autenticació LTI, la
-categoria amb cursos publicats i un rol amb `:consume` assignat a algun usuari.
-**Accés d'altres Moodles** enumera els tokens d'aquest servei (lloc client,
-usuari, darrer accés, caducitat) amb **Revoca**; mai no mostra el valor d'un
-token.
+activat, amb `core_webservice_get_site_info` i les tres funcions d'origen.
+Només responen si *Comparteix els meus cursos* està activat i l'usuari té
+`:consume`, i només amb els cursos que veu el client del token.
 
 ## 📋 Requisits
 
@@ -264,7 +367,7 @@ token.
 | PHP | 8.1+ |
 | Altres plugins | Cap. Almenys un connector: el connector Moodle hi va inclòs |
 | Al lloc que importa | Una *Eina externa* (LTI 1.3) de lloc per a cada catàleg |
-| En un lloc Moodle remot | Serveis web i REST, *Publica com a eina LTI* (`enrol_lti`) i l'autenticació LTI (`auth_lti`) activats, i un token. A més, o bé Tresipunt Market amb *Comparteix els meus cursos*, o bé un camp personalitzat de curs amb l'UUID (mode *Només el nucli de Moodle*) |
+| En un lloc Moodle remot | Serveis web i REST, *Publica com a eina LTI* (`enrol_lti`) i l'autenticació LTI (`auth_lti`) activats, i un token. A més, o bé Tresipunt Market com a *Proveïdor de catàleg* (el seu *Preparar aquest lloc* ho deixa tot a punt), o bé un camp personalitzat de curs amb l'UUID (mode *Només el nucli de Moodle*) |
 
 ## 🚀 Instal·lació
 
@@ -279,20 +382,37 @@ token.
 3. Purga les memòries cau (**Administració del lloc › Desenvolupament › Purga
    les memòries cau** o `php admin/cli/purge_caches.php`).
 4. Dona `local/tresipuntmarket:view` i `local/tresipuntmarket:manage` als rols
-   que hagin d'importar cursos, i `local/tresipuntmarket:managecatalogs` a qui
-   gestioni els catàlegs sense ser administrador del lloc.
+   que hagin d'importar cursos, `local/tresipuntmarket:managecatalogs` a qui
+   gestioni els catàlegs sense ser administrador del lloc, i
+   `local/tresipuntmarket:manageprovider` a qui gestioni el proveïdor de
+   catàleg.
 5. Crea l'eina LTI 1.3 i el primer catàleg al tauler de gestió, i prova'n la
    connexió.
 
-Actualitzar des de la 1.0.x crea les quatre taules; un connector que tenia
+> ⚠️ **Actualitzar Market amb un ZIP elimina els altres connectors.**
+> L'instal·lador de connectors de Moodle esborra la carpeta sencera
+> `local/tresipuntmarket/` abans de descomprimir la versió nova
+> (`core_plugin_manager::install_plugins()` crida `remove_plugin_folder()`).
+> Els connectors que no hi van a dins, com ara `tresipuntmarket_goodhabitz` a
+> `provider/goodhabitz/`, desapareixen del disc i surten com a «Falta al disc»:
+>
+> - torna'ls a instal·lar just després;
+> - no premis **Desinstal·la**;
+> - Moodle desa una còpia de la versió anterior, amb els connectors, a
+>   `moodledata/temp/core_plugin/code_manager/archive/`.
+
+Actualitzar des de la 1.0.x crea les sis taules; un connector que tenia
 paràmetres globals els passa a un primer catàleg en la seva pròpia
-actualització.
+actualització. Res del proveïdor de catàleg no es configura en instal·lar ni en
+actualitzar: ho fa *Preparar aquest lloc* quan el lloc comença a oferir cursos.
 
 | Què | On | Qui |
 |---|---|---|
 | Tauler de gestió | **Administració del lloc › Connectors › Connectors locals › Tresipunt Market › Tauler de gestió**, o `/local/tresipuntmarket/panel/` | `:managecatalogs` |
 | Cercar i importar | `/local/tresipuntmarket/`. L'entrada de menú **Cerca contingut**, a la mateixa categoria, la veuen els usuaris amb `:view` al context del sistema | `:view` (`:manage` per importar) |
 | Configuració | **Tauler › Configuració**, o la pàgina de paràmetres del plugin a **… › Tresipunt Market** | `moodle/site:config` |
+| Proveïdor de catàleg | **Tauler › Proveïdor de catàleg**, o **… › Tresipunt Market › Proveïdor de catàleg** (`/local/tresipuntmarket/panel/origin.php`) | `:manageprovider` |
+| Oferir un curs | Al curs, **Més › Oferir al catàleg** | `:manageprovider` i `moodle/course:update` al curs |
 | Tauler d'un tenant (Workplace) | Paràmetres de la categoria del tenant › **Tresipunt Market: catàlegs i ús** | Administrador del tenant |
 
 ## 🔧 Configuració
@@ -312,13 +432,29 @@ Market**:
 | | **Nota per aprovar** (`minimumpassinggrade`) | 50 | Sobre 100, amb punt per als decimals. Només s'usa amb *Completa per qualificació* |
 | Importació | **Formats disponibles** (`import_formats`) | *Seccions personalitzades* (`topics`) | Formats que s'ofereixen quan un connector importa cursos de diverses activitats. El connector Moodle no els fa servir |
 | Registre d'errors | **Retenció del registre d'errors (dies)** (`errorretention`) | 90 | D'1 a 365. La tasca programada esborra cada nit els errors més antics |
-| Comparteix els meus cursos | **Oferir cursos a altres Moodles** (`share_enabled`) | Desactivat | Converteix el lloc en un catàleg per a altres llocs |
-| | **Categoria que es comparteix** (`share_category`) | Cap | S'ofereixen els seus cursos visibles i els de les seves subcategories |
-| | **Accés d'altres Moodles** | — | Tokens dels llocs client, amb **Crea un token** i **Revoca** |
 
 Els connectors amb pàgina de paràmetres pròpia l'afegeixen a **Proveïdors de
 contingut**, dins de la mateixa categoria. El connector Moodle no en té: la seva
 connexió va a cada catàleg.
+
+### Configuració del proveïdor
+
+A **Proveïdor de catàleg › Configuració**, o a **… › Tresipunt Market ›
+Configuració del proveïdor de catàleg** (`moodle/site:config`):
+
+| Secció | Paràmetre | Per defecte | Efecte |
+|---|---|---|---|
+| Comparteix els meus cursos | **Oferir cursos a altres Moodles** (`share_enabled`) | Desactivat | Converteix el lloc en un catàleg per a altres llocs. *Preparar aquest lloc* l'activa |
+| | **Categoria que es comparteix** (`share_category`) | Cap | S'ofereixen els seus cursos visibles i els de les seves subcategories. Abans de desar-ne una altra, la pàgina diu a quants cursos oferts i clients actius afecta el canvi |
+| Accés dels Moodles client | **Caducitat dels tokens** (`origin_expiry`) | 12 mesos | 3, 6, 12 o 24 mesos, o sense caducitat. **Renovar el token** torna a donar el mateix temps |
+| | **Avisar abans que caduqui un token (dies)** (`origin_expirywarn`) | 30 | Per correu i notificació; amb 0 no avisa |
+| | **Qui rep l'avís** (`origin_expirynotify`) | `admins` | `admins` per als administradors del lloc, i els ids d'altres usuaris, separats per comes |
+| | **Avisar si un Moodle client està inactiu (dies)** (`origin_inactivedays`) | 90 | Surt a *Requereix atenció* |
+| Publicació dels cursos | **Rol dels professors** i **Rol dels alumnes** (`origin_roleinstructor`, `origin_rolelearner`) | Professor i Estudiant | Rol al curs de qui l'obre des d'un lloc client. *Preparar* fa servir aquests valors |
+| | **Comptes dels alumnes** (`origin_provisioning`) | Es creen soles | O preguntar si vol enllaçar un compte que ja tingui en aquest lloc |
+| | **Enviar les qualificacions al Moodle client** (`origin_gradesync`) i **Només amb el curs completat** (`origin_gradesynccompletion`) | Activat i desactivat | Les qualificacions tornen al curs del lloc client |
+| | **Mantenir les inscripcions al dia** (`origin_membersync`) | Activat | Qui deixa el curs al lloc client també es desinscriu aquí |
+| Identitat del proveïdor | **Nom**, **Descripció curta** i **Color** (`origin_name`, `origin_description`, `origin_color`) | Nom del lloc, buida, buit | El que reben els llocs client en crear el catàleg: n'omple el nom, la descripció (fins a 160 caràcters) i el color (contrast AA sobre blanc). Amb visualització prèvia |
 
 ### Catàlegs
 
@@ -376,35 +512,48 @@ S'obre a **Catàlegs**.
 | **Registre d'errors** | Errors de connexió, de l'API del proveïdor, de desplegament, d'imatge i de l'eina LTI. Filtres (catàleg, també *Sense catàleg*; tipus; des de; fins a), **Baixa el CSV**, i **Buida el registre** o, amb filtres, **Esborra aquests N errors**, després d'una pàgina de confirmació. El mateix error del mateix catàleg s'anota un cop per hora: el registre diu que alguna cosa falla i des de quan. Mai no desa claus ni tokens |
 | **Auditoria** | Qui ha fet què en els darrers 12 mesos, segons el registre estàndard de Moodle: catàlegs creats, canviats, esborrats o provats, cursos importats o fallits, registre d'errors buidat i paràmetres canviats (una clau o un token només com a canviat, mai el seu valor). Filtres (catàleg, usuari, acció, des de, fins a) i **Baixa el CSV**. No es buida des del tauler; quant dura ho decideix la conservació del registre estàndard (`loglifetime`) |
 | **Configuració** | La configuració general (demana `moodle/site:config`) |
-| **Salut** | Què falla o què falta, cada cosa amb **Arregla** i *Com s'arregla*: permisos, neteja del registre d'errors, cron, *Comparteix els meus cursos* i, per a cada catàleg actiu, connexió, eina LTI, errors de les darreres 24 hores i les comprovacions pròpies del connector. **Comprova-ho ara** torna a provar tots els catàlegs actius |
+| **Salut** | Què falla o què falta, cada cosa amb **Arregla** i *Com s'arregla*: permisos, neteja del registre d'errors, cron i, per a cada catàleg actiu, connexió, eina LTI, errors de les darreres 24 hores i les comprovacions pròpies del connector. **Comprova-ho ara** torna a provar tots els catàlegs actius. Les comprovacions del proveïdor són a la seva pròpia Salut |
 
 Les dates es llegeixen *Avui, 09:58* i *Ahir, 11:15*, i els nombres porten el
 separador de milers de l'idioma de l'usuari, aquí i a les pàgines del cercador
 (*Es mostren 1–9 de 3.147 resultats*).
 
+Amb `:manageprovider`, el commutador sota el títol porta al **Proveïdor de
+catàleg** i les seves pestanyes (vegeu *Proveïdor de catàleg (origen)*).
+
 A Moodle Workplace, l'administrador d'un tenant obre el tauler des dels
 paràmetres de la categoria del seu tenant i només hi veu **Catàlegs** (en
-consulta) i **Ús i estadístiques**, tots dos limitats al seu tenant.
+consulta) i **Ús i estadístiques**, tots dos limitats al seu tenant. El
+proveïdor de catàleg és de tot el lloc: no surt al tauler d'un tenant.
 
 ## 🗑️ Desinstal·lació
 
 Desinstal·la el plugin des de la llista de connectors (**Administració del lloc
 › Connectors**); Moodle desinstal·la amb ell els seus connectors i n'esborra les
-taules (catàlegs, ús i registre d'errors), els paràmetres i els serveis web. Els
-cursos i activitats que va crear són cursos normals de Moodle i es queden al
-lloc, igual que les eines LTI.
+taules (catàlegs, ús, registre d'errors i llocs client), els paràmetres i els
+serveis web, amb els seus tokens. Els cursos i activitats que va crear són
+cursos normals de Moodle i es queden al lloc, igual que les eines LTI, les
+publicacions i els registres LTI, el rol «Tresipunt Market · Lloc client» i els
+usuaris de servei dels clients: esborra'ls a mà si ja no calen.
 
 ## 🔒 Privadesa
 
 El plugin desa qui va importar cada curs (ús), qui treballava quan va passar un
-error (registre d'errors) i qui va canviar per últim cop cada catàleg, tot al
-context del sistema, i ho declara amb la Privacy API. Davant d'una petició
-d'esborrament, s'esborren els errors de l'usuari i se'l treu de les files d'ús i
-dels catàlegs, que es queden. Els connectors llegeixen els catàlegs sense enviar
-dades d'usuaris: el connector Moodle només envia al lloc remot les paraules que
-s'escriuen a la cerca. Les dades de l'alumnat només arriben a la font quan un
-alumne obre una activitat importada, mitjançant l'activitat LTI 1.3 estàndard de
-Moodle, que les declara a les seves pròpies metadades de privadesa.
+error (registre d'errors), qui va canviar per últim cop cada catàleg i, com a
+proveïdor de catàleg, l'usuari de servei, el contacte i qui va canviar per últim
+cop cada lloc client, tot al context del sistema, i ho declara amb la Privacy
+API. Davant d'una petició d'esborrament, s'esborren els errors de l'usuari i
+se'l treu de les files d'ús, dels catàlegs i dels clients, que es queden. Un
+client l'usuari de servei del qual s'esborra queda revocat, sense l'usuari ni el
+contacte: s'esborren els seus tokens del servei «Tresipunt Market» i el seu
+registre LTI si no era complet. El proveïdor envia als llocs client els seus
+cursos i la seva identitat, mai dades d'un usuari; l'alumnat que arriba per LTI
+el desa *Publica com a eina LTI*, que el declara. Els connectors llegeixen els
+catàlegs sense enviar dades d'usuaris: el connector Moodle només envia al lloc
+remot les paraules que s'escriuen a la cerca. Les dades de l'alumnat només
+arriben a la font quan un alumne obre una activitat importada, mitjançant
+l'activitat LTI 1.3 estàndard de Moodle, que les declara a les seves pròpies
+metadades de privadesa.
 
 ## 🛠️ Desenvolupament
 
@@ -417,8 +566,9 @@ els seus camps de connexió (`get_config_definition()`), els seus tipus
 d'importació (`get_import_types()`), els paràmetres personalitzats LTI
 (`get_lti_custom_parameters()`), les activitats de cada curs
 (`get_deploy_activities()`), la prova de connexió (`test_connection()`), les
-seves comprovacions (`get_status_checks()`) i si admet diversos catàlegs
-(`supports_multiple_catalogs()`). El connector Moodle, a `provider/moodle/`, n'és
+seves comprovacions (`get_status_checks()`), si admet diversos catàlegs
+(`supports_multiple_catalogs()`) i què oblida quan s'esborra un catàleg
+(`on_catalog_deleted()`). El connector Moodle, a `provider/moodle/`, n'és
 un exemple complet; [`provider/README.md`](provider/README.md) explica com
 instal·lar-ne un altre.
 
@@ -434,11 +584,18 @@ els continguts que accepta `search_filter::matches_duration()`.
 | `local_tresipuntmarket_content_items` | Llegir els continguts seleccionats (AJAX) | `:view` |
 | `local_tresipuntmarket_content_deploy` | Crear un curs (AJAX) | `:manage` i `moodle/course:create` |
 | `local_tresipuntmarket_catalog_test_connection` | Provar un catàleg, desat o des del seu formulari (AJAX) | `:managecatalogs` |
-| `local_tresipuntmarket_origin_get_status`, `local_tresipuntmarket_origin_search_courses`, `local_tresipuntmarket_origin_get_courses` | *Comparteix els meus cursos*: estat, cerca i cursos per UUID, per als llocs client (REST) | `:consume` |
+| `local_tresipuntmarket_origin_get_status`, `local_tresipuntmarket_origin_search_courses`, `local_tresipuntmarket_origin_get_courses` | Proveïdor de catàleg: estat, cerca i cursos per UUID, per als llocs client (REST), filtrats pel que veu el client del token. `get_status` afegeix, opcionals, `client` (estat, caducitat del token i abast) i `identity` (nom, descripció i color) | `:consume` |
+| `local_tresipuntmarket_origin_scope_courses` | Cercar els cursos de l'oferta per a *Què pot veure* (AJAX) | `:manageprovider` |
+| `local_tresipuntmarket_origin_category_impact` | Què faria canviar la categoria compartida amb l'oferta i els clients (AJAX) | `:manageprovider` |
 
 Esdeveniments: `catalog_created`, `catalog_updated`, `catalog_deleted`,
 `catalog_connection_tested`, `course_imported`, `import_failed` i
-`errorlog_cleared`.
+`errorlog_cleared`; del proveïdor de catàleg, `site_prepared`,
+`site_repaired`, `client_created`, `client_updated`, `client_scope_updated`,
+`client_token_renewed`, `client_suspended`, `client_reactivated`,
+`client_revoked`, `client_registration_regenerated`, `course_prepared`,
+`course_offered` i `course_withdrawn`. Cap no porta un token. Tots surten a
+l'Auditoria.
 
 Els tests de PHPUnit són a `tests/` i `provider/moodle/tests/`. La CI passa
 `moodle-plugin-ci` a GitHub Actions (`.github/workflows/ci.yml`) i a Bitbucket

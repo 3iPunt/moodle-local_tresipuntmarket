@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Catalogue form of the panel: live preview of the colour with its AA contrast, and "Test connection".
+ * Catalogue form of the panel: live preview of the colour with its AA contrast, and "Test connection", which fills the
+ * empty name, description and colour with the identity the remote site gives (Moodle connector).
  *
  * @module     local_tresipuntmarket/panel_form
  * @copyright  2026 Tresipunt (contacte@tresipunt.com)
@@ -252,6 +253,68 @@ const initTexts = (root) => {
 };
 
 /**
+ * Puts a description in the description editor, whichever editor the user has: TinyMCE, Atto or a plain textarea.
+ *
+ * @param {HTMLTextAreaElement} textarea Textarea of the editor
+ * @param {string} text Description, plain text
+ * @returns {boolean} Whether it was empty and is filled now
+ */
+const fillDescription = (textarea, text) => {
+    const html = '<p>' + text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>';
+    const tiny = window.tinyMCE && window.tinyMCE.get ? window.tinyMCE.get(textarea.id) : null;
+    if (tiny) {
+        if (tiny.getContent({format: 'text'}).trim() !== '') {
+            return false;
+        }
+        tiny.setContent(html);
+        tiny.save();
+        return true;
+    }
+    const atto = document.getElementById(textarea.id + 'editable');
+    if (atto) {
+        if (atto.textContent.trim() !== '') {
+            return false;
+        }
+        atto.innerHTML = html;
+        textarea.value = html;
+        return true;
+    }
+    if (textarea.value.trim() !== '') {
+        return false;
+    }
+    textarea.value = text;
+    return true;
+};
+
+/**
+ * Fills the empty fields of the identity with what the remote site said about itself in the connection test (details
+ * identityname, identitydescription and identitycolor of a Tresipunt Market origin). Fields with a value are kept.
+ *
+ * @param {HTMLElement} root Form region
+ * @param {Array} details Details of the test: name and value
+ */
+const fillIdentity = (root, details) => {
+    const values = {};
+    (details || []).forEach((detail) => {
+        values[detail.name] = detail.value;
+    });
+    const name = root.querySelector('input[name="name"]');
+    if (name && name.value.trim() === '' && values.identityname) {
+        name.value = values.identityname;
+        name.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+    const description = root.querySelector('textarea[name="description_editor[text]"]');
+    if (description && values.identitydescription) {
+        fillDescription(description, values.identitydescription);
+    }
+    const colour = root.querySelector(SELECTORS.COLOR);
+    if (colour && colour.value.trim() === '' && HEX.test(values.identitycolor || '')) {
+        colour.value = values.identitycolor.toUpperCase();
+        colour.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+};
+
+/**
  * Tests the connection with the values of the form, saved or not.
  *
  * @param {HTMLElement} root Form region
@@ -290,6 +353,7 @@ const testConnection = async(root, region) => {
         if (hint) {
             hint.classList.add('d-none');
         }
+        fillIdentity(root, response.details);
     } catch (error) {
         result.textContent = '';
         Notification.exception(error);

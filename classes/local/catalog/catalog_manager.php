@@ -659,7 +659,8 @@ class catalog_manager {
      * Delete a catalogue.
      *
      * The courses imported from it keep working; they just stop counting as its usage. Its errors stay in the log,
-     * without catalogue, until the retention removes them.
+     * without catalogue, until the retention removes them. Its connector forgets what it keeps of it
+     * (provider::on_catalog_deleted()), unless it was uninstalled.
      *
      * @param catalog $catalog Catalogue
      * @return void
@@ -669,6 +670,12 @@ class catalog_manager {
 
         $id = (int)$catalog->get('id');
         $event = catalog_deleted::create_from_catalog($catalog);
+        try {
+            $providerclass = self::get_provider_class((string)$catalog->get('provider'));
+        } catch (moodle_exception $e) {
+            // The connector was uninstalled, and Moodle deleted its settings with it.
+            $providerclass = null;
+        }
 
         $transaction = $DB->start_delegated_transaction();
         $DB->delete_records('local_tresipuntmarket_cat_tenant', ['catalogid' => $id]);
@@ -681,6 +688,9 @@ class catalog_manager {
 
         provider_cache::purge_catalog($id);
         provider_cache::forget_total($id);
+        if ($providerclass !== null) {
+            $providerclass::on_catalog_deleted($id);
+        }
         $event->trigger();
     }
 
