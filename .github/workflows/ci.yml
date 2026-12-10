@@ -32,11 +32,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The minimum PHP of each supported branch, plus 8.4 on 5.3 for what the newest PHP
-        # deprecates. The databases alternate, so each driver runs at least once per branch range.
+        # Every branch that version.php supports (4.5 to 5.3), with a low PHP for each, plus 8.4 on
+        # 5.3 for what the newest PHP deprecates. The databases alternate, so each driver runs at
+        # least once per branch range.
         include:
           - {php: '8.1', moodle-branch: 'MOODLE_405_STABLE', database: 'pgsql'}    # 4.5 LTS
+          - {php: '8.2', moodle-branch: 'MOODLE_500_STABLE', database: 'pgsql'}    # 5.0
           - {php: '8.2', moodle-branch: 'MOODLE_501_STABLE', database: 'mariadb'}  # 5.1
+          - {php: '8.3', moodle-branch: 'MOODLE_502_STABLE', database: 'mariadb'}  # 5.2
           - {php: '8.3', moodle-branch: 'MOODLE_503_STABLE', database: 'pgsql'}    # 5.3 LTS
           - {php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: 'mariadb'}  # 5.3 LTS
 
