@@ -19,6 +19,7 @@ namespace local_tresipuntmarket\check;
 use context_system;
 use core\check\result;
 use local_tresipuntmarket\check\general\share as share_check;
+use local_tresipuntmarket\check\origin\access;
 use local_tresipuntmarket\check\origin\clients;
 use local_tresipuntmarket\check\origin\frames;
 use local_tresipuntmarket\check\origin\offer;
@@ -27,6 +28,7 @@ use local_tresipuntmarket\check\origin\role;
 use local_tresipuntmarket\check\origin\site;
 use local_tresipuntmarket\check\origin\tasks;
 use local_tresipuntmarket\local\origin\client;
+use local_tresipuntmarket\local\origin\client_manager;
 use local_tresipuntmarket\local\origin\share;
 use local_tresipuntmarket\local\origin\site_setup;
 
@@ -43,6 +45,7 @@ use local_tresipuntmarket\local\origin\site_setup;
  * @covers      \local_tresipuntmarket\check\origin\frames
  * @covers      \local_tresipuntmarket\check\origin\offer
  * @covers      \local_tresipuntmarket\check\origin\clients
+ * @covers      \local_tresipuntmarket\check\origin\access
  * @covers      \local_tresipuntmarket\check\origin\tasks
  * @covers      \local_tresipuntmarket\check\manager
  */
@@ -138,7 +141,7 @@ final class origin_checks_test extends \advanced_testcase {
 
     /**
      * The role: an error until it exists with its two permissions; an error for users with :consume and without
-     * webservice/rest:use; an error for a client whose user does not have the role.
+     * webservice/rest:use. A client whose user does not have the role is said by the check "access", not here.
      *
      * @return void
      */
@@ -168,18 +171,92 @@ final class origin_checks_test extends \advanced_testcase {
         role_assign($roleid, $user->id, context_system::instance()->id);
         $this->assertSame(result::OK, (new role())->get_result()->get_status());
 
-        // A client whose service user has no role.
+        // A client whose service user has no role: the check "access" says it, once.
         $this->market()->create_client();
-        $check = new role();
-        $this->assertSame(result::ERROR, $check->get_result()->get_status());
-        $url = $check->get_action_link()->url->out(false);
-        $this->assertStringContainsString('/local/tresipuntmarket/panel/origin_clients.php', $url);
-
-        // Revoked, it no longer counts.
-        $client = client::get_record(['status' => client::STATUS_ACTIVE]);
-        $client->set('status', client::STATUS_REVOKED);
-        $client->update();
         $this->assertSame(result::OK, (new role())->get_result()->get_status());
+        $this->assertSame(result::ERROR, (new access())->get_result()->get_status());
+    }
+
+    /**
+     * The access of each client: fine with a client created by the provider; one error per client with every link
+     * that fails, and the page that fixes the first one; a warning for a suspended client; revoked ones do not count.
+     *
+     * @return void
+     */
+    public function test_access(): void {
+        global $DB;
+        $check = new access();
+        $this->assertSame(result::OK, $check->get_result()->get_status());
+        $this->assertSame(get_string('check_origin_access_none', self::COMPONENT), (string)$check->get_result()->get_summary());
+
+        $this->create_client_role();
+        client_manager::create((object)['name' => 'Campus Norte']);
+        $created = client::get_record(['name' => 'Campus Norte']);
+        $check = new access();
+        $this->assertSame(result::OK, $check->get_result()->get_status(), (string)$check->get_result()->get_summary());
+        $this->assertSame(
+            get_string('check_origin_access_ok_one', self::COMPONENT, 1),
+            (string)$check->get_result()->get_summary()
+        );
+
+        // Created before the fix of its email: an incomplete profile, which "Review and repair" puts back.
+        $DB->set_field('user', 'email', '', ['id' => $created->get('userid')]);
+        $check = new access();
+        $this->assertSame(result::ERROR, $check->get_result()->get_status());
+        $summary = (string)$check->get_result()->get_summary();
+        $this->assertStringContainsString('«Campus Norte»', $summary);
+        $this->assertStringContainsString(get_string('origin_access_profile', self::COMPONENT), $summary);
+        $this->assertStringContainsString('/panel/origin_setup.php', $check->get_action_link()->url->out(false));
+        $this->assertSame(get_string('check_origin_fix_prepare', self::COMPONENT), (string)$check->get_action_link()->text);
+
+        // Without moodle/site:config, the same without a link.
+        $manager = $this->getDataGenerator()->create_user();
+        $this->setUser($manager);
+        $check = new access();
+        $this->assertNull($check->get_action_link());
+        $this->assertStringContainsString(
+            get_string('check_origin_noconfig', self::COMPONENT),
+            (string)$check->get_result()->get_summary()
+        );
+        $this->setAdminUser();
+
+        // A user chosen by hand without the role: the role is put back; its token expired, which needs "Renew".
+        $other = $this->market()->create_client(['name' => 'Campus Sur', 'timeexpires' => time() - DAYSECS]);
+        $check = new access();
+        $problems = array_column($check->get_problems(), 'message');
+        $this->assertCount(2, $problems);
+        $sur = array_values(array_filter($problems, static fn($m) => strpos($m, '«Campus Sur»') !== false))[0];
+        $this->assertStringContainsString(
+            get_string('origin_access_role', self::COMPONENT, site_setup::get_role()->name),
+            $sur
+        );
+        $this->assertStringContainsString(get_string('origin_access_token_expired', self::COMPONENT, userdate(
+            (int)$other->get('timeexpires'),
+            get_string('strftimedate', 'langconfig')
+        )), $sur);
+
+        // A suspended client is a warning; a revoked one does not count.
+        $created->set('status', client::STATUS_REVOKED);
+        $created->update();
+        $other->set('status', client::STATUS_SUSPENDED);
+        $other->update();
+        $check = new access();
+        $this->assertSame(result::WARNING, $check->get_result()->get_status());
+        $this->assertCount(1, $check->get_problems());
+
+        // Only the token left: the link goes to the record of the client, to renew it.
+        role_assign(site_setup::get_role()->id, $other->get('userid'), context_system::instance()->id);
+        $check = new access();
+        $this->assertSame(
+            (new \moodle_url('/local/tresipuntmarket/panel/origin_client.php', ['id' => $other->get('id')]))->out(false),
+            $check->get_action_link()->url->out(false)
+        );
+        $this->assertSame(get_string('check_origin_access_fix_renew', self::COMPONENT), (string)$check->get_action_link()->text);
+
+        // A suspended user: the link goes to the user.
+        $DB->set_field('user', 'suspended', 1, ['id' => $other->get('userid')]);
+        $check = new access();
+        $this->assertStringContainsString('/user/editadvanced.php', $check->get_action_link()->url->out(false));
     }
 
     /**
@@ -202,7 +279,7 @@ final class origin_checks_test extends \advanced_testcase {
         $check = new frames();
         $this->assertSame(result::WARNING, $check->get_result()->get_status());
         $this->assertSame(
-            get_string('check_origin_frames_warning', self::COMPONENT, 1),
+            get_string('check_origin_frames_warning_one', self::COMPONENT, 1),
             (string)$check->get_result()->get_summary()
         );
         $this->assertStringContainsString('section=httpsecurity', $check->get_action_link()->url->out(false));
@@ -249,10 +326,21 @@ final class origin_checks_test extends \advanced_testcase {
         $this->assertSame(result::INFO, $check->get_result()->get_status());
         $this->assertSame(get_string('check_origin_clients_none', self::COMPONENT), (string)$check->get_result()->get_summary());
 
+        // One client in the singular, two in the plural.
         $this->market()->create_client();
         $check = new clients();
         $this->assertSame(result::OK, $check->get_result()->get_status(), (string)$check->get_result()->get_summary());
-        $this->assertSame(get_string('check_origin_clients_ok', self::COMPONENT, 1), (string)$check->get_result()->get_summary());
+        $this->assertSame(
+            get_string('check_origin_clients_ok_one', self::COMPONENT, 1),
+            (string)$check->get_result()->get_summary()
+        );
+        $second = $this->market()->create_client();
+        $this->assertSame(
+            get_string('check_origin_clients_ok', self::COMPONENT, 2),
+            (string)(new clients())->get_result()->get_summary()
+        );
+        $second->set('status', client::STATUS_REVOKED);
+        $second->update();
 
         $DB->insert_record('external_tokens', (object)[
             'token' => random_string(32),
@@ -280,7 +368,7 @@ final class origin_checks_test extends \advanced_testcase {
             $check = new clients();
             $this->assertSame(result::WARNING, $check->get_result()->get_status(), $stringid);
             $this->assertStringContainsString(
-                get_string($stringid, self::COMPONENT, 1),
+                get_string($stringid . '_one', self::COMPONENT, 1),
                 (string)$check->get_result()->get_summary()
             );
             $this->assertStringContainsString('/panel/origin_clients.php', $check->get_action_link()->url->out(false));
@@ -292,7 +380,7 @@ final class origin_checks_test extends \advanced_testcase {
         $check = new clients();
         $this->assertSame(result::WARNING, $check->get_result()->get_status());
         $this->assertStringContainsString(
-            get_string('check_origin_clients_expiring', self::COMPONENT, (object)['count' => 1, 'days' => 30]),
+            get_string('check_origin_clients_expiring_one', self::COMPONENT, (object)['count' => 1, 'days' => 30]),
             (string)$check->get_result()->get_summary()
         );
     }
@@ -337,7 +425,7 @@ final class origin_checks_test extends \advanced_testcase {
         }
 
         $isorigin = static fn($check) => $check instanceof origin_check;
-        $this->assertCount(6, array_filter(manager::get_status_checks(), $isorigin));
+        $this->assertCount(7, array_filter(manager::get_status_checks(), $isorigin));
         set_config(share::SETTING_ENABLED, 0, share::COMPONENT);
         $this->assertEmpty(array_filter(manager::get_status_checks(), $isorigin));
 

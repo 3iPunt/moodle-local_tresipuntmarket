@@ -2,10 +2,10 @@
 
 All notable changes to this plugin are documented here.
 
-## 2.0.0 — 2026-12-04 (`2026120401`)
+## 2.0.0 — 2026-12-09 (`2026120900`)
 
 Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
-`tresipuntmarket_moodle` 2.0.0 (`2026120400`).
+`tresipuntmarket_moodle` 2.0.0 (`2026120900`).
 
 ### Added
 
@@ -87,8 +87,9 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   **kit** with the site address, the token and the LTI registration URL, to
   copy and send. The token is shown only then, and reloading the page does not
   create the client again: Market keeps its last 4 characters. A new service
-  user has no password that can be used; choosing an existing one asks for
-  *Change site configuration*. The record of each client has its access, what it sees, its LTI
+  user has a complete profile, with an email on the reserved domain `.invalid`
+  that reaches nobody, and no password that can be used; choosing an existing
+  one asks for *Change site configuration* and a complete profile. The record of each client has its access, what it sees, its LTI
   connection and its activity, with **Renew token** (the previous one keeps
   working 0 to 30 days, 7 by default), **Suspend**, **Reactivate** and
   **Revoke** (typing its name). Renewing keeps the IP restriction. Revoking
@@ -119,8 +120,12 @@ Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
   that every user with `:consume` has `webservice/rest:use`), frame embedding,
   offered courses that are not ready, clients (expired or about to expire,
   pending LTI registration, without activity, with an empty selection, tokens
-  of the service without a client) and the LTI tasks of grades and members,
-  with the cron. Also in Reports › System status.
+  of the service without a client), the access of each client (its service
+  user, profile, role and permissions, token, IP restriction and the service,
+  saying which link fails) and the LTI tasks of grades and members, with the
+  cron. Also in Reports › System status. **Review and repair the settings**
+  puts back what needs no decision: the profile of the service users that
+  Market created, the role and the service.
 - **Launches of inactive clients are stopped** — the learners of a suspended,
   expired or revoked client can no longer open its courses, with a message that
   says why; reactivating or renewing opens them again. Nothing is deleted.

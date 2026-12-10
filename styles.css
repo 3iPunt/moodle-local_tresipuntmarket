@@ -6076,11 +6076,12 @@
     min-width: 0;
 }
 
-.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):not(.tpm-origin-rowtitle) {
+/* The filter chips are links too, with colours of their own: the selected one is light on dark. */
+.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):not(.tpm-origin-rowtitle):not(.tpm-origin-chip) {
     color: var(--tpm-panel-link);
 }
 
-.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
+.tpm-panel .tpm-origin a:not(.btn):not(.nav-link):not(.dropdown-item):not(.tpm-origin-chip):hover {
     color: var(--tpm-panel-link-hover);
 }
 
@@ -7204,9 +7205,14 @@
     overflow-wrap: anywhere;
 }
 
+/*
+ * One row that scrolls sideways on a narrow screen. With overflow-x set, the browser turns overflow-y into auto too, and
+ * the -1px margin of the Bootstrap tabs then shows a vertical scrollbar: it has to be hidden explicitly.
+ */
 .tpm-panel .tpm-origin-subnav .nav-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 .tpm-panel .tpm-origin-subnav .nav-link {

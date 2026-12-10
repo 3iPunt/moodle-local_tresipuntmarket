@@ -74,7 +74,10 @@ const formButtons = (form) => {
     if (!submit) {
         return null;
     }
-    return submit.closest('[data-groupname], .fitem, .form-group') || submit.parentElement;
+    // The whole row of add_action_buttons() (submit and cancel). Inside that group each button has a field of its own,
+    // so closest() alone stops at the one of the submit and leaves the "Cancel" of the form showing in step 1.
+    return form.querySelector('#fitem_id_buttonar') || submit.closest('[data-groupname], .fitem, .form-group') ||
+        submit.parentElement;
 };
 
 /**
@@ -145,7 +148,8 @@ export const init = (selector) => {
     const nextGroup = nav.querySelector(SELECTORS.NEXT_GROUP);
     const back = nav.querySelector(SELECTORS.BACK);
     steps[0].after(nextGroup);
-    buttons.prepend(back);
+    // "Back" first, in the same line as the buttons of the form (the flex row of their group, when there is one).
+    (buttons.querySelector('.d-flex') || buttons).prepend(back);
 
     /**
      * Shows a step.

@@ -79,6 +79,7 @@ class manager {
             new \local_tresipuntmarket\check\origin\frames(),
             new \local_tresipuntmarket\check\origin\offer(),
             new \local_tresipuntmarket\check\origin\clients(),
+            new \local_tresipuntmarket\check\origin\access(),
             new \local_tresipuntmarket\check\origin\tasks($withcron),
         ];
     }

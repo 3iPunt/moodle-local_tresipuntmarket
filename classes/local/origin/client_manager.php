@@ -92,6 +92,24 @@ class client_manager {
     /** @var string Prefix of the usernames of the service users created. */
     private const USERNAME_PREFIX = 'tmarket_';
 
+    /** @var string First name of the service users created: «Tresipunt Market · <client>». */
+    public const SERVICE_FIRSTNAME = 'Tresipunt Market ·';
+
+    /**
+     * @var string Top-level domain of the email of the service users created: reserved (RFC 2606, RFC 6761), it never
+     * resolves, so no message reaches anyone.
+     */
+    public const EMAIL_TLD = 'invalid';
+
+    /** @var string Domain of that email when the host of the site does not make a valid one. */
+    public const EMAIL_FALLBACK_DOMAIN = 'tresipuntmarket.invalid';
+
+    /** @var int Longest local part of that email, before the number that makes it unique. */
+    private const EMAIL_LOCAL_MAX = 40;
+
+    /** @var int Longest email: the column user.email takes 100 characters, with room for that number. */
+    private const EMAIL_MAX = 94;
+
     /** @var string Event of a course view, the closest the core logs to an LTI launch. */
     private const EVENT_COURSE_VIEWED = '\core\event\course_viewed';
 
@@ -103,8 +121,10 @@ class client_manager {
      * @param stdClass $data name, url, contact, usermode (USERMODE_*), userid (with USERMODE_EXISTING), expirymonths
      *                       (client::EXPIRY_MONTHS; the default of the settings if missing), iprestriction and scope
      * @return client_kit What the client needs, with the token: shown once, never kept
-     * @throws moodle_exception origin_client_userinuse, origin_client_usernotallowed, origin_client_noservice,
-     *                          origin_client_norole or origin_client_invalidip; nothing is created then
+     * @throws moodle_exception origin_client_userinuse, origin_client_usernotallowed, origin_client_userincomplete,
+     *                          origin_client_newuserincomplete (the site asks for required profile fields that a new
+     *                          user lacks), origin_client_noservice, origin_client_norole or origin_client_invalidip;
+     *                          nothing is created then
      * @throws \required_capability_exception With an existing user, without moodle/site:config
      */
     public static function create(stdClass $data): client_kit {
@@ -137,6 +157,10 @@ class client_manager {
 
         $transaction = $DB->start_delegated_transaction();
         $userid = $existing ? (int)$data->userid : self::create_service_user($name);
+        // Required profile fields of the site: a new user lacks them, and the core would refuse its token.
+        if (!$existing && user_not_fully_set_up(\core\user::get_user($userid, '*', MUST_EXIST), true)) {
+            $transaction->rollback(new moodle_exception('origin_client_newuserincomplete', share::COMPONENT));
+        }
         role_assign($role->id, $userid, $system->id);
         $now = di::get(clock::class)->time();
         $validuntil = self::get_valid_until($months, $now);
@@ -899,23 +923,29 @@ class client_manager {
     /**
      * Check that a user can be the service user of a client: of a new one, or of $client when its token is renewed.
      *
-     * Not allowed: whoever is doing it, an administrator, the guest, a suspended or deleted user, the authentication
-     * "No login" and, where the core refuses the web services of a disabled authentication (5.3,
-     * \core_auth\validate_user), a disabled one.
+     * Not allowed: whoever is doing it, an administrator, the guest, a suspended, deleted or unconfirmed user, the
+     * authentication "No login" and, where the core refuses the web services of a disabled authentication (5.3,
+     * \core_auth\validate_user), a disabled one. Nor a user whose profile is not complete (name, surname, email or a
+     * required profile field): require_login() of each function of the web service refuses its token with
+     * usernotfullysetup.
      *
      * @param int $userid User
      * @param client|null $client The client the user already belongs to, when its token is renewed
      * @return stdClass The user
-     * @throws moodle_exception origin_client_usernotallowed or origin_client_userinuse (the user of another client)
+     * @throws moodle_exception origin_client_usernotallowed, origin_client_userincomplete or origin_client_userinuse
+     *                          (the user of another client)
      */
     public static function require_allowed_user(int $userid, ?client $client = null): stdClass {
         global $DB, $USER;
         $user = $userid > 0 ? $DB->get_record('user', ['id' => $userid]) : null;
         if (
-            !$user || $user->deleted || $user->suspended || isguestuser($user) || is_siteadmin($user)
+            !$user || $user->deleted || $user->suspended || !$user->confirmed || isguestuser($user) || is_siteadmin($user)
             || (int)$user->id === (int)$USER->id || $user->auth === 'nologin' || !self::is_auth_allowed((string)$user->auth)
         ) {
             throw new moodle_exception('origin_client_usernotallowed', share::COMPONENT);
+        }
+        if (user_not_fully_set_up($user, true)) {
+            throw new moodle_exception('origin_client_userincomplete', share::COMPONENT);
         }
         $owner = self::get_by_userid($userid);
         if ($owner && (!$client || (int)$owner->get('id') !== (int)$client->get('id'))) {
@@ -952,7 +982,7 @@ class client_manager {
      * @param string $auth Authentication method of the user
      * @return bool
      */
-    private static function is_auth_allowed(string $auth): bool {
+    public static function is_auth_allowed(string $auth): bool {
         if (!class_exists(\core_auth\validate_user::class)) {
             return true;
         }
@@ -1132,6 +1162,10 @@ class client_manager {
      * by the provider, works. The authentication stays manual: from 5.3 the core refuses the web services of a
      * disabled one, and "webservice" is disabled by default.
      *
+     * Its profile is complete, or require_login() of each function of the web service would refuse the token
+     * (usernotfullysetup): an email that reaches nobody (get_service_email()) and emailstop, so Moodle does not even
+     * try to write to it.
+     *
      * @param string $clientname Name of the client
      * @return int Id of the user
      */
@@ -1148,9 +1182,10 @@ class client_manager {
             'auth' => 'manual',
             'confirmed' => 1,
             'mnethostid' => $CFG->mnet_localhost_id,
-            'firstname' => 'Tresipunt Market ·',
+            'firstname' => self::SERVICE_FIRSTNAME,
             'lastname' => core_text::substr($clientname, 0, 100),
-            'email' => '',
+            'email' => self::get_service_email($username),
+            'emailstop' => 1,
             // No password at all: the account only works with its token.
             'password' => AUTH_PASSWORD_NOT_CACHED,
         ];
@@ -1159,6 +1194,40 @@ class client_manager {
         }
         require_once($CFG->dirroot . '/user/lib.php');
         return (int)user_create_user($user, false);
+    }
+
+    /**
+     * Email of a service user created by Tresipunt Market: <username>@<host of the site>.invalid, both cleaned to
+     * letters, digits and hyphens. tmarket_campusnorte on campus.example.org gets
+     * tmarket-campusnorte@campus.example.org.invalid.
+     *
+     * The domain .invalid is reserved (RFC 2606, RFC 6761) and never resolves: no message reaches anyone, and nobody
+     * can get a password reset for the account. validate_email() of 4.5, 5.1 and 5.3 (PHPMailer, FILTER_VALIDATE_EMAIL)
+     * accepts it. It is unique, case-insensitively, among the users of the site, as the profile form of the core asks
+     * when allowaccountssameemail is off: a number is added if another user has it. A host that does not make a valid
+     * domain, or a long one, gives way to EMAIL_FALLBACK_DOMAIN.
+     *
+     * @param string $username Username of the service user
+     * @param int $userid Id of the service user, so its own email does not count; 0 for a new one
+     * @return string
+     */
+    public static function get_service_email(string $username, int $userid = 0): string {
+        global $CFG, $DB;
+        $clean = static fn(string $value): string =>
+            trim((string)preg_replace('/[^a-z0-9]+/', '-', core_text::strtolower($value)), '-');
+        $local = rtrim(core_text::substr($clean($username), 0, self::EMAIL_LOCAL_MAX), '-') ?: 'tmarket';
+        $labels = array_filter(array_map($clean, explode('.', (string)parse_url($CFG->wwwroot, PHP_URL_HOST))), 'strlen');
+        $domain = implode('.', $labels ?: ['localhost']) . '.' . self::EMAIL_TLD;
+        if (strlen($local . '@' . $domain) > self::EMAIL_MAX || !validate_email($local . '@' . $domain)) {
+            $domain = self::EMAIL_FALLBACK_DOMAIN;
+        }
+        $select = $DB->sql_equal('email', ':email', false) . ' AND mnethostid = :mnethostid AND id <> :userid';
+        $params = ['mnethostid' => $CFG->mnet_localhost_id, 'userid' => $userid];
+        $email = $local . '@' . $domain;
+        for ($n = 2; $DB->record_exists_select('user', $select, ['email' => $email] + $params); $n++) {
+            $email = $local . '-' . $n . '@' . $domain;
+        }
+        return $email;
     }
 
     /**

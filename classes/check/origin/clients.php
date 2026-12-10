@@ -55,7 +55,7 @@ class clients extends origin_check {
         if ($states[client::STATE_EXPIRED]) {
             $issues[] = self::issue(
                 result::WARNING,
-                get_string('check_origin_clients_expired', $component, $states[client::STATE_EXPIRED]),
+                self::get_count_string('check_origin_clients_expired', $states[client::STATE_EXPIRED]),
                 self::panel_url('origin_clients.php', ['state' => client::STATE_EXPIRED]),
                 $label
             );
@@ -64,16 +64,17 @@ class clients extends origin_check {
             $days = client_manager::get_expiry_warn_days() ?: client_manager::EXPIRYWARN_DEFAULT;
             $expiring = count(client_manager::get_expiring($days));
             if ($expiring) {
-                $issues[] = self::issue(result::WARNING, get_string('check_origin_clients_expiring', $component, (object)[
+                $message = self::get_count_string('check_origin_clients_expiring', $expiring, (object)[
                     'count' => $expiring,
                     'days' => $days,
-                ]), $list, $label);
+                ]);
+                $issues[] = self::issue(result::WARNING, $message, $list, $label);
             }
         }
         if ($states[client::STATE_PENDING]) {
             $issues[] = self::issue(
                 result::WARNING,
-                get_string('check_origin_clients_pending', $component, $states[client::STATE_PENDING]),
+                self::get_count_string('check_origin_clients_pending', $states[client::STATE_PENDING]),
                 self::panel_url('origin_clients.php', ['state' => client::STATE_PENDING]),
                 $label
             );
@@ -82,16 +83,17 @@ class clients extends origin_check {
             $days = client_manager::get_inactive_days();
             $inactive = count(client_manager::get_inactive($days));
             if ($inactive) {
-                $issues[] = self::issue(result::WARNING, get_string('check_origin_clients_inactive', $component, (object)[
+                $message = self::get_count_string('check_origin_clients_inactive', $inactive, (object)[
                     'count' => $inactive,
                     'days' => $days,
-                ]), $list, $label);
+                ]);
+                $issues[] = self::issue(result::WARNING, $message, $list, $label);
             }
             $noscope = $this->count_without_scope();
             if ($noscope) {
                 $issues[] = self::issue(
                     result::WARNING,
-                    get_string('check_origin_clients_noscope', $component, $noscope),
+                    self::get_count_string('check_origin_clients_noscope', $noscope),
                     $list,
                     $label
                 );
@@ -113,7 +115,7 @@ class clients extends origin_check {
         if (!$this->count_not_revoked()) {
             return '';
         }
-        return get_string('check_origin_clients_ok', 'local_tresipuntmarket', $this->get_states()[client::STATE_ACTIVE]);
+        return self::get_count_string('check_origin_clients_ok', $this->get_states()[client::STATE_ACTIVE]);
     }
 
     /**

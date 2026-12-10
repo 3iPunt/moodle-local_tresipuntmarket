@@ -39,7 +39,7 @@ use moodle_url;
  */
 abstract class origin_check extends base {
     /** @var string[] Groups of Provider › Health, in order: the short names of the checks. */
-    public const GROUPS = ['site', 'role', 'frames', 'offer', 'clients', 'tasks'];
+    public const GROUPS = ['site', 'role', 'frames', 'offer', 'clients', 'access', 'tasks'];
 
     /** @var int[] Weight of each status, to keep the worst. */
     private const WEIGHT = [
@@ -97,6 +97,18 @@ abstract class origin_check extends base {
      * @return string
      */
     abstract protected function get_ok_summary(): string;
+
+    /**
+     * A string that counts clients, in the singular when there is one: «1 client has…», not «1 clients have…».
+     *
+     * @param string $key String of the plural; its singular is the same key ending in "_one", with the same $a
+     * @param int $count How many
+     * @param mixed $a What the string takes; the count itself when null
+     * @return string
+     */
+    protected static function get_count_string(string $key, int $count, $a = null): string {
+        return get_string($count === 1 ? $key . '_one' : $key, 'local_tresipuntmarket', $a ?? $count);
+    }
 
     /**
      * What the check found, once.

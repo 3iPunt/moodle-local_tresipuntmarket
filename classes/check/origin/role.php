@@ -19,7 +19,6 @@ namespace local_tresipuntmarket\check\origin;
 use context_system;
 use core\check\result;
 use local_tresipuntmarket\check\general\share as share_check;
-use local_tresipuntmarket\local\origin\client;
 use local_tresipuntmarket\local\origin\share;
 use local_tresipuntmarket\local\origin\site_setup;
 use moodle_url;
@@ -31,7 +30,9 @@ use moodle_url;
  *   permissions (site_setup::ROLE_CAPABILITIES). "Review and repair" puts it back.
  * - Every user with local/tresipuntmarket:consume has webservice/rest:use, also those of tokens created by hand:
  *   without it the web service refuses the token before reaching the catalogue (accessexception).
- * - The service user of each client that is not revoked has both permissions.
+ *
+ * Whether the service user of each client has the role and both permissions is checked, with the rest of its access,
+ * by the check "access" (client_access).
  *
  * @package     local_tresipuntmarket
  * @copyright   2026 Tresipunt (contacte@tresipunt.com)
@@ -76,19 +77,6 @@ class role extends origin_check {
                 'total' => $users->total,
             ]), $rolesurl, $roleslabel);
         }
-
-        $clients = $this->count_clients_without_permission();
-        if ($clients) {
-            $issues[] = self::issue(
-                result::ERROR,
-                get_string('check_origin_role_clients', $component, (object)[
-                    'count' => $clients,
-                    'role' => $this->get_role_name(),
-                ]),
-                self::panel_url('origin_clients.php'),
-                get_string('check_origin_fix_clients', $component)
-            );
-        }
         return $issues;
     }
 
@@ -123,27 +111,5 @@ class role extends origin_check {
     private function get_role_name(): string {
         $role = site_setup::get_role();
         return $role ? role_get_name($role, context_system::instance()) : get_string('origin_role_name', 'local_tresipuntmarket');
-    }
-
-    /**
-     * Clients that are not revoked whose service user lacks one of the two permissions in the system context.
-     *
-     * @return int
-     */
-    private function count_clients_without_permission(): int {
-        global $DB;
-        if (!self::has_clients_table()) {
-            return 0;
-        }
-        $system = context_system::instance();
-        [$consumesql, $consumeparams] = get_with_capability_sql($system, share::CAPABILITY);
-        [$restsql, $restparams] = get_with_capability_sql($system, share_check::REST_CAPABILITY);
-        return (int)$DB->count_records_sql(
-            "SELECT COUNT(1)
-               FROM {" . client::TABLE . "} cl
-              WHERE cl.status <> :revoked AND cl.userid > 0
-                AND (cl.userid NOT IN ({$consumesql}) OR cl.userid NOT IN ({$restsql}))",
-            array_merge(['revoked' => client::STATUS_REVOKED], $consumeparams, $restparams)
-        );
     }
 }

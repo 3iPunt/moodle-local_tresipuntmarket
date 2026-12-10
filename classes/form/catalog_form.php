@@ -186,10 +186,14 @@ class catalog_form extends \moodleform {
             '/mod/lti/typessettings.php',
             ['action' => 'add', 'sesskey' => sesskey(), 'returnto' => 'toolconfigure']
         );
+        // Manage tools takes the registration URL of a provider (dynamic registration); the other link adds a tool by hand.
         $mform->addElement('static', 'ltitoolhelp', '', get_string(
             'panel_form_ltitool_help',
             $component,
-            $createurl->out(false)
+            (object)[
+                'manage' => (new moodle_url('/mod/lti/toolconfigure.php'))->out(false),
+                'create' => $createurl->out(false),
+            ]
         ));
 
         // How the courses open: it depends on the source (some do not let themselves be embedded), so it goes by

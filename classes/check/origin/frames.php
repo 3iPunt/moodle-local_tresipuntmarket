@@ -50,7 +50,7 @@ class frames extends origin_check {
         }
         $url = self::can_configure() ?
             new moodle_url('/admin/settings.php', ['section' => 'httpsecurity'], 'admin-allowframembedding') : null;
-        $message = get_string('check_origin_frames_warning', $component, $active);
+        $message = self::get_count_string('check_origin_frames_warning', $active);
         if (!$url) {
             $message .= ' ' . get_string('check_origin_noconfig', $component);
         }

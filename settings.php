@@ -453,13 +453,16 @@ if ($hassiteconfig) {
         PARAM_TEXT
     ));
 
+    // A textarea: one or two lines that the client sites show under the name of their catalogue.
     $origin->add(new class (
         'local_tresipuntmarket/' . \local_tresipuntmarket\local\origin\site_setup::SETTING_DESCRIPTION,
         get_string('origin_description', 'local_tresipuntmarket'),
         get_string('origin_description_desc', 'local_tresipuntmarket'),
         '',
-        PARAM_TEXT
-    ) extends admin_setting_configtext {
+        PARAM_TEXT,
+        '60',
+        '3'
+    ) extends admin_setting_configtextarea {
         /**
          * Accept up to site_setup::DESCRIPTION_MAX characters.
          *

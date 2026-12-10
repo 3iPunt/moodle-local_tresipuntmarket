@@ -33,7 +33,7 @@ use moodle_url;
  *   moodle/site:config the fixes of the whole site show as text);
  * - site (array[]): the five parts of the site, each with label (string) and ok (bool);
  * - sitesummary (string): what fails in the site, in one sentence ('' when everything is fine);
- * - groups (array[]): each with id (role, frames, offer, clients or tasks) and checks (array[]), each check with
+ * - groups (array[]): each with id (role, frames, offer, clients, access or tasks) and checks (array[]), each check with
  *   state (ok, warning, error or info), title, summary (strings) and, optional, actionurl, actionlabel,
  *   secondaryurl, secondarylabel and help (HTML, the folded help);
  * - urls (array): setup, repair and statusreport.

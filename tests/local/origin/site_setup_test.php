@@ -110,7 +110,11 @@ final class site_setup_test extends \advanced_testcase {
         $statuses = self::statuses($first);
         $this->assertSame(site_setup::STEPS, array_keys($statuses));
         $this->assertSame(setup_step::STATUS_ALREADY, $statuses['service']);
-        unset($statuses['service']);
+        // No client yet: nothing to put back in their access, and nothing left to decide.
+        $this->assertSame(setup_step::STATUS_ALREADY, $statuses['clients']);
+        $clients = array_values(array_filter($first->get_steps(), static fn(setup_step $s) => $s->get_id() === 'clients'))[0];
+        $this->assertSame('', $clients->get_error());
+        unset($statuses['service'], $statuses['clients']);
         $this->assertSame(array_fill_keys(array_keys($statuses), setup_step::STATUS_DONE), $statuses);
 
         $this->assertSame('1', (string)$CFG->enablewebservices);
@@ -166,7 +170,7 @@ final class site_setup_test extends \advanced_testcase {
             self::statuses($second)
         );
         $this->assertSame(
-            [setup_step::STATUS_DONE => 0, setup_step::STATUS_ALREADY => 8, setup_step::STATUS_FAILED => 0],
+            [setup_step::STATUS_DONE => 0, setup_step::STATUS_ALREADY => 9, setup_step::STATUS_FAILED => 0],
             $second->get_counts()
         );
 
@@ -280,7 +284,7 @@ final class site_setup_test extends \advanced_testcase {
 
         $this->assertTrue($data['hasfailures']);
         $this->assertTrue($data['first']);
-        $this->assertCount(8, $data['steps']);
+        $this->assertCount(9, $data['steps']);
         $category = array_values(array_filter($data['steps'], static fn($s) => $s['id'] === 'category'))[0];
         $this->assertTrue($category['failed']);
         $this->assertSame(get_string('origin_step_category', share::COMPONENT), $category['label']);

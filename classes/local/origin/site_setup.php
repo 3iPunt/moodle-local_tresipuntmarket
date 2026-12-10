@@ -63,8 +63,13 @@ class site_setup {
     /** @var int Longest description of the provider, in characters. */
     public const DESCRIPTION_MAX = 160;
 
-    /** @var string[] Steps the site needs, in order. */
-    public const STEPS = ['webservices', 'rest', 'service', 'enrollti', 'authlti', 'role', 'category', 'durationfield'];
+    /**
+     * @var string[] Steps the site needs, in order. "clients" goes after "service" and "role": it gives the role to the
+     * service users and authorises them in the service (client_access).
+     */
+    public const STEPS = [
+        'webservices', 'rest', 'service', 'enrollti', 'authlti', 'role', 'clients', 'category', 'durationfield',
+    ];
 
     /** @var string[] Steps the administrator may choose, in order. */
     public const OPTIONAL_STEPS = ['frameembedding', 'publishcourses'];
@@ -113,6 +118,10 @@ class site_setup {
                 break;
             case 'role':
                 $ok = self::is_role_ready();
+                break;
+            case 'clients':
+                // Only what "Review and repair" puts back on its own: the rest needs a decision, and the step says it.
+                $ok = !client_access::has_fixable();
                 break;
             case 'category':
                 $ok = $category && share::is_enabled();
@@ -176,8 +185,9 @@ class site_setup {
      * Do what is missing.
      *
      * Each needed step, and each optional one chosen, ends done, already (it was fine) or failed with the reason; a
-     * failure does not stop the others. Then origin_prepared is saved and site_prepared (the first time) or
-     * site_repaired is triggered.
+     * failure does not stop the others. The step "clients", done or already, also says what it left for a decision of
+     * the administrator (client_access::describe_pending()). Then origin_prepared is saved and site_prepared (the
+     * first time) or site_repaired is triggered.
      *
      * @param setup_options $options What the administrator chose
      * @return setup_result
@@ -192,12 +202,12 @@ class site_setup {
             // Checked right before, as an earlier step may have changed it (the category, for publishcourses).
             $step = self::get_step($id);
             if ($step->is_ok()) {
-                $results[] = $step->with_result(setup_step::STATUS_ALREADY);
+                $results[] = $step->with_result(setup_step::STATUS_ALREADY, self::get_pending($id));
                 continue;
             }
             try {
                 self::fix($id, $options);
-                $results[] = $step->with_result(setup_step::STATUS_DONE);
+                $results[] = $step->with_result(setup_step::STATUS_DONE, self::get_pending($id));
             } catch (moodle_exception $e) {
                 $results[] = $step->with_result(setup_step::STATUS_FAILED, $e->getMessage());
             }
@@ -307,6 +317,9 @@ class site_setup {
                 $role = self::get_role();
                 return $role ? new moodle_url('/admin/roles/define.php', ['action' => 'view', 'roleid' => $role->id]) :
                     new moodle_url('/admin/roles/manage.php');
+            case 'clients':
+                // Provider › Health: each client with the link that fails and its fix.
+                return new moodle_url('/local/tresipuntmarket/panel/origin_health.php');
             case 'category':
                 return new moodle_url('/admin/settings.php', ['section' => 'local_tresipuntmarket_origin_settings']);
             case 'durationfield':
@@ -347,6 +360,9 @@ class site_setup {
             case 'role':
                 self::fix_role();
                 break;
+            case 'clients':
+                client_access::repair();
+                break;
             case 'category':
                 self::fix_category($options);
                 break;
@@ -362,6 +378,16 @@ class site_setup {
             default:
                 throw new \coding_exception('Unknown step: ' . $id);
         }
+    }
+
+    /**
+     * What a step left for a decision of the administrator, after running: only the step "clients" leaves something.
+     *
+     * @param string $id Step
+     * @return string Ready to show; empty when nothing is left
+     */
+    private static function get_pending(string $id): string {
+        return $id === 'clients' ? client_access::describe_pending() : '';
     }
 
     /**

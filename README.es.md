@@ -161,8 +161,8 @@ allí.
 
 | Capacidad | Qué permite | Se da por defecto a |
 |---|---|---|
-| `local/tresipuntmarket:view` | Abrir los catálogos y buscar en ellos | Ningún rol (en Workplace, *administrador de tenant*) |
-| `local/tresipuntmarket:manage` | Importar: crear cursos desde un catálogo. Además exige `moodle/course:create`, `moodle/course:manageactivities` y `mod/lti:addinstance` en la categoría de destino | Ningún rol (en Workplace, *administrador de tenant*) |
+| `local/tresipuntmarket:view` | Abrir los catálogos y buscar en ellos | Ningún rol (en Workplace, *Administrador de micrositio*) |
+| `local/tresipuntmarket:manage` | Importar: crear cursos desde un catálogo. Además exige `moodle/course:create`, `moodle/course:manageactivities` y `mod/lti:addinstance` en la categoría de destino | Ningún rol (en Workplace, *Administrador de micrositio*) |
 | `local/tresipuntmarket:managecatalogs` | El panel de gestión: catálogos (direcciones y claves), errores, auditoría y salud. `RISK_CONFIG` | Ningún rol |
 | `local/tresipuntmarket:manageprovider` | El proveedor de catálogo: los clientes (sus usuarios de servicio, tokens, registros LTI y contacto), lo que ven y los cursos ofrecidos. `RISK_CONFIG` y `RISK_PERSONAL`. *Preparar este sitio* y Proveedor › Ajustes piden además `moodle/site:config`; preparar, ofrecer o retirar un curso, los permisos de *Publicar como herramienta LTI* en ese curso | Ningún rol (nunca el administrador de tenant de Workplace) |
 | `local/tresipuntmarket:consume` | Para el usuario del token de un sitio cliente: leer los cursos que comparte este sitio. Lo da, con `webservice/rest:use`, el rol «Tresipunt Market · Sitio cliente» que crea *Preparar este sitio* | Ningún rol |
@@ -293,7 +293,7 @@ Para empezar:
    Market guarda sus 4 últimos caracteres, nunca el token. Envíalo por un canal
    seguro.
 4. **El cliente** pega la URL de registro en **Herramienta externa ›
-   Gestionar herramientas** de su Moodle (la herramienta LTI se configura sola;
+   Administrar herramientas** de su Moodle (la herramienta LTI se configura sola;
    la URL sirve una vez) y después crea un catálogo en su Tresipunt Market
    (**Nuevo catálogo › Moodle**, modo *Tresipunt Market en el sitio remoto*)
    con la dirección, el token y esa herramienta, y prueba la conexión. Hasta
@@ -419,7 +419,7 @@ proveedor de catálogo se configura al instalar ni al actualizar: lo hace
 | Ajustes | **Panel › Ajustes**, o la página de ajustes del plugin en **… › Tresipunt Market** | `moodle/site:config` |
 | Proveedor de catálogo | **Panel › Proveedor de catálogo**, o **… › Tresipunt Market › Proveedor de catálogo** (`/local/tresipuntmarket/panel/origin.php`) | `:manageprovider` |
 | Ofrecer un curso | En el curso, **Más › Ofrecer en el catálogo** | `:manageprovider` y `moodle/course:update` en el curso |
-| Panel de un tenant (Workplace) | Ajustes de la categoría del tenant › **Tresipunt Market: catálogos y uso** | Administrador del tenant |
+| Panel de un tenant (Workplace) | Ajustes de la categoría del tenant › **Tresipunt Market: catálogos y uso** | Administrador de micrositio |
 
 ## 🔧 Configuración
 

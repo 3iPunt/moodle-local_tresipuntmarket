@@ -61,7 +61,10 @@ class setup_step implements templatable {
     /** @var string One of the STATUS_* constants. */
     private string $status;
 
-    /** @var string Why it failed, ready to show; empty unless it failed. */
+    /**
+     * @var string Why it failed or, when it went well, what it left for a decision of the administrator (the step
+     * "clients"), ready to show; usually empty unless it failed.
+     */
     private string $error;
 
     /**
@@ -97,7 +100,7 @@ class setup_step implements templatable {
      * The same step after a run.
      *
      * @param string $status STATUS_DONE, STATUS_ALREADY or STATUS_FAILED
-     * @param string $error Why it failed, ready to show
+     * @param string $error Why it failed or, when it went well, what it left for a decision; ready to show
      * @return self
      */
     public function with_result(string $status, string $error = ''): self {
@@ -178,7 +181,7 @@ class setup_step implements templatable {
     }
 
     /**
-     * Why it failed, ready to show.
+     * Why it failed or, when it went well, what it left for a decision, ready to show.
      *
      * @return string
      */

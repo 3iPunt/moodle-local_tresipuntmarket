@@ -98,7 +98,7 @@ final class client_manager_test extends \advanced_testcase {
      * @return void
      */
     public function test_create_with_new_user(): void {
-        global $DB, $SESSION;
+        global $CFG, $DB, $SESSION;
         $this->prepare();
         $sink = $this->redirectEvents();
 
@@ -128,6 +128,12 @@ final class client_manager_test extends \advanced_testcase {
         $this->assertSame('tmarket_campusnorte', $user->username);
         $this->assertSame('Tresipunt Market · Campus Norte', fullname($user));
         $this->assertTrue((bool)$client->get('usercreated'));
+        // A complete profile, or the core refuses the token (usernotfullysetup): an email that reaches nobody.
+        $host = parse_url($CFG->wwwroot, PHP_URL_HOST);
+        $this->assertSame('tmarket-campusnorte@' . $host . '.invalid', $user->email);
+        $this->assertTrue(validate_email($user->email));
+        $this->assertSame(1, (int)$user->emailstop);
+        $this->assertFalse(user_not_fully_set_up($user, true));
         $this->assertTrue(user_has_role_assignment($user->id, site_setup::get_role()->id, context_system::instance()->id));
 
         $this->assertSame(client::STATE_PENDING, $client->get_state());
@@ -190,7 +196,8 @@ final class client_manager_test extends \advanced_testcase {
 
     /**
      * The service user created by the wizard has no password that can be used: nobody logs in as it nor gets a token
-     * with login/token.php, and the token of its kit works.
+     * with login/token.php, and the token of its kit works: the core accepts it (webservice::authenticate_user()) and so
+     * does require_login() of a function, which refuses a profile without email (usernotfullysetup).
      *
      * @return void
      */
@@ -213,6 +220,38 @@ final class client_manager_test extends \advanced_testcase {
         $this->assertSame((int)$user->id, (int)$auth['user']->id);
         $this->assertSame((int)$client->get('tokenid'), (int)$auth['token']->id);
         $this->assertSame((int)$user->id, (int)$USER->id);
+        $this->assertFalse(user_not_fully_set_up($auth['user'], true));
+        $status = \local_tresipuntmarket\external\origin_get_status::execute();
+        $this->assertTrue($status['sharing']);
+        $this->assertSame([], client_access::get_problems($client));
+    }
+
+    /**
+     * The email of the service users: <username>@<host>.invalid, valid for the core, unique among the users of the
+     * site without counting the user itself, and on a fallback domain when the host does not make a valid one.
+     *
+     * @return void
+     */
+    public function test_service_email(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $host = parse_url($CFG->wwwroot, PHP_URL_HOST);
+
+        $email = client_manager::get_service_email('tmarket_campus.norte');
+        $this->assertSame('tmarket-campus-norte@' . $host . '.invalid', $email);
+        $this->assertTrue(validate_email($email));
+
+        // Taken by another user, whatever the case: a number makes it unique; the user itself does not count.
+        $other = $this->getDataGenerator()->create_user(['email' => strtoupper($email)]);
+        $taken = client_manager::get_service_email('tmarket_campus.norte');
+        $this->assertSame('tmarket-campus-norte-2@' . $host . '.invalid', $taken);
+        $this->assertSame($email, client_manager::get_service_email('tmarket_campus.norte', (int)$other->id));
+
+        // A host that does not make a valid domain: the fallback one.
+        $CFG->wwwroot = 'https://' . str_repeat('a', 70) . '.example.org';
+        $email = client_manager::get_service_email('tmarket_x');
+        $this->assertSame('tmarket-x@' . client_manager::EMAIL_FALLBACK_DOMAIN, $email);
+        $this->assertTrue(validate_email($email));
     }
 
     /**
@@ -259,6 +298,43 @@ final class client_manager_test extends \advanced_testcase {
         } else {
             $this->assertSame((int)$email->id, (int)client_manager::require_allowed_user((int)$email->id)->id);
         }
+
+        $unconfirmed = (int)$generator->create_user(['confirmed' => 0])->id;
+        $this->assert_fails_with('origin_client_usernotallowed', fn() => client_manager::require_allowed_user($unconfirmed));
+    }
+
+    /**
+     * An existing user with an incomplete profile is refused, so the client is not created broken: without email, or
+     * without a required profile field. With such a field, a new service user is refused too, and nothing is created.
+     *
+     * @return void
+     */
+    public function test_existing_user_incomplete_profile(): void {
+        global $DB;
+        $this->prepare();
+        $generator = $this->getDataGenerator();
+        $base = ['name' => 'Campus', 'usermode' => client_manager::USERMODE_EXISTING];
+
+        $noemail = $generator->create_user();
+        $DB->set_field('user', 'email', '', ['id' => $noemail->id]);
+        $this->assert_fails_with('origin_client_userincomplete', fn() => client_manager::create((object)($base + [
+            'userid' => $noemail->id,
+        ])));
+        $this->assertSame(0, client::count_records());
+
+        $complete = $generator->create_user();
+        $this->assertSame((int)$complete->id, (int)client_manager::require_allowed_user((int)$complete->id)->id);
+        $generator->create_custom_profile_field([
+            'shortname' => 'dni',
+            'name' => 'DNI',
+            'datatype' => 'text',
+            'required' => 1,
+        ]);
+        $this->assert_fails_with('origin_client_userincomplete', fn() => client_manager::require_allowed_user((int)$complete->id));
+        $users = $DB->count_records('user');
+        $this->assert_fails_with('origin_client_newuserincomplete', fn() => client_manager::create((object)['name' => 'Nuevo']));
+        $this->assertSame(0, client::count_records());
+        $this->assertSame($users, $DB->count_records('user'));
     }
 
     /**
