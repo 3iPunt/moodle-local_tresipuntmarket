@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120401;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026120900;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100705;        // Requires this Moodle version (4.5).
 $plugin->supported = [405, 503];        // Supported Moodle branches.
 $plugin->component = 'local_tresipuntmarket';   // Full name of the plugin (used for diagnostics).

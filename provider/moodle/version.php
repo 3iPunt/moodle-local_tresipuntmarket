@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tresipuntmarket_moodle';  // Full component name.
-$plugin->version   = 2026120400;                // Plugin version (YYYYMMDDXX).
+$plugin->version   = 2026120900;                // Plugin version (YYYYMMDDXX).
 $plugin->requires  = 2024100705;                // Requires this Moodle version (4.5).
 $plugin->supported = [405, 503];                // Supported Moodle branches, the same as Tresipunt Market.
 $plugin->maturity  = MATURITY_STABLE;           // Development maturity.
