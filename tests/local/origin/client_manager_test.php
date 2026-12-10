@@ -311,6 +311,9 @@ final class client_manager_test extends \advanced_testcase {
      */
     public function test_existing_user_incomplete_profile(): void {
         global $DB;
+        // On PostgreSQL the test runs inside a transaction of its own, so the rollback of create() would only mark it
+        // and the service user would stay until the end: reset the slow way, so create() rolls back for real.
+        $this->preventResetByRollback();
         $this->prepare();
         $generator = $this->getDataGenerator();
         $base = ['name' => 'Campus', 'usermode' => client_manager::USERMODE_EXISTING];
