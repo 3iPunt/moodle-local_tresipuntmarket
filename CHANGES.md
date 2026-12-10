@@ -2,7 +2,7 @@
 
 All notable changes to this plugin are documented here.
 
-## 2.0.0 — 2026-12-09 (`2026120900`)
+## 2.0.0 — 2026-12-10 (`2026121000`)
 
 Requires Moodle 4.5+ (supported: 4.5 – 5.3). Ships with the Moodle connector
 `tresipuntmarket_moodle` 2.0.0 (`2026120900`).
